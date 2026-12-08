@@ -81,4 +81,19 @@
 :root {
   --font-heading--family: 'Kufam', 'KufamFallback', sans-serif;
   --font-subheading--family: 'Kufam', 'KufamFallback', sans-serif;
+
+  /* The one yellow-orange for text and accents on the night-blue sections (9.2:1 on #0a1c3a). */
+  --brand-gold: #f2b45a;
+}
+
+/* Homepage title role: the hero and every section title share one size, weight, leading and tracking,
+   and every section eyebrow shares one size.
+   Each section reads these tokens and falls back to its own values on the other templates,
+   where it sits next to headings set on a different scale. */
+.template-index {
+  --dlh-eyebrow-size: 0.75rem;
+  --dlh-heading-size: clamp(2.25rem, 5vw, 3.75rem);
+  --dlh-heading-weight: var(--font-heading--weight);
+  --dlh-heading-leading: 1;
+  --dlh-heading-tracking: -0.025em;
 }

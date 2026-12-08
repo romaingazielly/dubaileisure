@@ -4,12 +4,11 @@
   --dlh-ss-muted: rgb(252 250 247 / 0.72);
   --dlh-ss-faint: rgb(252 250 247 / 0.5);
   --dlh-ss-line: rgb(252 250 247 / 0.16);
-  --dlh-ss-gold: #f2b45a;
+  --dlh-ss-gold: var(--brand-gold, #f2b45a);
   --dlh-ss-ember: #d7781a;
   --dlh-ss-red: var(--brand-red, #b11c3d);
   --dlh-ss-red-dark: var(--brand-red-dark, #8d1631);
   --dlh-ss-night: #0a1c3a;
-  --dlh-ss-ease: cubic-bezier(0.65, 0, 0.35, 1);
 
   position: relative;
   isolation: isolate;
@@ -149,34 +148,23 @@
 
 /* Intro */
 .dlh-ss__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 24px;
+  margin: 0 0 16px;
   color: var(--dlh-ss-gold);
-  font-size: 11px;
+  font-size: var(--dlh-eyebrow-size, 11px);
   font-weight: 700;
   letter-spacing: 0.16em;
   line-height: 1.6;
   text-transform: uppercase;
 }
 
-.dlh-ss__eyebrow::before {
-  content: '';
-  width: 28px;
-  height: 1px;
-  flex: none;
-  background: currentColor;
-}
-
 .dlh-ss__heading {
   margin: 0;
   font-family: var(--font-heading--family, var(--font-heading));
   font-style: italic;
-  font-weight: var(--font-heading--weight, 600);
-  font-size: clamp(48px, 6.4vw, 96px);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  font-weight: var(--dlh-heading-weight, var(--font-heading--weight, 600));
+  font-size: var(--dlh-heading-size, clamp(48px, 6.4vw, 96px));
+  line-height: var(--dlh-heading-leading, 0.98);
+  letter-spacing: var(--dlh-heading-tracking, -0.04em);
   color: var(--dlh-ss-ink);
   text-wrap: balance;
 }
@@ -238,6 +226,21 @@
   box-shadow:
     0 0 0 1px rgb(252 250 247 / 0.08),
     0 50px 100px -40px rgb(0 0 0 / 0.7);
+}
+
+/* Desktop: the photo takes the height of the text column beside it instead of setting its own. */
+@media (min-width: 990px) {
+  .dlh-ss__visual {
+    position: relative;
+    align-self: stretch;
+  }
+
+  .dlh-ss__frame {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    max-height: none;
+  }
 }
 
 .dlh-ss__scene {
@@ -331,10 +334,20 @@
   stroke-linecap: round;
 }
 
+/* The orbit is a box the size of the arc: translating it by a share of its own size carries the sun
+   along the half-ellipse at any width. The script writes the transform; this is the first-scene rest position. */
+.dlh-ss__orbit {
+  position: absolute;
+  inset: 0;
+  transform: translate(12.5%, -66.1%);
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
 .dlh-ss__orb {
   position: absolute;
-  left: var(--dlh-ss-sun-x, 12.5%);
-  bottom: calc(var(--dlh-ss-sun-y, 0.661) * 100%);
+  left: 0;
+  bottom: 0;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -344,8 +357,6 @@
     0 0 0 6px rgb(242 154 58 / 0.18),
     0 0 32px 10px rgb(242 154 58 / 0.45);
   transition:
-    left 1s var(--dlh-ss-ease),
-    bottom 1s var(--dlh-ss-ease),
     background 1s ease,
     box-shadow 1s ease;
 }
@@ -364,6 +375,30 @@
   box-shadow:
     inset 6px -3px 0 0 #eef2fb,
     0 0 26px 2px rgb(190 210 255 / 0.28);
+}
+
+/* One line on the horizon, drawn from the first scene up to the point right below the sun. */
+.dlh-ss__trail {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--dlh-ss-gold);
+  transform: scaleX(0.125);
+  transform-origin: left;
+  transition: opacity 0.45s ease;
+}
+
+/* Loop back to the first scene: the moon and the line fade out where they are, then the sun fades in at the start. */
+.dlh-ss__stage.is-wrapping .dlh-ss__orbit,
+.dlh-ss__stage.is-wrapping .dlh-ss__trail {
+  opacity: 0;
+}
+
+.dlh-ss__stage.is-wrapping .dlh-ss__orb {
+  transition: none;
 }
 
 .dlh-ss__tabs {
@@ -387,47 +422,6 @@
   text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Track on the horizon line; it fills while the scene plays. */
-.dlh-ss__tab::before,
-.dlh-ss__tab::after {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 18%;
-  right: 18%;
-  height: 2px;
-  border-radius: 2px;
-}
-
-.dlh-ss__tab::after {
-  background: var(--dlh-ss-gold);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.dlh-ss__tab[aria-selected='true']::after {
-  transform: scaleX(1);
-}
-
-.dlh-ss__stage.is-playing .dlh-ss__tab[aria-selected='true']::after {
-  animation: dlh-ss-progress 6.5s linear both;
-}
-
-/* Pause while the visitor looks at the photo or the scene list, not anywhere over the large section. */
-.dlh-ss__stage.is-playing:has(.dlh-ss__frame:hover, .dlh-ss__tabs:hover, .dlh-ss__tabs:focus-within) .dlh-ss__tab::after {
-  animation-play-state: paused;
-}
-
-@keyframes dlh-ss-progress {
-  from {
-    transform: scaleX(0);
-  }
-
-  to {
-    transform: scaleX(1);
-  }
 }
 
 .dlh-ss__tab-label {
@@ -687,6 +681,8 @@
   .dlh-ss__scene.is-active,
   .dlh-ss__img,
   .dlh-ss__orb,
+  .dlh-ss__orbit,
+  .dlh-ss__trail,
   .dlh-ss__btn,
   .dlh-ss__btn svg {
     transition: none;

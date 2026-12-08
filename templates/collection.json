@@ -6,7 +6,8 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
     "hero": {
       "type": "dlh-collection-hero",
@@ -256,7 +257,7 @@
         "price_prefix": "From",
         "card_cta_label": "Explore",
         "more_heading": "More experiences",
-        "show_compare": true,
+        "show_compare": false,
         "compare_nav_label": "Compare them all",
         "compare_eyebrow": "At a glance",
         "compare_heading": "Which one",
@@ -280,8 +281,8 @@
             "rating": 5,
             "quote": "Absolutely spectacular evening. The dune bashing was thrilling, the buffet was outstanding, and the fire show had our kids speechless. Worth every dirham.",
             "author": "James M.",
-            "meta": "London, UK",
-            "source": "tripadvisor"
+            "source": "tripadvisor",
+            "meta": "London, UK"
           },
           "blocks": {}
         },
@@ -291,8 +292,8 @@
             "rating": 5,
             "quote": "The sunrise safari was magical — cool breeze, golden dunes, and Arabic coffee at dawn. Our guide was incredibly knowledgeable about Bedouin culture.",
             "author": "Sara A.",
-            "meta": "Paris, France",
-            "source": "google"
+            "source": "google",
+            "meta": "Paris, France"
           },
           "blocks": {}
         },
@@ -302,8 +303,8 @@
             "rating": 5,
             "quote": "Took the dune buggy add-on and it was the highlight of our Dubai trip. Professional, safe, and outrageously fun. We're coming back next year!",
             "author": "Ravi C.",
-            "meta": "Mumbai, India",
-            "source": "tripadvisor"
+            "source": "tripadvisor",
+            "meta": "Mumbai, India"
           },
           "blocks": {}
         },
@@ -313,8 +314,8 @@
             "rating": 5,
             "quote": "Seamless from pickup to drop-off. The henna artist was amazing with our daughters. The belly dance show was mesmerising. Highly, highly recommend.",
             "author": "Kim L.",
-            "meta": "Sydney, Australia",
-            "source": "google"
+            "source": "google",
+            "meta": "Sydney, Australia"
           },
           "blocks": {}
         },
@@ -324,8 +325,8 @@
             "rating": 5,
             "quote": "We're a family of five including grandparents. Everyone had an incredible time — the team was thoughtful, attentive, and genuinely warm. True Arabian hospitality.",
             "author": "Thomas P.",
-            "meta": "New York, USA",
-            "source": "tripadvisor"
+            "source": "tripadvisor",
+            "meta": "New York, USA"
           },
           "blocks": {}
         }

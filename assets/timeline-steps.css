@@ -151,7 +151,7 @@
   gap: 0.625rem;
   margin: 0;
   font-family: var(--font-body--family);
-  font-size: 0.75rem;
+  font-size: var(--dlh-eyebrow-size, 0.75rem);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -171,11 +171,11 @@
   grid-column: 1;
   margin: 1rem 0 0;
   font-family: var(--font-heading--family);
-  font-weight: var(--font-heading--weight);
+  font-weight: var(--dlh-heading-weight, var(--font-heading--weight));
   font-style: italic;
-  font-size: clamp(2.25rem, 5.2vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-size: var(--dlh-heading-size, clamp(2.25rem, 5.2vw, 4rem));
+  line-height: var(--dlh-heading-leading, 1);
+  letter-spacing: var(--dlh-heading-tracking, -0.025em);
 }
 
 /* Seconde ligne du titre, dans la couleur d'accent */
@@ -445,7 +445,7 @@
   /* Titre fluide pour que chaque ligne tienne dans la largeur ; sur-titre rapproché du titre */
   .timeline-steps__heading {
     margin-top: 1.125rem;
-    font-size: clamp(1.5rem, 7.6vw, 2.25rem);
+    font-size: var(--dlh-heading-size, clamp(1.5rem, 7.6vw, 2.25rem));
   }
 
   .timeline-steps__list::before {

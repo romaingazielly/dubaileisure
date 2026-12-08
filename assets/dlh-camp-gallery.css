@@ -27,41 +27,29 @@
 
 .dlh-cg__eyebrow {
   grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
   margin: 0;
   font-family: var(--font-body--family);
-  font-size: 0.75rem;
+  font-size: var(--dlh-eyebrow-size, 0.75rem);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--brand-ember, #d7781a);
-}
-
-.dlh-cg__eyebrow::before {
-  content: '';
-  flex: none;
-  width: 1.125rem;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.7;
+  color: var(--brand-gold, #f2b45a);
 }
 
 .dlh-cg__heading {
   grid-column: 1;
   margin: 1rem 0 0;
   font-family: var(--font-heading--family);
-  font-weight: var(--font-heading--weight);
+  font-weight: var(--dlh-heading-weight, var(--font-heading--weight));
   font-style: italic;
-  font-size: clamp(2.25rem, 5.2vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-size: var(--dlh-heading-size, clamp(2.25rem, 5.2vw, 4rem));
+  line-height: var(--dlh-heading-leading, 1);
+  letter-spacing: var(--dlh-heading-tracking, -0.025em);
 }
 
 .dlh-cg__heading-accent {
   display: block;
-  color: var(--brand-ember, #d7781a);
+  color: var(--brand-gold, #f2b45a);
 }
 
 .dlh-cg__sub {
@@ -72,9 +60,9 @@
   color: color-mix(in srgb, var(--color-foreground) 78%, transparent);
 }
 
-/* Highlight (bold set in the editor): the gold of the first timeline step */
+/* Highlight (bold set in the editor): the same gold as the eyebrow and the heading accent */
 .dlh-cg__sub strong {
-  color: #f6c56f;
+  color: var(--brand-gold, #f2b45a);
   font-weight: 600;
 }
 
@@ -248,7 +236,7 @@
 @media screen and (max-width: 820px) {
   .dlh-cg__heading {
     margin-top: 1.125rem;
-    font-size: clamp(1.5rem, 7.6vw, 2.25rem);
+    font-size: var(--dlh-heading-size, clamp(1.5rem, 7.6vw, 2.25rem));
   }
 
   .dlh-cg__sub {

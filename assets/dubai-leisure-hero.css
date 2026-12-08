@@ -167,7 +167,7 @@
   margin: 0 0 1rem;
   font-family: var(--font-heading--family);
   font-weight: var(--font-heading--weight);
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-size: var(--dlh-heading-size, clamp(2.25rem, 5vw, 3.75rem));
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
