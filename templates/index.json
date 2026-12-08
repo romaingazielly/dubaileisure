@@ -500,7 +500,7 @@
         "heading_accent": "dunes",
         "show_rating_block": true,
         "rating_score": "4.9",
-        "review_count": "1,247 verified reviews",
+        "review_count": "1,285+ verified reviews",
         "review_sources": "TripAdvisor · Google",
         "card_width": 360,
         "card_gap": 20,
@@ -578,60 +578,6 @@
         "section_width": "page-width",
         "padding-block-start": 96,
         "padding-block-end": 96
-      }
-    },
-    "dlh_final_cta": {
-      "type": "dlh-final-cta",
-      "blocks": {
-        "dunes": {
-          "type": "moment",
-          "settings": {
-            "title": "Feel the rush",
-            "detail": "4x4 dune bashing"
-          }
-        },
-        "sunset": {
-          "type": "moment",
-          "settings": {
-            "title": "Chase the sunset",
-            "detail": "Golden-hour views"
-          }
-        },
-        "camp": {
-          "type": "moment",
-          "settings": {
-            "title": "Stay for the stars",
-            "detail": "BBQ & live shows"
-          }
-        }
-      },
-      "block_order": [
-        "dunes",
-        "sunset",
-        "camp"
-      ],
-      "settings": {
-        "eyebrow": "Your Dubai trip deserves this",
-        "heading": "The dunes are",
-        "heading_accent": "waiting.",
-        "subheading": "Leave the skyline behind. Chase the sunset across the red dunes, then settle into a desert camp for BBQ and live shows under the stars.",
-        "experience_name": "Evening Desert Safari",
-        "reassurance": "Hotel pickup included · Free cancellation up to 24 hours · Instant confirmation",
-        "product": "desert-safari",
-        "primary_label": "Book evening desert safari",
-        "primary_url": "shopify://products/desert-safari",
-        "secondary_label": "Questions? Explore the FAQs",
-        "secondary_url": "#faq",
-        "color_scheme": "scheme-1",
-        "featured_image_asset": "dlh-safari-sunset.webp",
-        "featured_image_alt": "4x4 safari vehicles crossing golden desert dunes at sunset",
-        "image_eyebrow": "Beyond the skyline",
-        "image_caption": "A different side of Dubai.",
-        "image_asset": "dlh-camp-evening.webp",
-        "image_veil": 85,
-        "image_position": 75,
-        "padding-block-start": 112,
-        "padding-block-end": 112
       }
     },
     "dlh_signature_safari": {
@@ -1414,13 +1360,12 @@
     "dlh_hero_wrap",
     "dubai_leisure_hero_iWD8GD",
     "trust_certs_DLHx7p",
+    "dlh_signature_safari",
+    "guest_reviews_home_k8mN2p",
     "timeline_steps_JxzJqk",
     "dlh_experiences_grid",
     "dlh_camp_gallery",
-    "guest_reviews_home_k8mN2p",
     "dlh_faq",
-    "dlh_signature_safari",
-    "dlh_final_cta",
     "section_FQQqfN",
     "section_6xMaEE",
     "section_QawMUr"

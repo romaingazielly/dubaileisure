@@ -424,42 +424,12 @@
         "padding-block-start": 96,
         "padding-block-end": 96
       }
-    },
-    "final_cta": {
-      "type": "dlh-final-cta",
-      "blocks": {
-        "dunes": { "type": "moment", "settings": { "title": "Feel the rush", "detail": "4x4 dune bashing" } },
-        "sunset": { "type": "moment", "settings": { "title": "Chase the sunset", "detail": "Golden-hour views" } },
-        "camp": { "type": "moment", "settings": { "title": "Stay for the stars", "detail": "BBQ & live shows" } }
-      },
-      "block_order": ["dunes", "sunset", "camp"],
-      "settings": {
-        "eyebrow": "Our signature experience",
-        "experience_name": "Evening Desert Safari",
-        "product": "desert-safari",
-        "reassurance": "Hotel pickup included · Free cancellation up to 24 hours · Instant confirmation",
-        "featured_image_asset": "dlh-safari-sunset.webp",
-        "featured_image_alt": "4x4 safari vehicles crossing golden desert dunes at sunset",
-        "image_eyebrow": "Beyond the skyline",
-        "image_caption": "A different side of Dubai.",
-        "heading": "The dunes are",
-        "heading_accent": "waiting.",
-        "subheading": "Leave the skyline behind. Chase the sunset across the red dunes, then settle into a desert camp for BBQ and live shows under the stars.",
-        "primary_label": "Book evening desert safari",
-        "primary_url": "shopify://products/desert-safari",
-        "secondary_label": "See all experiences",
-        "secondary_url": "#experiences",
-        "color_scheme": "scheme-1",
-        "padding-block-start": 88,
-        "padding-block-end": 88
-      }
     }
   },
   "order": [
     "hero",
     "experiences",
     "reviews",
-    "faq",
-    "final_cta"
+    "faq"
   ]
 }
