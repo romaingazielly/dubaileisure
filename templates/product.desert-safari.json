@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -131,12 +140,17 @@
         "price_note": "Taxes & fees included",
         "date_label": "Pick your date",
         "guests_label": "Guests",
+        "single_guest_label": "Guests",
         "guests_note": "",
         "default_guests": 2,
         "max_guests": 20,
+        "upsells_label": "Add to your evening",
+        "upsells_hint": "Optional",
         "primary_label": "Book now",
         "show_add_to_cart": true,
-        "whatsapp_url": ""
+        "whatsapp_url": "",
+        "whatsapp_title": "Questions before booking?",
+        "whatsapp_text": "Chat with us on WhatsApp."
       }
     },
     "highlights": {
@@ -181,6 +195,7 @@
         "highlight_3",
         "highlight_4"
       ],
+      "disabled": true,
       "settings": {
         "eyebrow": "Why You'll Love It",
         "heading": "One evening.",
@@ -314,6 +329,10 @@
       ],
       "settings": {
         "desc_layout": "dusk",
+        "desc_eyebrow": "The Experience",
+        "desc_heading": "An evening in the dunes.",
+        "desc_heading_accent": "From sunset to starlight.",
+        "description": "<p>Escape to the golden dunes for an unforgettable Arabian desert adventure. Experience the thrill of dune bashing as expert drivers navigate the sweeping sands, followed by a scenic photo stop with breathtaking views of the desert landscape.</p><p>Try sandboarding down the dunes and enjoy a traditional camel ride before the desert transforms at sunset. Continue your evening at a welcoming desert camp, where a delicious barbecue dinner awaits under the stars.</p><p>As you dine, enjoy captivating live entertainment including Tanoura dance, belly dance, and an exciting fire show: an immersive evening of adventure, culture, and authentic Arabian hospitality.</p>",
         "desc_image_1": "shopify://shop_images/dlh-safari-sunset.webp",
         "desc_image_1_asset": "dlh-safari-sunset.webp",
         "desc_image_1_label": "Sunset",
@@ -322,10 +341,6 @@
         "desc_image_2_asset": "dlh-safari-starlight.webp",
         "desc_image_2_label": "Starlight",
         "desc_image_2_caption": "BBQ dinner, Tanoura and fire show",
-        "desc_eyebrow": "The Experience",
-        "desc_heading": "An evening in the dunes.",
-        "desc_heading_accent": "From sunset to starlight.",
-        "description": "<p>Escape to the golden dunes for an unforgettable Arabian desert adventure. Experience the thrill of dune bashing as expert drivers navigate the sweeping sands, followed by a scenic photo stop with breathtaking views of the desert landscape.</p><p>Try sandboarding down the dunes and enjoy a traditional camel ride before the desert transforms at sunset. Continue your evening at a welcoming desert camp, where a delicious barbecue dinner awaits under the stars.</p><p>As you dine, enjoy captivating live entertainment including Tanoura dance, belly dance, and an exciting fire show: an immersive evening of adventure, culture, and authentic Arabian hospitality.</p>",
         "tl_eyebrow": "Your Evening",
         "tl_heading": "Eight moments.",
         "tl_heading_accent": "One unforgettable evening.",
@@ -333,6 +348,100 @@
         "know_eyebrow": "Before You Go",
         "know_heading": "Good to know.",
         "know_heading_accent": ""
+      }
+    },
+    "timeline": {
+      "type": "timeline-steps",
+      "blocks": {
+        "step_yNykXf": {
+          "type": "step",
+          "name": "1",
+          "settings": {
+            "title": "Hotel Pickup/Residence",
+            "description": "Transfers from Dubai\nShared or Private.",
+            "illustration": "car"
+          }
+        },
+        "step_GhE4xA": {
+          "type": "step",
+          "settings": {
+            "title": "Desert Activities",
+            "description": "Quadbike & Dune Buggy, falcon photo",
+            "illustration": "quad"
+          }
+        },
+        "step_gz4rG9": {
+          "type": "step",
+          "settings": {
+            "title": "Dune Bashing",
+            "description": "30 minutes of Dune bashing in the Red Dunes",
+            "illustration": "dunes"
+          }
+        },
+        "step_sunsetStop": {
+          "type": "step",
+          "settings": {
+            "title": "Sunset Stop",
+            "description": "Enjoy sandboarding, sunset views and memorable desert photos.",
+            "illustration": "sunset"
+          }
+        },
+        "step_campWelcome": {
+          "type": "step",
+          "settings": {
+            "title": "Welcome to Our Desert Camp",
+            "description": "Enjoy a traditional Arabian welcome with Arabic coffee - Gahwa, Sweet - Luqaimat, and a short camel ride",
+            "illustration": "tent"
+          }
+        },
+        "step_rGXa4C": {
+          "type": "step",
+          "settings": {
+            "title": "BBQ Dinner",
+            "description": "International BBQ buffet dinner (vegetarian options available)",
+            "illustration": "grill"
+          }
+        },
+        "step_NwiJtD": {
+          "type": "step",
+          "settings": {
+            "title": "Live Shows",
+            "description": "Tanoura dance, belly dance, fire show",
+            "illustration": "flame"
+          }
+        },
+        "step_YX396a": {
+          "type": "step",
+          "settings": {
+            "title": "Hotel/Residence Drop-off",
+            "description": "Relax as we drive you back to your hotel after an unforgettable evening.",
+            "illustration": "moon"
+          }
+        }
+      },
+      "block_order": [
+        "step_yNykXf",
+        "step_GhE4xA",
+        "step_gz4rG9",
+        "step_sunsetStop",
+        "step_campWelcome",
+        "step_rGXa4C",
+        "step_NwiJtD",
+        "step_YX396a"
+      ],
+      "name": "Timeline steps",
+      "settings": {
+        "eyebrow": "Your Evening – Step by Step",
+        "heading": "Eight Moments,",
+        "heading_accent": "One Unforgettable Evening.",
+        "subheading": "From the moment we pick you up to the last show under the stars, <strong>Dubai Leisure Holidays</strong> looks after every detail, so you can simply enjoy an unforgettable desert adventure.",
+        "accent_color": "#c41e3a",
+        "show_glow": true,
+        "max_width": 1440,
+        "color_scheme": "",
+        "section_width": "full-width",
+        "padding-block-start": 56,
+        "padding-block-end": 56
       }
     },
     "reviews": {
@@ -344,8 +453,8 @@
             "rating": 5,
             "quote": "Absolutely spectacular evening. The dune bashing was thrilling, the buffet was outstanding, and the fire show had our kids speechless. Worth every dirham.",
             "author": "James M.",
-            "meta": "London, UK",
-            "source": "tripadvisor"
+            "source": "tripadvisor",
+            "meta": "London, UK"
           },
           "blocks": {}
         },
@@ -355,8 +464,8 @@
             "rating": 5,
             "quote": "The sunrise safari was magical — cool breeze, golden dunes, and Arabic coffee at dawn. Our guide was incredibly knowledgeable about Bedouin culture.",
             "author": "Sara A.",
-            "meta": "Paris, France",
-            "source": "google"
+            "source": "google",
+            "meta": "Paris, France"
           },
           "blocks": {}
         },
@@ -366,8 +475,8 @@
             "rating": 5,
             "quote": "Took the dune buggy add-on and it was the highlight of our Dubai trip. Professional, safe, and outrageously fun. We're coming back next year!",
             "author": "Ravi C.",
-            "meta": "Mumbai, India",
-            "source": "tripadvisor"
+            "source": "tripadvisor",
+            "meta": "Mumbai, India"
           },
           "blocks": {}
         },
@@ -377,8 +486,8 @@
             "rating": 5,
             "quote": "Seamless from pickup to drop-off. The henna artist was amazing with our daughters. The belly dance show was mesmerising. Highly, highly recommend.",
             "author": "Kim L.",
-            "meta": "Sydney, Australia",
-            "source": "google"
+            "source": "google",
+            "meta": "Sydney, Australia"
           },
           "blocks": {}
         },
@@ -388,8 +497,8 @@
             "rating": 5,
             "quote": "We're a family of five including grandparents. Everyone had an incredible time — the team was thoughtful, attentive, and genuinely warm. True Arabian hospitality.",
             "author": "Thomas P.",
-            "meta": "New York, USA",
-            "source": "tripadvisor"
+            "source": "tripadvisor",
+            "meta": "New York, USA"
           },
           "blocks": {}
         }
@@ -517,94 +626,6 @@
             "padding-inline-end": 0
           },
           "blocks": {}
-        },
-        "static-product-card": {
-          "type": "_product-card",
-          "name": "t:names.product_card",
-          "static": true,
-          "settings": {
-            "product_card_gap": 8,
-            "inherit_color_scheme": true,
-            "color_scheme": "",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 8,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_card_gallery_DNizbJ": {
-              "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
-              "settings": {
-                "image_ratio": "adapt",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_title_M7MJkb": {
-              "type": "product-title",
-              "name": "t:names.product_title",
-              "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "color": "var(--color-foreground)",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_gLWgA6": {
-              "type": "price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "h6",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "color": "var(--color-foreground)",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_card_gallery_DNizbJ",
-            "product_title_M7MJkb",
-            "price_gLWgA6"
-          ]
         }
       },
       "block_order": [
@@ -614,10 +635,12 @@
       "settings": {
         "product": "{{ closest.product }}",
         "recommendation_type": "related",
-        "layout_type": "grid",
+        "layout_type": "carousel",
         "carousel_on_mobile": false,
         "max_products": 4,
-        "columns": 4,
+        "show_rating": true,
+        "show_tags": true,
+        "columns": 3,
         "mobile_columns": "2",
         "columns_gap": 12,
         "rows_gap": 24,
@@ -629,107 +652,13 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
-    },
-    "timeline": {
-      "type": "timeline-steps",
-      "blocks": {
-        "step_yNykXf": {
-          "type": "step",
-          "name": "1",
-          "settings": {
-            "title": "Hotel Pickup/Residence",
-            "description": "Transfers from Dubai\nShared or Private.",
-            "illustration": "car"
-          }
-        },
-        "step_GhE4xA": {
-          "type": "step",
-          "settings": {
-            "title": "Desert Activities",
-            "description": "Quadbike & Dune Buggy, falcon photo",
-            "illustration": "quad"
-          }
-        },
-        "step_gz4rG9": {
-          "type": "step",
-          "settings": {
-            "title": "Dune Bashing",
-            "description": "30 minutes of Dune bashing in the Red Dunes",
-            "illustration": "dunes"
-          }
-        },
-        "step_sunsetStop": {
-          "type": "step",
-          "settings": {
-            "title": "Sunset Stop",
-            "description": "Enjoy sandboarding, sunset views and memorable desert photos.",
-            "illustration": "sunset"
-          }
-        },
-        "step_campWelcome": {
-          "type": "step",
-          "settings": {
-            "title": "Welcome to Our Desert Camp",
-            "description": "Enjoy a traditional Arabian welcome with Arabic coffee - Gahwa, Sweet - Luqaimat, and a short camel ride",
-            "illustration": "tent"
-          }
-        },
-        "step_rGXa4C": {
-          "type": "step",
-          "settings": {
-            "title": "BBQ Dinner",
-            "description": "International BBQ buffet dinner (vegetarian options available)",
-            "illustration": "grill"
-          }
-        },
-        "step_NwiJtD": {
-          "type": "step",
-          "settings": {
-            "title": "Live Shows",
-            "description": "Tanoura dance, belly dance, fire show",
-            "illustration": "flame"
-          }
-        },
-        "step_YX396a": {
-          "type": "step",
-          "settings": {
-            "title": "Hotel/Residence Drop-off",
-            "description": "Relax as we drive you back to your hotel after an unforgettable evening.",
-            "illustration": "moon"
-          }
-        }
-      },
-      "block_order": [
-        "step_yNykXf",
-        "step_GhE4xA",
-        "step_gz4rG9",
-        "step_sunsetStop",
-        "step_campWelcome",
-        "step_rGXa4C",
-        "step_NwiJtD",
-        "step_YX396a"
-      ],
-      "name": "Timeline steps",
-      "settings": {
-        "eyebrow": "Your Evening – Step by Step",
-        "heading": "Eight Moments,",
-        "heading_accent": "One Unforgettable Evening.",
-        "subheading": "From the moment we pick you up to the last show under the stars, <strong>Dubai Leisure Holidays</strong> looks after every detail, so you can simply enjoy an unforgettable desert adventure.",
-        "accent_color": "#c41e3a",
-        "show_glow": true,
-        "max_width": 1440,
-        "color_scheme": "",
-        "section_width": "full-width",
-        "padding-block-start": 56,
-        "padding-block-end": 56
-      }
     }
   },
   "order": [
     "main",
     "highlights",
-    "timeline",
     "experience",
+    "timeline",
     "reviews",
     "faq",
     "recommendations"

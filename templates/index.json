@@ -47,7 +47,7 @@
             "heading_accent": "Timeless Sands",
             "text": "Create unforgettable memories with your loved ones as you traverse the majestic dunes on a traditional camel trek.",
             "button_label": "Discover Desert Magic",
-            "button_link": ""
+            "button_link": "shopify://products/desert-safari"
           }
         },
         "slide_nJtNqA": {
@@ -59,7 +59,7 @@
             "heading_accent": "Horizons Meet",
             "text": "Chase the golden hour across an endless sea of sand in the heart of the Arabian desert.",
             "button_label": "Chase the Dunes",
-            "button_link": ""
+            "button_link": "shopify://products/sunrise-desert-safari"
           }
         },
         "slide_XRRhzM": {
@@ -71,7 +71,7 @@
             "heading_accent": "Heart of the Dunes",
             "text": "Feast on fire, bask in stars, let the desert show ignite your night!",
             "button_label": "Dinner Under the Stars",
-            "button_link": ""
+            "button_link": "shopify://products/sunrise-desert-safari"
           }
         }
       },
@@ -177,6 +177,83 @@
         "padding-block-end": 0
       }
     },
+    "dlh_signature_safari": {
+      "type": "dlh-signature-safari",
+      "blocks": {
+        "dunes": {
+          "type": "scene",
+          "settings": {
+            "label": "Golden hour",
+            "title": "The dunes",
+            "detail": "30 minutes of 4x4 dune bashing across the Red Dunes, then sandboarding.",
+            "tone": "gold",
+            "image_asset": "dlh-safari-sunset.webp",
+            "image_alt": "4x4 safari vehicles crossing golden dunes at sunset"
+          }
+        },
+        "camp": {
+          "type": "scene",
+          "settings": {
+            "label": "Sunset",
+            "title": "The camp",
+            "detail": "Arabic coffee, fresh luqaimat and a short camel ride as the sky turns pink.",
+            "tone": "dusk",
+            "image_asset": "dlh-camp-evening.webp",
+            "image_alt": "Desert camp tents lit up at dusk"
+          }
+        },
+        "feast": {
+          "type": "scene",
+          "settings": {
+            "label": "Nightfall",
+            "title": "The feast",
+            "detail": "BBQ buffet dinner with halal, vegetarian and vegan options.",
+            "tone": "twilight",
+            "image_asset": "dlh-camp-bbq.webp",
+            "image_alt": "Live BBQ grill at the desert camp"
+          }
+        },
+        "show": {
+          "type": "scene",
+          "settings": {
+            "label": "Under the stars",
+            "title": "The show",
+            "detail": "Tanoura, belly dance and a fire show in the open-air arena.",
+            "tone": "night",
+            "image_asset": "dlh-safari-starlight.webp",
+            "image_alt": "Fire show at the desert camp under the Milky Way"
+          }
+        }
+      },
+      "block_order": [
+        "dunes",
+        "camp",
+        "feast",
+        "show"
+      ],
+      "settings": {
+        "eyebrow": "Our signature experience",
+        "heading_before": "Desert",
+        "heading_accent": "Sunset",
+        "heading_after": "Safari",
+        "rating": "4.9",
+        "review_count": "1,247 verified reviews",
+        "lede": "The evening our guests talk about long after their trip. Golden-hour dune bashing, a sunset over the Red Dunes, then dinner and live shows at our desert camp under the stars.",
+        "tabs_label": "Your evening, scene by scene",
+        "product": "desert-safari",
+        "price_prefix": "From",
+        "price_fallback": "",
+        "price_unit": "per adult",
+        "primary_label": "Book your evening",
+        "primary_url": "shopify://products/desert-safari",
+        "secondary_label": "",
+        "secondary_url": "",
+        "reassurance": "Hotel pickup & drop-off · Free cancellation up to 24h · Instant confirmation",
+        "color_scheme": "scheme-5",
+        "padding-block-start": 52,
+        "padding-block-end": 52
+      }
+    },
     "timeline_steps_JxzJqk": {
       "type": "timeline-steps",
       "blocks": {
@@ -256,6 +333,7 @@
         "step_NwiJtD",
         "step_YX396a"
       ],
+      "disabled": true,
       "name": "Timeline steps",
       "settings": {
         "eyebrow": "Your Desert Adventure – Step by Step",
@@ -274,10 +352,10 @@
     "dlh_experiences_grid": {
       "type": "dlh-experience-grid",
       "settings": {
-        "eyebrow": "Our Experiences",
+        "eyebrow": "All our Experiences",
         "heading": "Pick your",
         "heading_accent": "adventure",
-        "subheading": "Four curated ways to experience the Arabian desert. Every trip includes hotel pickup, Bedouin-led guiding, and complimentary Gahwa.",
+        "subheading": "",
         "collection": "all",
         "max_products": 12,
         "max_width": 1440,
@@ -285,8 +363,8 @@
         "show_tags": true,
         "color_scheme": "scheme-1",
         "section_width": "page-width",
-        "padding-block-start": 96,
-        "padding-block-end": 96
+        "padding-block-start": 52,
+        "padding-block-end": 0
       }
     },
     "dlh_camp_gallery": {
@@ -422,8 +500,8 @@
         "heading_accent": "unfolds.",
         "subheading": "No stock photos here. This is the <strong>Dubai Leisure Holidays</strong> camp exactly as you will find it, from the lantern-lit entrance to the live grill and the open-air stage.",
         "color_scheme": "scheme-5",
-        "padding-block-start": 96,
-        "padding-block-end": 96
+        "padding-block-start": 52,
+        "padding-block-end": 52
       }
     },
     "guest_reviews_home_k8mN2p": {
@@ -435,8 +513,8 @@
             "rating": 5,
             "quote": "Absolutely spectacular evening. The dune bashing was thrilling, the buffet was outstanding, and the fire show had our kids speechless. Worth every dirham.",
             "author": "James M.",
-            "meta": "London, UK",
-            "source": "tripadvisor"
+            "source": "tripadvisor",
+            "meta": "London, UK"
           },
           "blocks": {}
         },
@@ -446,8 +524,8 @@
             "rating": 5,
             "quote": "The sunrise safari was magical — cool breeze, golden dunes, and Arabic coffee at dawn. Our guide was incredibly knowledgeable about Bedouin culture.",
             "author": "Sara A.",
-            "meta": "Paris, France",
-            "source": "google"
+            "source": "google",
+            "meta": "Paris, France"
           },
           "blocks": {}
         },
@@ -457,8 +535,8 @@
             "rating": 5,
             "quote": "Took the dune buggy add-on and it was the highlight of our Dubai trip. Professional, safe, and outrageously fun. We're coming back next year!",
             "author": "Ravi C.",
-            "meta": "Mumbai, India",
-            "source": "tripadvisor"
+            "source": "tripadvisor",
+            "meta": "Mumbai, India"
           },
           "blocks": {}
         },
@@ -468,8 +546,8 @@
             "rating": 5,
             "quote": "Seamless from pickup to drop-off. The henna artist was amazing with our daughters. The belly dance show was mesmerising. Highly, highly recommend.",
             "author": "Kim L.",
-            "meta": "Sydney, Australia",
-            "source": "google"
+            "source": "google",
+            "meta": "Sydney, Australia"
           },
           "blocks": {}
         },
@@ -479,8 +557,8 @@
             "rating": 5,
             "quote": "We're a family of five including grandparents. Everyone had an incredible time — the team was thoughtful, attentive, and genuinely warm. True Arabian hospitality.",
             "author": "Thomas P.",
-            "meta": "New York, USA",
-            "source": "tripadvisor"
+            "source": "tripadvisor",
+            "meta": "New York, USA"
           },
           "blocks": {}
         }
@@ -508,8 +586,8 @@
         "pause_on_hover": true,
         "color_scheme": "scheme-2",
         "section_width": "full-width",
-        "padding-block-start": 96,
-        "padding-block-end": 88
+        "padding-block-start": 52,
+        "padding-block-end": 52
       }
     },
     "dlh_faq": {
@@ -578,83 +656,6 @@
         "section_width": "page-width",
         "padding-block-start": 96,
         "padding-block-end": 96
-      }
-    },
-    "dlh_signature_safari": {
-      "type": "dlh-signature-safari",
-      "blocks": {
-        "dunes": {
-          "type": "scene",
-          "settings": {
-            "label": "Golden hour",
-            "title": "The dunes",
-            "detail": "30 minutes of 4x4 dune bashing across the Red Dunes, then sandboarding.",
-            "tone": "gold",
-            "image_asset": "dlh-safari-sunset.webp",
-            "image_alt": "4x4 safari vehicles crossing golden dunes at sunset"
-          }
-        },
-        "camp": {
-          "type": "scene",
-          "settings": {
-            "label": "Sunset",
-            "title": "The camp",
-            "detail": "Arabic coffee, fresh luqaimat and a short camel ride as the sky turns pink.",
-            "tone": "dusk",
-            "image_asset": "dlh-camp-evening.webp",
-            "image_alt": "Desert camp tents lit up at dusk"
-          }
-        },
-        "feast": {
-          "type": "scene",
-          "settings": {
-            "label": "Nightfall",
-            "title": "The feast",
-            "detail": "BBQ buffet dinner with halal, vegetarian and vegan options.",
-            "tone": "twilight",
-            "image_asset": "dlh-camp-bbq.webp",
-            "image_alt": "Live BBQ grill at the desert camp"
-          }
-        },
-        "show": {
-          "type": "scene",
-          "settings": {
-            "label": "Under the stars",
-            "title": "The show",
-            "detail": "Tanoura, belly dance and a fire show in the open-air arena.",
-            "tone": "night",
-            "image_asset": "dlh-safari-starlight.webp",
-            "image_alt": "Fire show at the desert camp under the Milky Way"
-          }
-        }
-      },
-      "block_order": [
-        "dunes",
-        "camp",
-        "feast",
-        "show"
-      ],
-      "settings": {
-        "eyebrow": "Our signature experience",
-        "heading_before": "Desert",
-        "heading_accent": "Sunset",
-        "heading_after": "Safari",
-        "rating": "4.9",
-        "review_count": "1,247 verified reviews",
-        "lede": "The evening our guests talk about long after their trip. Golden-hour dune bashing, a sunset over the Red Dunes, then dinner and live shows at our desert camp under the stars.",
-        "tabs_label": "Your evening, scene by scene",
-        "product": "desert-safari",
-        "price_prefix": "From",
-        "price_fallback": "",
-        "price_unit": "per adult",
-        "primary_label": "Book your evening",
-        "primary_url": "shopify://products/desert-safari",
-        "secondary_label": "",
-        "secondary_url": "",
-        "reassurance": "Hotel pickup & drop-off · Free cancellation up to 24h · Instant confirmation",
-        "color_scheme": "scheme-5",
-        "padding-block-start": 112,
-        "padding-block-end": 112
       }
     },
     "section_FQQqfN": {
@@ -1361,10 +1362,10 @@
     "dubai_leisure_hero_iWD8GD",
     "trust_certs_DLHx7p",
     "dlh_signature_safari",
-    "guest_reviews_home_k8mN2p",
     "timeline_steps_JxzJqk",
     "dlh_experiences_grid",
     "dlh_camp_gallery",
+    "guest_reviews_home_k8mN2p",
     "dlh_faq",
     "section_FQQqfN",
     "section_6xMaEE",
