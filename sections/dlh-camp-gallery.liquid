@@ -1,4 +1,5 @@
 {{ 'dlh-camp-gallery.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'dlh-camp-gallery.js' | asset_url }}" defer="defer"></script>
 
 {%- comment -%}
   Photo mosaic of the camp. Each photo comes from the image picker or, failing that, from a theme asset
@@ -30,6 +31,7 @@
   </div>
 
   {%- if section.blocks.size > 0 -%}
+    <dlh-camp-gallery class="dlh-cg__strip">
     <div class="dlh-cg__scroll">
       <ul class="dlh-cg__grid" role="list">
         {%- for block in section.blocks -%}
@@ -40,15 +42,16 @@
 
             comment
               Displayed width per layout, for the browser to pick the right file in the srcset.
-              Below 990px the strip has a fixed height, so widths are given in px.
+              Below 990px the strip height is clamp(216px, 44vw, 336px) and each tile keeps its ratio
+              (3:2 feature, 3:4 tall, 4:3 standard), which gives the three steps below.
             endcomment
             case layout
               when 'feature'
-                assign photo_sizes = '(min-width: 1520px) 714px, (min-width: 990px) 48vw, 480px'
+                assign photo_sizes = '(min-width: 1520px) 714px, (min-width: 990px) 48vw, (min-width: 764px) 504px, (min-width: 491px) 66vw, 324px'
               when 'tall'
-                assign photo_sizes = '(min-width: 1520px) 351px, (min-width: 990px) 24vw, 240px'
+                assign photo_sizes = '(min-width: 1520px) 351px, (min-width: 990px) 24vw, (min-width: 764px) 252px, (min-width: 491px) 33vw, 162px'
               else
-                assign photo_sizes = '(min-width: 1520px) 351px, (min-width: 990px) 24vw, 420px'
+                assign photo_sizes = '(min-width: 1520px) 351px, (min-width: 990px) 24vw, (min-width: 764px) 448px, (min-width: 491px) 59vw, 288px'
             endcase
 
             assign photo_width = 1280
@@ -85,7 +88,10 @@
                     src="{{ photo_src }}"
                     srcset="
                       {{ photo_src }}&amp;width=480 480w,
-                      {{ photo_src }}&amp;width=800 800w,
+                      {{ photo_src }}&amp;width=720 720w,
+                      {%- if photo_width > 1000 %}
+                        {{ photo_src }}&amp;width=1000 1000w,
+                      {%- endif %}
                       {{ photo_src }} {{ photo_width }}w
                     "
                     sizes="{{ photo_sizes }}"
@@ -112,6 +118,9 @@
         {%- endfor -%}
       </ul>
     </div>
+    {%- comment -%} Position in the swipeable strip; it stands in for the hidden scrollbar. {%- endcomment -%}
+    <div class="dlh-cg__progress" aria-hidden="true" hidden><span class="dlh-cg__progress-thumb"></span></div>
+    </dlh-camp-gallery>
   {%- endif -%}
 </div>
 

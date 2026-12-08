@@ -25,6 +25,16 @@
         <p class="dlh-faq__sub">{{ section.settings.subheading | escape }}</p>
       {% endif %}
       {% if section.settings.button_label != blank %}
+        {%- liquid
+          comment
+            The WhatsApp mark shows when the button is a WhatsApp one, going by its link or its label.
+          endcomment
+          assign button_label_lower = section.settings.button_label | downcase
+          assign is_whatsapp = false
+          if section.settings.button_url contains 'wa.me' or section.settings.button_url contains 'whatsapp' or button_label_lower contains 'whatsapp'
+            assign is_whatsapp = true
+          endif
+        -%}
         <a
           href="{{ section.settings.button_url | default: '#' }}"
           class="dlh-faq__btn"
@@ -32,6 +42,19 @@
             target="_blank" rel="noopener"
           {% endif %}
         >
+          {%- if is_whatsapp -%}
+            <svg
+              class="dlh-faq__btn-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              {%- render 'icon', icon: 'whatsapp' -%}
+            </svg>
+          {%- endif -%}
           {{ section.settings.button_label | escape }}
         </a>
       {% endif %}

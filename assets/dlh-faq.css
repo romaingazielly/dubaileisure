@@ -83,6 +83,13 @@
   background: var(--brand-red-dark, #8d1631);
 }
 
+/* WhatsApp mark before the label; it takes the button's white through currentColor. */
+.dlh-faq__btn-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
 /* ── Accordion right column ── */
 
 .dlh-faq__list {

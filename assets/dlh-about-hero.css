@@ -59,16 +59,6 @@
   text-transform: uppercase;
   color: var(--brand-red, #b11c3d);
   margin: 0 0 18px;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.dlh-about-hero__eyebrow::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: currentColor;
   display: inline-block;
 }
 

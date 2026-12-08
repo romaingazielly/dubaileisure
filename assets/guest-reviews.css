@@ -212,8 +212,26 @@
     animation: guest-reviews-scroll var(--guest-review-duration) linear infinite;
   }
 
-  .guest-reviews--pause-hover .guest-reviews__track--animate:hover {
+  /* Mouse: pause while the pointer rests on the reviews. Kept off touch screens, where a tap leaves
+     :hover stuck on and the marquee stayed frozen until the next tap elsewhere. */
+  @media (hover: hover) {
+    .guest-reviews--pause-hover .guest-reviews__track--animate:hover {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Touch: pause only while a finger is held on the reviews (class set by the section script). */
+  .guest-reviews--pause-hover .guest-reviews__track--animate.is-held {
     animation-play-state: paused;
+  }
+}
+
+/* Holding a finger on a review pauses it; keep that press from starting a text selection. */
+@media (hover: none) {
+  .guest-reviews--pause-hover .guest-reviews__track--animate {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 }
 

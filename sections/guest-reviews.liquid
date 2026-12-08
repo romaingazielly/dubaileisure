@@ -97,6 +97,15 @@
           clone.setAttribute('aria-hidden', 'true');
           clone.removeAttribute('data-guest-reviews-row');
           track.appendChild(clone);
+
+          /* Touch and pen: the marquee holds still while a finger is down and resumes on release.
+             pointercancel covers the moment the browser takes the gesture over to scroll the page. */
+          const release = () => track.classList.remove('is-held');
+          track.addEventListener('pointerdown', (event) => {
+            if (event.pointerType !== 'mouse') track.classList.add('is-held');
+          });
+          ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => track.addEventListener(type, release));
+          window.addEventListener('blur', release);
         })();
       </script>
     {% endunless %}

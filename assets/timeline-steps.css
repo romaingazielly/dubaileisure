@@ -146,9 +146,6 @@
 
 .timeline-steps__eyebrow {
   grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
   margin: 0;
   font-family: var(--font-body--family);
   font-size: var(--dlh-eyebrow-size, 0.75rem);
@@ -156,15 +153,6 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--timeline-accent);
-}
-
-.timeline-steps__eyebrow::before {
-  content: '';
-  flex: none;
-  width: 1.125rem;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.7;
 }
 
 .timeline-steps__heading {

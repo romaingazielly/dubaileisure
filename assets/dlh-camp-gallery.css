@@ -68,6 +68,15 @@
 
 /* ---------- Mosaic: 12 columns, a standard photo takes 3, a large one 6 over two rows ---------- */
 
+.dlh-cg__strip {
+  display: block;
+}
+
+/* Only the swipeable strip below 990px shows its position */
+.dlh-cg__progress {
+  display: none;
+}
+
 .dlh-cg__grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -191,10 +200,10 @@
     max-width: none;
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
+    /* Every swipe comes to rest with a photo on the left rail: with proximity it only did so some of the time. */
+    scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--dlh-content-rail-pad, 1.25rem);
     scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
 
   .dlh-cg__scroll::-webkit-scrollbar {
@@ -230,6 +239,24 @@
 
   .dlh-cg__tile--feature .dlh-cg__title {
     font-size: 1.25rem;
+  }
+
+  /* A hairline under the strip; the gold part is the share of the photos on screen. */
+  .dlh-cg__progress:not([hidden]) {
+    display: block;
+    height: 2px;
+    margin: 1.25rem var(--dlh-content-rail-pad, 1.25rem) 0;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-foreground) 16%, transparent);
+  }
+
+  .dlh-cg__progress-thumb {
+    display: block;
+    width: 25%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand-gold, #f2b45a);
   }
 }
 
