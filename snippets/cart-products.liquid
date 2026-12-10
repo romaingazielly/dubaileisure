@@ -303,6 +303,12 @@
                   {% assign can_update_quantity = item.instructions.can_update_quantity
                     | default: true, allow_false: true
                   %}
+                  {% comment %}
+                    Private vehicle (safari PDP): the line holds every seat of the vehicle, so its quantity is fixed.
+                  {% endcomment %}
+                  {% if item.properties['Private vehicle'] != blank %}
+                    {% assign can_update_quantity = false %}
+                  {% endif %}
                   <div class="cart-items__quantity-controls">
                     {% render 'volume-pricing-info',
                       variant: item.variant,

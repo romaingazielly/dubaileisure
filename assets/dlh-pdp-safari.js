@@ -1,5 +1,7 @@
-/* Safari PDP booking card: date + guests per variant, live total, multi-line add to cart. */
-/* Date picker. Every instance (booking card, sticky bar) shares the same selected date. */
+/* Safari PDP booking card: one step at a time (guests per variant, shared seats or private vehicle, date),
+   then live total and multi-line add to cart. */
+/* Date picker. Every instance (booking card, sticky bar) shares the same selected date.
+   With data-inline (booking card) the calendar is always open and has no trigger. */
 class DlhSafariDate extends HTMLElement {
   static selected = null;
 
@@ -8,8 +10,10 @@ class DlhSafariDate extends HTMLElement {
     this.month = now.getMonth();
     this.year = now.getFullYear();
     this.popup = this.querySelector('[data-cal-popup]');
+    this.inline = this.hasAttribute('data-inline');
+    if (this.inline) this.popup.classList.add('is-open');
 
-    this.querySelector('[data-cal-trigger]').addEventListener('click', () => this.toggle());
+    this.querySelector('[data-cal-trigger]')?.addEventListener('click', () => this.toggle());
     this.querySelector('[data-cal-prev]').addEventListener('click', () => this.shift(-1));
     this.querySelector('[data-cal-next]').addEventListener('click', () => this.shift(1));
     this.querySelector('[data-cal-days]').addEventListener('click', (event) => {
@@ -27,6 +31,7 @@ class DlhSafariDate extends HTMLElement {
   }
 
   toggle(open = !this.popup.classList.contains('is-open')) {
+    if (this.inline) return;
     this.popup.classList.toggle('is-open', open);
   }
 
@@ -40,14 +45,16 @@ class DlhSafariDate extends HTMLElement {
   select(date) {
     DlhSafariDate.selected = date;
     this.toggle(false);
-    document.dispatchEvent(new CustomEvent('dlh:safari-date', { detail: { date } }));
+    document.dispatchEvent(new CustomEvent('dlh:safari-date', { detail: { date, source: this } }));
   }
 
   sync() {
     const date = DlhSafariDate.selected;
     const label = this.querySelector('[data-date-label]');
-    label.textContent = date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
-    label.classList.remove('dlh-pv__date-txt--placeholder');
+    if (label) {
+      label.textContent = date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+      label.classList.remove('dlh-pv__date-txt--placeholder');
+    }
     this.classList.add('is-filled');
     this.month = date.getMonth();
     this.year = date.getFullYear();
@@ -91,11 +98,33 @@ class DlhSafariBooking extends HTMLElement {
     this.upsells = [...this.querySelectorAll('[data-upsell]')];
     this.upsellField = this.querySelector('[data-upsell-field]');
     this.maxGuests = Number(this.dataset.maxGuests) || 20;
+    this.rides = [...this.querySelectorAll('[data-ride]')];
+    this.privateSeats = Number(this.dataset.privateSeats) || 6;
+    this.privateTitle = this.dataset.privateTitle || 'Private vehicle';
     this.bar = this.closest('.shopify-section')?.querySelector('[data-booking-bar]');
+
+    /* Steps, in page order. `current` is the open one; null once all are answered (total and buttons show). */
+    this.stages = [...this.querySelectorAll('[data-stage]')];
+    this.answered = new Set();
+    this.current = this.stages[0].dataset.stage;
+    this.ride = this.rides.length ? null : 'shared';
 
     [...this.guests, ...this.upsells].forEach((row) => {
       row.querySelectorAll('[data-step]').forEach((button) => {
         button.addEventListener('click', () => this.step(row, Number(button.dataset.step)));
+      });
+    });
+    this.stages.forEach((stage) => {
+      stage.querySelector('[data-stage-recap]').addEventListener('click', () => this.open(stage.dataset.stage, true));
+    });
+    this.querySelector('[data-stage-next]').addEventListener('click', () => {
+      if (this.totalGuests === 0) return this.toggleError('[data-guests-error]', true);
+      this.answer('guests', true);
+    });
+    this.rides.forEach((button) => {
+      button.addEventListener('click', () => {
+        this.ride = button.dataset.ride;
+        this.answer('ride', true);
       });
     });
     this.form.addEventListener('submit', (event) => this.submit(event));
@@ -106,8 +135,13 @@ class DlhSafariBooking extends HTMLElement {
         month: 'short',
         year: 'numeric',
       });
-      this.toggleError('[data-date-error]', false);
-      this.update();
+      // A date picked in the sticky bar answers the step without moving the page to the card.
+      const inCard = this.contains(event.detail.source);
+      if (this.current === 'date') this.answer('date', inCard);
+      else {
+        this.answered.add('date');
+        this.update();
+      }
     });
 
     if (this.bar) this.setupBar();
@@ -126,13 +160,65 @@ class DlhSafariBooking extends HTMLElement {
     return this.form.querySelector('input[name="properties[Date]"]').value;
   }
 
-  /* Upsells only count once a date and at least one guest are picked (the moment they are shown). */
-  get upsellsReady() {
-    return this.upsells.length > 0 && Boolean(this.date) && this.totalGuests > 0;
+  /* Every step answered and nothing reopened: the booking can be sent. */
+  get ready() {
+    return this.current === null && Boolean(this.date) && this.totalGuests > 0;
   }
 
+  /* Private vehicle: the group books every seat, whatever its size. A party larger than one vehicle gets several. */
+  get isPrivate() {
+    return this.ride === 'private';
+  }
+
+  get vehicles() {
+    return Math.max(1, Math.ceil(this.totalGuests / this.privateSeats));
+  }
+
+  get privateTotal() {
+    return this.vehicles * this.privateSeats * Number(this.dataset.privatePrice);
+  }
+
+  get privateLabel() {
+    return this.vehicles > 1 ? `${this.vehicles} × ${this.privateTitle}` : this.privateTitle;
+  }
+
+  /* The real party, by guest type: "2 × Adult, 1 × Children". */
+  get party() {
+    return this.guests
+      .filter((row) => this.qty(row) > 0)
+      .map((row) => `${this.qty(row)} × ${row.querySelector('.dlh-ps__guest-info b').textContent.trim()}`)
+      .join(', ');
+  }
+
+  /* Upsells come with the total, once every step is answered. */
   get selectedUpsells() {
-    return this.upsellsReady ? this.upsells.filter((row) => this.qty(row) > 0) : [];
+    return this.ready ? this.upsells.filter((row) => this.qty(row) > 0) : [];
+  }
+
+  stage(name) {
+    return this.stages.find((stage) => stage.dataset.stage === name);
+  }
+
+  /* Marks a step as answered and opens the next unanswered one. */
+  answer(name, focus) {
+    this.answered.add(name);
+    const next = this.stages.find((stage) => !this.answered.has(stage.dataset.stage));
+    this.open(next ? next.dataset.stage : null, focus);
+  }
+
+  /* Opens a step (null: the total and buttons). With focus, the keyboard and the scroll follow. */
+  open(name, focus = false) {
+    this.current = name;
+    this.update();
+    if (!focus) return;
+    const target = name ? this.stage(name) : this.querySelector('[data-checkout]');
+    const control = name
+      ? target.querySelector('[aria-pressed="true"], .dlh-pv__cal-day.is-active, button:not(:disabled):not([hidden])')
+      : target.querySelector('[data-action="checkout"]');
+    control?.focus({ preventScroll: true });
+    // The card changes height with each step: bring it back whole when it fits the screen, else the step alone.
+    const room = window.innerHeight - parseFloat(getComputedStyle(this).scrollMarginTop || 0);
+    (this.offsetHeight <= room ? this : target).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   step(row, delta) {
@@ -142,7 +228,11 @@ class DlhSafariBooking extends HTMLElement {
       if (!isUpsell && this.totalGuests >= this.maxGuests) return;
     }
     row.querySelector('[data-qty]').textContent = String(Math.max(0, this.qty(row) + delta));
-    if (!isUpsell) this.toggleError('[data-guests-error]', false);
+    if (!isUpsell) {
+      this.toggleError('[data-guests-error]', false);
+      // An empty party is not an answer: the flow comes back to this step.
+      if (this.totalGuests === 0) this.answered.delete('guests');
+    }
     this.update();
   }
 
@@ -166,11 +256,16 @@ class DlhSafariBooking extends HTMLElement {
     const count = this.totalGuests;
     const upsells = this.selectedUpsells;
     const extras = upsells.reduce((sum, row) => sum + this.qty(row), 0);
-    const total = lineTotal(this.guests) + lineTotal(upsells);
-    const detail = [
-      count ? `${count} ${count === 1 ? 'guest' : 'guests'}` : '',
-      extras ? `${extras} ${extras === 1 ? 'extra' : 'extras'}` : '',
-    ].filter(Boolean).join(' · ');
+    const isPrivate = this.isPrivate;
+    const sharedTotal = lineTotal(this.guests);
+    const baseTotal = isPrivate ? this.privateTotal : sharedTotal;
+    const total = baseTotal + lineTotal(upsells);
+    const guestsText = count ? `${count} ${count === 1 ? 'guest' : 'guests'}` : '';
+    const extrasText = extras ? `${extras} ${extras === 1 ? 'extra' : 'extras'}` : '';
+    // The sticky bar is narrow on phones: one word for the private vehicle.
+    const barDetail = [isPrivate ? (this.vehicles > 1 ? `${this.vehicles} private` : 'Private') : '', guestsText, extrasText]
+      .filter(Boolean)
+      .join(' · ');
 
     this.guests.forEach((row) => {
       row.querySelector('[data-step="-1"]').disabled = this.qty(row) === 0;
@@ -181,13 +276,72 @@ class DlhSafariBooking extends HTMLElement {
       row.querySelector('[data-step="1"]').disabled = this.qty(row) >= Number(row.dataset.max || 10);
       row.classList.toggle('is-active', this.qty(row) > 0);
     });
-    if (this.upsellField) this.upsellField.hidden = !this.upsellsReady;
+    if (this.rides.length) this.updateRides(sharedTotal);
+    this.updateStages(baseTotal);
+    if (this.upsellField) this.upsellField.hidden = this.upsells.length === 0;
+    this.querySelector('[data-next-total]').textContent = count ? this.money(baseTotal) : '';
     this.querySelector('[data-total]').textContent = this.money(total);
-    this.querySelector('[data-total-detail]').textContent = detail;
+    // Guests, vehicle and date sit in the recap lines just above: only the extras are news here.
+    this.querySelector('[data-total-detail]').textContent = extrasText && `incl. ${extrasText}`;
     if (this.bar) {
       this.bar.querySelector('[data-bar-total]').textContent = this.money(total);
-      this.bar.querySelector('[data-bar-detail]').textContent = detail;
+      this.bar.querySelector('[data-bar-detail]').textContent = barDetail;
     }
+  }
+
+  /* One step open at a time; answered ones fold into their recap line, later ones stay out of sight. */
+  updateStages(baseTotal) {
+    const recaps = {
+      guests: () => (this.guests.length > 1 ? this.party : `${this.totalGuests} ${this.totalGuests === 1 ? 'guest' : 'guests'}`),
+      ride: () =>
+        `${this.isPrivate ? this.privateLabel : this.querySelector('[data-ride="shared"] b').textContent.trim()} · ${this.money(baseTotal)}`,
+      date: () => DlhSafariDate.selected?.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }) ?? '',
+    };
+    this.stages.forEach((stage) => {
+      const name = stage.dataset.stage;
+      const isOpen = name === this.current;
+      const isAnswered = this.answered.has(name);
+      stage.hidden = !isOpen && !isAnswered;
+      stage.classList.toggle('is-open', isOpen);
+      stage.querySelector('[data-stage-panel]').hidden = !isOpen;
+      stage.querySelector('[data-stage-recap]').hidden = isOpen || !isAnswered;
+      stage.querySelector('[data-stage-value]').textContent = isAnswered ? recaps[name]() : '';
+    });
+    const done = this.current === null;
+    this.querySelector('[data-checkout]').hidden = !done;
+    const reassurance = this.querySelector('[data-reassurance]');
+    if (reassurance) reassurance.hidden = !done;
+  }
+
+  /* Both options show what this party would pay, so the choice is a plain comparison. */
+  updateRides(sharedTotal) {
+    const count = this.totalGuests;
+    const text = this.querySelector('[data-private-text]');
+    this.classList.toggle('is-private', this.isPrivate);
+    this.rides.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.ride === this.ride)));
+    this.querySelector('[data-ride-price="shared"]').textContent = this.money(sharedTotal);
+    this.querySelector('[data-ride-price="private"]').textContent = this.money(this.privateTotal);
+    if (this.vehicles > 1) {
+      text.textContent = `${this.vehicles} vehicles, only your group of ${count}`;
+    } else if (count > 0 && sharedTotal >= this.privateTotal) {
+      text.textContent = 'Your own vehicle, at no extra cost';
+    } else {
+      text.textContent = text.dataset.default;
+    }
+  }
+
+  /* One cart line for the private vehicle: every seat at the adult price, the real party kept as a note. */
+  privateLine(date) {
+    const seats = this.vehicles * this.privateSeats;
+    return {
+      id: Number(this.dataset.privateVariantId),
+      quantity: seats,
+      properties: {
+        Date: date,
+        'Private vehicle': `${this.privateLabel}, your group only (priced as ${seats} seats)`,
+        Guests: this.party,
+      },
+    };
   }
 
   toggleError(selector, show, message) {
@@ -197,6 +351,11 @@ class DlhSafariBooking extends HTMLElement {
     element.hidden = !show;
   }
 
+  /* The step still to answer, if any: an empty party first, then whatever is open. */
+  get pending() {
+    return this.totalGuests === 0 ? 'guests' : this.current;
+  }
+
   async submit(event) {
     event.preventDefault();
     const action = event.submitter?.dataset.action || 'checkout';
@@ -204,14 +363,12 @@ class DlhSafariBooking extends HTMLElement {
     const lines = this.guests.filter((row) => this.qty(row) > 0);
     const upsells = this.selectedUpsells;
 
-    this.toggleError('[data-date-error]', !date);
-    this.toggleError('[data-guests-error]', lines.length === 0);
     this.toggleError('[data-form-error]', false);
-    if (!date) {
-      this.querySelector('dlh-safari-date').toggle(true);
-      this.querySelector('[data-cal-trigger]').focus();
+    if (this.pending) {
+      this.toggleError('[data-guests-error]', lines.length === 0);
+      this.open(this.pending, true);
+      return;
     }
-    if (!date || lines.length === 0) return;
 
     const buttons = [...this.form.querySelectorAll('button[type="submit"]')];
     buttons.forEach((button) => (button.disabled = true));
@@ -221,11 +378,13 @@ class DlhSafariBooking extends HTMLElement {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           items: [
-            ...lines.map((row) => ({
-              id: Number(row.dataset.variantId),
-              quantity: this.qty(row),
-              properties: { Date: date },
-            })),
+            ...(this.isPrivate
+              ? [this.privateLine(date)]
+              : lines.map((row) => ({
+                  id: Number(row.dataset.variantId),
+                  quantity: this.qty(row),
+                  properties: { Date: date },
+                }))),
             ...upsells.map((row) => ({
               id: Number(row.dataset.variantId),
               quantity: this.qty(row),
@@ -243,17 +402,15 @@ class DlhSafariBooking extends HTMLElement {
     }
   }
 
-  /* Sticky bar: visible while the booking buttons are off screen. Date is picked in the bar itself. */
+  /* Sticky bar: visible while the booking card is off screen. Its button books once every step
+     is answered; until then it brings the guest back to the step that is waiting. */
   setupBar() {
     new IntersectionObserver(([entry]) => {
       this.bar.hidden = entry.isIntersecting;
-    }).observe(this.querySelector('.dlh-ps__ctas'));
-    this.bar.querySelector('[data-bar-cta]').addEventListener('click', (event) => {
-      const date = this.form.querySelector('input[name="properties[Date]"]').value;
-      if (!date) {
-        event.stopPropagation();
-        this.bar.querySelector('dlh-safari-date').toggle(true);
-      } else if (this.totalGuests === 0) {
+    }).observe(this);
+    this.bar.querySelector('[data-bar-cta]').addEventListener('click', () => {
+      if (this.pending) {
+        this.open(this.pending);
         this.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         this.form.requestSubmit(this.form.querySelector('[data-action="checkout"]'));

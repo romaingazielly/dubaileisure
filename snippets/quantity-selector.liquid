@@ -37,6 +37,9 @@
   <{{ component_name }}
     class="quantity-selector{% if class %} {{ class }}{% endif %}"
     data-variant-id="{{ variant.id }}"
+    {% if can_update_quantity == false %}
+      data-quantity-locked
+    {% endif %}
     {% if line_index == null %}
       {%- if block -%}
         {{- block.shopify_attributes -}}

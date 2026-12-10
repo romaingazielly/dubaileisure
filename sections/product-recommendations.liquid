@@ -102,7 +102,7 @@
             <!--@list/split-->
           {% endif %}
           <div class="resource-list__item">
-            {% render 'dlh-experience-card', product: product, section_settings: section.settings, price_unit: '/ person' %}
+            {% render 'dlh-experience-card', product: product, section_settings: section.settings, cta_style: 'button' %}
           </div>
         {% endfor %}
       {% endcapture %}

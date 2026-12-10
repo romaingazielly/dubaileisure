@@ -2284,5 +2284,89 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "WhatsApp button",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Round WhatsApp button pinned to a bottom corner of every page. It opens a WhatsApp chat in a new tab."
+      },
+      {
+        "type": "header",
+        "content": "Visibility"
+      },
+      {
+        "type": "checkbox",
+        "id": "whatsapp_button_desktop",
+        "label": "Show on desktop",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "whatsapp_button_mobile",
+        "label": "Show on mobile",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Position"
+      },
+      {
+        "type": "select",
+        "id": "whatsapp_button_position",
+        "label": "Corner",
+        "options": [
+          {
+            "value": "bottom-right",
+            "label": "Bottom right"
+          },
+          {
+            "value": "bottom-left",
+            "label": "Bottom left"
+          }
+        ],
+        "default": "bottom-right"
+      },
+      {
+        "type": "range",
+        "id": "whatsapp_button_offset_side",
+        "min": 8,
+        "max": 64,
+        "step": 4,
+        "unit": "px",
+        "label": "Distance from the side",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "whatsapp_button_offset_bottom",
+        "min": 8,
+        "max": 120,
+        "step": 4,
+        "unit": "px",
+        "label": "Distance from the bottom",
+        "info": "The button moves up by itself when a booking or add-to-cart bar appears at the bottom of the page.",
+        "default": 20
+      },
+      {
+        "type": "header",
+        "content": "Chat"
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_button_phone",
+        "label": "Phone number",
+        "info": "International format with the country code, for example 971509402008. Leave blank to hide the button.",
+        "default": "971509402008"
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_button_text",
+        "label": "Prefilled message",
+        "info": "Text already typed in the chat when it opens. Leave blank for an empty chat.",
+        "default": "Hello!"
+      }
+    ]
   }
 ]

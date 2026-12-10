@@ -242,6 +242,94 @@
   transform: translateX(3px);
 }
 
+/* Button call to action (cta_style: 'button'): a small version of the site's main red button, without the arrow,
+   at the right of the footer. With a mouse it stays out of the way and rises into place when the card is hovered
+   or focused; on touch screens, where nothing can be hovered, it is always there. */
+
+/* The button gives the footer enough weight: a little less room under it than under the text link. */
+.dlh-exp-card--cta-button .dlh-exp-card__body {
+  padding-bottom: 18px;
+}
+
+/* One row at every card width: the button drops under the price, still on the right, only when both cannot fit. */
+.dlh-exp-card--cta-button .dlh-exp-card__footer {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 8px;
+}
+
+.dlh-exp-card--cta-button .dlh-exp-card__cta {
+  position: relative;
+  overflow: hidden;
+  margin-inline-start: auto;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--brand-red, #b11c3d);
+  color: var(--brand-cream, #fcfaf7);
+  font-family: var(--font-body--family, var(--font-body));
+  line-height: 1.25;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition:
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.5s cubic-bezier(0.33, 1, 0.68, 1),
+    background-color 0.18s;
+}
+
+/* The glint of the "Book now" button: a band of light crosses the button every three seconds. */
+.dlh-exp-card--cta-button .dlh-exp-card__cta::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.3), transparent);
+  transform: translateX(-200%);
+  animation: dlh-exp-card-shine 3s infinite;
+  pointer-events: none;
+}
+
+@keyframes dlh-exp-card-shine {
+  0%,
+  60% {
+    transform: translateX(-200%);
+  }
+
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+/* The text link slides sideways on hover; the button does not. */
+.dlh-exp-card--cta-button .dlh-exp-card__link:hover .dlh-exp-card__cta {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dlh-exp-card--cta-button .dlh-exp-card__cta {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .dlh-exp-card--cta-button .dlh-exp-card__link:is(:hover, :focus-visible) .dlh-exp-card__cta {
+    opacity: 1;
+    transform: none;
+  }
+
+  .dlh-exp-card--cta-button .dlh-exp-card__link .dlh-exp-card__cta:hover {
+    background: var(--brand-red-dark, #8d1631);
+  }
+
+  /* The glint only runs while the button is shown; its first pass comes just after the button has risen. */
+  .dlh-exp-card--cta-button .dlh-exp-card__cta::before {
+    animation-name: none;
+  }
+
+  .dlh-exp-card--cta-button .dlh-exp-card__link:is(:hover, :focus-visible) .dlh-exp-card__cta::before {
+    animation-name: dlh-exp-card-shine;
+    animation-delay: -1s;
+  }
+}
+
 /* Narrow card (two-column grids and carousels on a phone): tighter padding, smaller title,
    and the call to action moves under the price pill instead of beside it. */
 @container dlh-exp-card (max-width: 279px) {
@@ -267,6 +355,19 @@
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .dlh-exp-card--cta-button .dlh-exp-card__body {
+    padding-bottom: 14px;
+  }
+
+  /* Tighter, so the price and the button still share one row in a phone carousel. */
+  .dlh-exp-card--cta-button .dlh-exp-card__footer {
+    column-gap: 6px;
+  }
+
+  .dlh-exp-card--cta-button .dlh-exp-card__cta {
+    padding-inline: 10px;
+  }
 }
 
 /* Too narrow for a badge and the rating side by side: the rating goes to the bottom of the photo. */
@@ -284,5 +385,17 @@
   .dlh-exp-card__img,
   .dlh-exp-card__cta {
     transition: none;
+  }
+}
+
+/* Reduced motion: the button fades in where it stands instead of rising, and does not glint. */
+@media (prefers-reduced-motion: reduce) {
+  .dlh-exp-card--cta-button .dlh-exp-card__cta {
+    transform: none;
+    transition: opacity 0.2s;
+  }
+
+  .dlh-exp-card--cta-button .dlh-exp-card__cta::before {
+    display: none;
   }
 }

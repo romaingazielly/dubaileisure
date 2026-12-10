@@ -17,6 +17,8 @@
   @param {string} [price_prefix] - Label in the price pill, defaults to "From"
   @param {string} [price_unit] - Text after the price pill (e.g. "/ adult")
   @param {string} [cta_label] - Call to action, defaults to "Explore"
+  @param {string} [cta_style] - "button" shows the call to action as a small main (red) button without the arrow,
+    right-aligned in the footer: with a mouse it appears when the card is hovered, on touch screens it is always there
   @param {string} [sizes] - sizes attribute of the photo
   @param {string} [attributes] - block.shopify_attributes
 
@@ -104,7 +106,7 @@
   endunless
 -%}
 
-<article class="dlh-exp-card" {{ attributes }}>
+<article class="dlh-exp-card{% if cta_style == 'button' %} dlh-exp-card--cta-button{% endif %}" {{ attributes }}>
   <a
     {% unless onboarding %}
       href="{{ product.url }}"
@@ -180,7 +182,10 @@
               <span class="dlh-exp-card__price-unit">{{ price_unit | escape }}</span>
             {%- endif -%}
           </div>
-          <span class="dlh-exp-card__cta">{{ card_cta | escape }} <span aria-hidden="true">→</span></span>
+          <span class="dlh-exp-card__cta">
+            {{- card_cta | escape -}}
+            {%- unless cta_style == 'button' %} <span aria-hidden="true">→</span>{% endunless -%}
+          </span>
         </div>
       {%- else -%}
         <p class="dlh-exp-card__eyebrow">Experience</p>
@@ -190,7 +195,10 @@
           <div class="dlh-exp-card__price">
             {%- render 'dlh-price-pill', text: 'AED 250', label: card_prefix, compact: true -%}
           </div>
-          <span class="dlh-exp-card__cta">{{ card_cta | escape }} <span aria-hidden="true">→</span></span>
+          <span class="dlh-exp-card__cta">
+            {{- card_cta | escape -}}
+            {%- unless cta_style == 'button' %} <span aria-hidden="true">→</span>{% endunless -%}
+          </span>
         </div>
       {%- endunless -%}
     </div>

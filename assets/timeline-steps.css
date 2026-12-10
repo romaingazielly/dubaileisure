@@ -138,7 +138,9 @@
 
 .timeline-steps__header {
   display: grid;
-  grid-template-columns: fit-content(70%) minmax(0, 1fr);
+  /* The title takes at most half the row: past that it wraps, and the room goes to the subheading.
+     (A wrapped title keeps its whole column, so a wider cap left a hole next to it and a cramped subheading.) */
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
   column-gap: 3.75rem;
   align-items: start;
   margin-bottom: 4rem;
@@ -408,6 +410,13 @@
   .timeline-steps__item:nth-child(even) .timeline-steps__content::before {
     right: 100%;
     background: linear-gradient(to left, var(--connector-fade), var(--step-color));
+  }
+}
+
+/* ---------- Grand écran : assez de place pour un titre plus large à côté du sous-titre ---------- */
+@media screen and (min-width: 1500px) {
+  .timeline-steps__header {
+    grid-template-columns: fit-content(58%) minmax(0, 1fr);
   }
 }
 

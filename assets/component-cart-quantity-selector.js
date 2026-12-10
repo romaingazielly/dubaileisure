@@ -24,6 +24,14 @@ class CartQuantitySelectorComponent extends QuantitySelectorComponent {
    */
   updateButtonStates() {
     const { minusButton, plusButton } = this.refs;
+
+    // Fixed-quantity lines (for example a private vehicle, priced as every seat) stay locked.
+    if (this.hasAttribute('data-quantity-locked')) {
+      minusButton.disabled = true;
+      plusButton.disabled = true;
+      return;
+    }
+
     const { min, value } = this.getCurrentValues();
     const effectiveMax = this.getEffectiveMax();
 

@@ -1,0 +1,177 @@
+{%- doc -%}
+  Floating WhatsApp button, pinned to a bottom corner of every page.
+  Everything is driven by the theme settings (Theme settings > WhatsApp button):
+  desktop / mobile visibility, corner, offsets, phone number and prefilled message.
+
+  @example
+  {% render 'dlh-whatsapp-button' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign wa_phone = settings.whatsapp_button_phone | remove: '+' | remove: ' ' | remove: '-' | remove: '.' | remove: '(' | remove: ')' | strip
+  assign wa_show = false
+  if settings.whatsapp_button_desktop or settings.whatsapp_button_mobile
+    if wa_phone != blank
+      assign wa_show = true
+    endif
+  endif
+-%}
+
+{%- if wa_show -%}
+  {%- liquid
+    assign wa_url = 'https://api.whatsapp.com/send/?phone=' | append: wa_phone
+    assign wa_text = settings.whatsapp_button_text | strip
+    if wa_text != blank
+      # url_encode turns spaces into "+": WhatsApp reads %20 more reliably.
+      assign wa_text_encoded = wa_text | url_encode | replace: '+', '%20'
+      assign wa_url = wa_url | append: '&text=' | append: wa_text_encoded
+    endif
+
+    assign wa_class = 'dlh-wa dlh-wa--' | append: settings.whatsapp_button_position
+    unless settings.whatsapp_button_desktop
+      assign wa_class = wa_class | append: ' dlh-wa--hide-desktop'
+    endunless
+    unless settings.whatsapp_button_mobile
+      assign wa_class = wa_class | append: ' dlh-wa--hide-mobile'
+    endunless
+  -%}
+
+  <a
+    href="{{ wa_url }}"
+    class="{{ wa_class }}"
+    style="--dlh-wa-side: {{ settings.whatsapp_button_offset_side }}px; --dlh-wa-bottom: {{ settings.whatsapp_button_offset_bottom }}px;"
+    target="_blank"
+    rel="noopener"
+    aria-label="Chat with us on WhatsApp (opens in a new tab)"
+    data-dlh-whatsapp-button
+  >
+    <svg
+      class="dlh-wa__icon"
+      viewBox="0 0 24 24"
+      width="30"
+      height="30"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    </svg>
+  </a>
+
+  <script>
+    /* Lifts the WhatsApp button above any bottom bar that would sit under it
+       (safari booking bar, sticky add-to-cart), and drops it back when the bar leaves. */
+    (function () {
+      const button = document.querySelector('[data-dlh-whatsapp-button]');
+      if (!button) return;
+
+      const BARS = '.dlh-ps__bar, .sticky-add-to-cart__bar';
+      const SHOWN = '.dlh-ps__bar:not([hidden]), .sticky-add-to-cart__bar[data-stuck="true"]';
+      let frame = 0;
+
+      function update() {
+        frame = 0;
+        const own = button.getBoundingClientRect();
+        let lift = 0;
+
+        if (own.width > 0) {
+          for (const bar of document.querySelectorAll(BARS)) {
+            if (!bar.matches(SHOWN) || bar.offsetHeight === 0) continue;
+            /* Only the horizontal extent is read from the rect: the bars slide vertically. */
+            const rect = bar.getBoundingClientRect();
+            if (rect.right <= own.left || rect.left >= own.right) continue;
+            const gap = parseFloat(getComputedStyle(bar).bottom) || 0;
+            lift = Math.max(lift, bar.offsetHeight + gap);
+          }
+        }
+
+        button.style.setProperty('--dlh-wa-lift', lift + 'px');
+      }
+
+      function schedule() {
+        if (!frame) frame = requestAnimationFrame(update);
+      }
+
+      new MutationObserver(schedule).observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['hidden', 'data-stuck'],
+      });
+      window.addEventListener('resize', schedule);
+      schedule();
+    })();
+  </script>
+{%- endif -%}
+
+{% stylesheet %}
+  .dlh-wa {
+    position: fixed;
+    /* Below the menu drawer, dialogs and page overlays; below the bottom bars it steps over. */
+    z-index: calc(var(--layer-sticky) - 2);
+    bottom: max(
+      calc(var(--dlh-wa-bottom, 20px) + env(safe-area-inset-bottom, 0px)),
+      calc(var(--dlh-wa-lift, 0px) + 12px)
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #fff;
+    box-shadow: 0 6px 18px rgb(37 211 102 / 0.4), 0 2px 6px rgb(10 28 58 / 0.16);
+    text-decoration: none;
+    transition: bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .dlh-wa--bottom-right {
+    right: calc(var(--dlh-wa-side, 20px) + env(safe-area-inset-right, 0px));
+  }
+
+  .dlh-wa--bottom-left {
+    left: calc(var(--dlh-wa-side, 20px) + env(safe-area-inset-left, 0px));
+  }
+
+  .dlh-wa:hover {
+    color: #fff;
+    transform: scale(1.08);
+    box-shadow: 0 8px 22px rgb(37 211 102 / 0.5), 0 2px 6px rgb(10 28 58 / 0.16);
+  }
+
+  .dlh-wa:focus-visible {
+    outline: 2px solid #0a1c3a;
+    outline-offset: 3px;
+  }
+
+  .dlh-wa__icon {
+    display: block;
+    width: 30px;
+    height: 30px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .dlh-wa--hide-mobile {
+      display: none;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .dlh-wa--hide-desktop {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dlh-wa {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .dlh-wa {
+      display: none;
+    }
+  }
+{% endstylesheet %}

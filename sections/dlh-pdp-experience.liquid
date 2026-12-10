@@ -58,6 +58,39 @@
   {%- endif -%}
 {%- endcapture -%}
 
+{%- comment -%} ── Good to know: above or below the rest, see the "Position" setting ── {%- endcomment -%}
+{%- capture know_section -%}
+  {%- if know_items.size > 0 -%}
+    <section class="dlh-pe dlh-pe--know">
+      <div class="dlh-pe__inner">
+        {%- if section.settings.know_eyebrow != blank -%}
+          <p class="dlh-pe__eyebrow">{{ section.settings.know_eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.know_heading != blank or section.settings.know_heading_accent != blank -%}
+          <h2 class="dlh-pe__heading">
+            {{ section.settings.know_heading }}
+            {%- if section.settings.know_heading_accent != blank -%}
+              <span class="dlh-pe__heading-accent">{{ section.settings.know_heading_accent }}</span>
+            {%- endif -%}
+          </h2>
+        {%- endif -%}
+        <div class="dlh-pe__know-grid">
+          {%- for block in know_items -%}
+            <div class="dlh-pe__know" {{ block.shopify_attributes }}>
+              <h3>{{ block.settings.title }}</h3>
+              <div class="dlh-pe__know-text">{{ block.settings.text }}</div>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if section.settings.know_position == 'top' -%}
+  {{ know_section }}
+{%- endif -%}
+
 {%- comment -%} ── Description + What's Included ── {%- endcomment -%}
 <section class="dlh-pe{% if is_dusk %} dlh-pe--dusk{% endif %}" {{ section.shopify_attributes }}>
   <div class="dlh-pe__inner">
@@ -168,30 +201,8 @@
   </section>
 {%- endif -%}
 
-{%- if know_items.size > 0 -%}
-  <section class="dlh-pe dlh-pe--know">
-    <div class="dlh-pe__inner">
-      {%- if section.settings.know_eyebrow != blank -%}
-        <p class="dlh-pe__eyebrow">{{ section.settings.know_eyebrow }}</p>
-      {%- endif -%}
-      {%- if section.settings.know_heading != blank or section.settings.know_heading_accent != blank -%}
-        <h2 class="dlh-pe__heading">
-          {{ section.settings.know_heading }}
-          {%- if section.settings.know_heading_accent != blank -%}
-            <span class="dlh-pe__heading-accent">{{ section.settings.know_heading_accent }}</span>
-          {%- endif -%}
-        </h2>
-      {%- endif -%}
-      <div class="dlh-pe__know-grid">
-        {%- for block in know_items -%}
-          <div class="dlh-pe__know" {{ block.shopify_attributes }}>
-            <h3>{{ block.settings.title }}</h3>
-            <div class="dlh-pe__know-text">{{ block.settings.text }}</div>
-          </div>
-        {%- endfor -%}
-      </div>
-    </div>
-  </section>
+{%- if section.settings.know_position != 'top' -%}
+  {{ know_section }}
 {%- endif -%}
 
 {% schema %}
@@ -318,6 +329,16 @@
     {
       "type": "header",
       "content": "Good to know"
+    },
+    {
+      "type": "select",
+      "id": "know_position",
+      "label": "Position",
+      "options": [
+        { "value": "bottom", "label": "Below the description and timeline" },
+        { "value": "top", "label": "Above the description" }
+      ],
+      "default": "bottom"
     },
     {
       "type": "text",

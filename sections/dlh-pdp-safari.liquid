@@ -11,6 +11,16 @@
   assign dlh_lead_variant = dlh_variants | first
   assign dlh_default_total = dlh_lead_variant.price | times: section.settings.default_guests
   assign dlh_media_count = product.media.size
+
+  comment
+    Private vehicle: the group books every seat of a 4x4. It is charged as
+    [seats per vehicle] x the lead (adult) variant, so no dedicated variant is needed.
+  endcomment
+  assign dlh_private = false
+  if section.settings.private_enabled and dlh_lead_variant.available
+    assign dlh_private = true
+  endif
+  assign dlh_private_total = dlh_lead_variant.price | times: section.settings.private_seats
   assign dlh_fact_blocks = section.blocks | where: 'type', 'fact'
 -%}
 
@@ -173,7 +183,15 @@
     data-cart-url="{{ routes.cart_url }}"
     data-max-guests="{{ section.settings.max_guests }}"
     data-product-title="{{ product.title | escape }}"
+    {%- if dlh_private %}
+      data-private-variant-id="{{ dlh_lead_variant.id }}"
+      data-private-price="{{ dlh_lead_variant.price }}"
+      data-private-seats="{{ section.settings.private_seats }}"
+      data-private-title="{{ section.settings.private_title | escape }}"
+    {%- endif %}
   >
+    {%- comment -%} The card is sticky on desktop: this wrapper scrolls when the screen is shorter than the card. {%- endcomment -%}
+    <div class="dlh-ps__card-scroll">
     <div class="dlh-ps__card-head">
       <div>
         {%- render 'dlh-price-pill', amount: dlh_lead_variant.price, label: section.settings.price_prefix -%}
@@ -185,160 +203,215 @@
     </div>
 
     <form class="dlh-ps__form" novalidate data-booking-form>
-      <dlh-safari-date class="dlh-pv__field dlh-pv__date-field">
-        <div class="dlh-pv__label">
-          <span>{{ section.settings.date_label }}</span>
-        </div>
-        <button type="button" class="dlh-pv__date-trigger" data-cal-trigger aria-describedby="dlh-ps-date-error">
-          <span class="dlh-pv__date-val">
-            <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-cal"/></svg>
-            <span class="dlh-pv__date-txt dlh-pv__date-txt--placeholder" data-date-label>Select a date</span>
-          </span>
-          <svg class="dlh-pv__date-caret" width="14" height="14" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
-        </button>
-        <input type="hidden" name="properties[Date]" value="">
-        <p class="dlh-ps__error" id="dlh-ps-date-error" data-date-error hidden>Please choose a date to continue.</p>
-
-        {{ dlh_calendar_popup }}
-      </dlh-safari-date>
-
-      <div class="dlh-pv__field">
-        <div class="dlh-pv__label">
-          <span>{{ section.settings.guests_label }}</span>
-        </div>
-        <div class="dlh-ps__guests">
-          {%- for variant in dlh_variants -%}
-            {%- liquid
-              assign dlh_name_parts = variant.title | split: '('
-              assign dlh_guest_name = dlh_name_parts | first | strip
-              assign dlh_guest_hint = dlh_name_parts[1] | remove: ')' | strip | capitalize
-              if product.has_only_default_variant
-                assign dlh_guest_name = section.settings.single_guest_label
-              endif
-              assign dlh_default_qty = 0
-              if forloop.first
-                assign dlh_default_qty = section.settings.default_guests
-              endif
-            -%}
-            <div
-              class="dlh-ps__guest"
-              data-guest
-              data-variant-id="{{ variant.id }}"
-              data-price="{{ variant.price }}"
-              {% unless variant.available %}data-unavailable{% endunless %}
-            >
-              <div class="dlh-ps__guest-info">
-                <b>{{ dlh_guest_name }}</b>
-                <small>
-                  {%- if dlh_guest_hint != blank -%}{{ dlh_guest_hint }} · {% endif -%}
-                  {% render 'dlh-money', amount: variant.price %}
-                </small>
-              </div>
-              <div class="dlh-ps__stepper">
-                <button type="button" data-step="-1" aria-label="Remove one {{ dlh_guest_name | escape }}">
-                  <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
-                </button>
-                <output data-qty aria-live="polite">{% if variant.available %}{{ dlh_default_qty }}{% else %}0{% endif %}</output>
-                <button type="button" data-step="1" aria-label="Add one {{ dlh_guest_name | escape }}" {% unless variant.available %}disabled{% endunless %}>
-                  <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
-                </button>
-              </div>
-            </div>
-          {%- endfor -%}
-        </div>
-        {%- if section.settings.guests_note != blank -%}
-          <p class="dlh-ps__note">{{ section.settings.guests_note }}</p>
-        {%- endif -%}
-        <p class="dlh-ps__error" data-guests-error hidden>Please add at least one guest.</p>
-      </div>
-
       {%- comment -%}
-        Upsells: each block points to a real product, added to the cart as its own line
-        with the chosen quantity. Shown once a date and at least one guest are picked.
+        One question at a time: guests, then the vehicle, then the date. An answered step folds
+        into a one-line recap that reopens it. Upsells, total and buttons come once all are answered.
       {%- endcomment -%}
-      {%- assign dlh_upsell_blocks = section.blocks | where: 'type', 'upsell' -%}
-      {%- if dlh_upsell_blocks.size > 0 -%}
-        <div class="dlh-pv__field dlh-ps__upsells-field" data-upsell-field hidden>
+      <div class="dlh-ps__stage is-open" data-stage="guests">
+        <button type="button" class="dlh-ps__recap" data-stage-recap hidden>
+          <span class="dlh-ps__recap-label">{{ section.settings.guests_label }}</span>
+          <span class="dlh-ps__recap-value" data-stage-value></span>
+          <span class="dlh-ps__recap-edit">Edit</span>
+        </button>
+        <div class="dlh-pv__field dlh-ps__panel" data-stage-panel>
           <div class="dlh-pv__label">
-            <span>{{ section.settings.upsells_label }}</span>
-            {%- if section.settings.upsells_hint != blank -%}
-              <span class="dlh-pv__hint">{{ section.settings.upsells_hint }}</span>
-            {%- endif -%}
+            <span>{{ section.settings.guests_label }}</span>
           </div>
-          <div class="dlh-ps__upsells">
-            {%- for block in dlh_upsell_blocks -%}
-              {%- assign dlh_upsell_product = block.settings.product -%}
-              {%- assign dlh_upsell_variant = dlh_upsell_product.selected_or_first_available_variant -%}
-              {%- if dlh_upsell_product == blank or dlh_upsell_variant.available != true -%}
-                {%- if request.design_mode -%}
-                  <p class="dlh-ps__upsell-missing" {{ block.shopify_attributes }}>
-                    Upsell hidden: pick an available product for this block.
-                  </p>
-                {%- endif -%}
-                {%- continue -%}
-              {%- endif -%}
-              {%- assign dlh_upsell_title = block.settings.title | default: dlh_upsell_product.title -%}
+          <div class="dlh-ps__guests">
+            {%- for variant in dlh_variants -%}
+              {%- liquid
+                assign dlh_name_parts = variant.title | split: '('
+                assign dlh_guest_name = dlh_name_parts | first | strip
+                assign dlh_guest_hint = dlh_name_parts[1] | remove: ')' | strip | capitalize
+                if product.has_only_default_variant
+                  assign dlh_guest_name = section.settings.single_guest_label
+                endif
+                assign dlh_default_qty = 0
+                if forloop.first
+                  assign dlh_default_qty = section.settings.default_guests
+                endif
+              -%}
               <div
-                class="dlh-ps__upsell"
-                data-upsell
-                data-variant-id="{{ dlh_upsell_variant.id }}"
-                data-price="{{ dlh_upsell_variant.price }}"
-                data-max="{{ block.settings.max_quantity }}"
-                {{ block.shopify_attributes }}
+                class="dlh-ps__guest"
+                data-guest
+                data-variant-id="{{ variant.id }}"
+                data-price="{{ variant.price }}"
+                {% unless variant.available %}data-unavailable{% endunless %}
               >
-                {%- if block.settings.show_image and dlh_upsell_product.featured_image != blank -%}
-                  {{ dlh_upsell_product.featured_image | image_url: width: 120 | image_tag: class: 'dlh-ps__upsell-img', width: 56, height: 56, loading: 'lazy', alt: '' }}
-                {%- endif -%}
-                <div class="dlh-ps__upsell-info">
-                  <b>{{ dlh_upsell_title }}</b>
-                  <span class="dlh-ps__upsell-price">
-                    +{% render 'dlh-money', amount: dlh_upsell_variant.price %}
-                    {%- if block.settings.price_suffix != blank %} <small>{{ block.settings.price_suffix }}</small>{% endif -%}
-                  </span>
-                  {%- if block.settings.description != blank -%}
-                    <small class="dlh-ps__upsell-desc">{{ block.settings.description }}</small>
-                  {%- endif -%}
+                <div class="dlh-ps__guest-info">
+                  <b>{{ dlh_guest_name }}</b>
+                  <small>
+                    {%- if dlh_guest_hint != blank -%}{{ dlh_guest_hint }} · {% endif -%}
+                    <span class="dlh-ps__guest-price">{% render 'dlh-money', amount: variant.price %}</span>
+                    {%- if dlh_private -%}
+                      <span class="dlh-ps__guest-included">{{ section.settings.private_included_label }}</span>
+                    {%- endif -%}
+                  </small>
                 </div>
-                <div class="dlh-ps__stepper dlh-ps__stepper--sm">
-                  <button type="button" data-step="-1" aria-label="Remove one {{ dlh_upsell_title | escape }}" disabled>
-                    <svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
+                <div class="dlh-ps__stepper">
+                  <button type="button" data-step="-1" aria-label="Remove one {{ dlh_guest_name | escape }}">
+                    <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
                   </button>
-                  <output data-qty aria-live="polite">0</output>
-                  <button type="button" data-step="1" aria-label="Add one {{ dlh_upsell_title | escape }}">
-                    <svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
+                  <output data-qty aria-live="polite">{% if variant.available %}{{ dlh_default_qty }}{% else %}0{% endif %}</output>
+                  <button type="button" data-step="1" aria-label="Add one {{ dlh_guest_name | escape }}" {% unless variant.available %}disabled{% endunless %}>
+                    <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
                   </button>
                 </div>
               </div>
             {%- endfor -%}
           </div>
+          {%- if section.settings.guests_note != blank -%}
+            <p class="dlh-ps__note">{{ section.settings.guests_note }}</p>
+          {%- endif -%}
+          <p class="dlh-ps__error" data-guests-error hidden>Please add at least one guest.</p>
+          <button type="button" class="dlh-pv__cta dlh-pv__cta--primary dlh-ps__next" data-stage-next>
+            {{ section.settings.continue_label }}
+            <span class="dlh-ps__next-total" data-next-total>{% render 'dlh-money', amount: dlh_default_total %}</span>
+          </button>
+        </div>
+      </div>
+
+      {%- if dlh_private -%}
+        <div class="dlh-ps__stage" data-stage="ride" hidden>
+          <button type="button" class="dlh-ps__recap" data-stage-recap hidden>
+            <span class="dlh-ps__recap-label">{{ section.settings.ride_label }}</span>
+            <span class="dlh-ps__recap-value" data-stage-value></span>
+            <span class="dlh-ps__recap-edit">Edit</span>
+          </button>
+          <div class="dlh-pv__field dlh-ps__panel" data-stage-panel hidden>
+            <div class="dlh-pv__label" id="dlh-ps-ride-label-{{ section.id }}">
+              <span>{{ section.settings.ride_label }}</span>
+            </div>
+            {%- comment -%} Both prices follow the party size, so guests compare them at a glance. Picking one moves on. {%- endcomment -%}
+            <div class="dlh-ps__rides" role="group" aria-labelledby="dlh-ps-ride-label-{{ section.id }}">
+              <button type="button" class="dlh-ps__ride" data-ride="shared" aria-pressed="false">
+                <span class="dlh-ps__ride-mark" aria-hidden="true"></span>
+                <span class="dlh-ps__ride-info">
+                  <b>{{ section.settings.shared_title }}</b>
+                  {%- if section.settings.shared_text != blank -%}
+                    <small>{{ section.settings.shared_text }}</small>
+                  {%- endif -%}
+                </span>
+                <span class="dlh-ps__ride-price" data-ride-price="shared">{% render 'dlh-money', amount: dlh_default_total %}</span>
+              </button>
+              <button type="button" class="dlh-ps__ride" data-ride="private" aria-pressed="false">
+                <span class="dlh-ps__ride-mark" aria-hidden="true"></span>
+                <span class="dlh-ps__ride-info">
+                  <b>{{ section.settings.private_title }}</b>
+                  <small data-private-text data-default="{{ section.settings.private_text | escape }}">{{ section.settings.private_text }}</small>
+                </span>
+                <span class="dlh-ps__ride-price" data-ride-price="private">{% render 'dlh-money', amount: dlh_private_total %}</span>
+              </button>
+            </div>
+          </div>
         </div>
       {%- endif -%}
 
-      <div class="dlh-ps__total">
-        <span>
-          Total
-          <small data-total-detail></small>
-        </span>
-        <b data-total>{% render 'dlh-money', amount: dlh_default_total %}</b>
+      <div class="dlh-ps__stage" data-stage="date" hidden>
+        <button type="button" class="dlh-ps__recap" data-stage-recap hidden>
+          <span class="dlh-ps__recap-label">Date</span>
+          <span class="dlh-ps__recap-value" data-stage-value></span>
+          <span class="dlh-ps__recap-edit">Edit</span>
+        </button>
+        {%- comment -%} The calendar is the step itself: always open, no trigger. {%- endcomment -%}
+        <dlh-safari-date class="dlh-pv__field dlh-pv__date-field dlh-ps__panel" data-stage-panel data-inline hidden>
+          <div class="dlh-pv__label">
+            <span>{{ section.settings.date_label }}</span>
+          </div>
+          <input type="hidden" name="properties[Date]" value="">
+          {{ dlh_calendar_popup }}
+        </dlh-safari-date>
       </div>
 
-      <div class="dlh-pv__ctas dlh-ps__ctas">
-        <button type="submit" class="dlh-pv__cta dlh-pv__cta--primary" data-action="checkout">
-          {{ section.settings.primary_label }}
-        </button>
-        {%- if section.settings.show_add_to_cart -%}
-          <button type="submit" class="dlh-pv__cta dlh-pv__cta--ghost" data-action="cart">
-            <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-cart"/></svg>
-            Add to cart
-          </button>
+      <div class="dlh-ps__checkout" data-checkout hidden>
+        {%- comment -%}
+          Upsells: each block points to a real product, added to the cart as its own line
+          with the chosen quantity. Shown with the total, once every step is answered.
+        {%- endcomment -%}
+        {%- assign dlh_upsell_blocks = section.blocks | where: 'type', 'upsell' -%}
+        {%- if dlh_upsell_blocks.size > 0 -%}
+          <div class="dlh-pv__field dlh-ps__upsells-field" data-upsell-field hidden>
+            <div class="dlh-pv__label">
+              <span>{{ section.settings.upsells_label }}</span>
+              {%- if section.settings.upsells_hint != blank -%}
+                <span class="dlh-pv__hint">{{ section.settings.upsells_hint }}</span>
+              {%- endif -%}
+            </div>
+            <div class="dlh-ps__upsells">
+              {%- for block in dlh_upsell_blocks -%}
+                {%- assign dlh_upsell_product = block.settings.product -%}
+                {%- assign dlh_upsell_variant = dlh_upsell_product.selected_or_first_available_variant -%}
+                {%- if dlh_upsell_product == blank or dlh_upsell_variant.available != true -%}
+                  {%- if request.design_mode -%}
+                    <p class="dlh-ps__upsell-missing" {{ block.shopify_attributes }}>
+                      Upsell hidden: pick an available product for this block.
+                    </p>
+                  {%- endif -%}
+                  {%- continue -%}
+                {%- endif -%}
+                {%- assign dlh_upsell_title = block.settings.title | default: dlh_upsell_product.title -%}
+                <div
+                  class="dlh-ps__upsell"
+                  data-upsell
+                  data-variant-id="{{ dlh_upsell_variant.id }}"
+                  data-price="{{ dlh_upsell_variant.price }}"
+                  data-max="{{ block.settings.max_quantity }}"
+                  {{ block.shopify_attributes }}
+                >
+                  {%- if block.settings.show_image and dlh_upsell_product.featured_image != blank -%}
+                    {{ dlh_upsell_product.featured_image | image_url: width: 120 | image_tag: class: 'dlh-ps__upsell-img', width: 56, height: 56, loading: 'lazy', alt: '' }}
+                  {%- endif -%}
+                  <div class="dlh-ps__upsell-info">
+                    <b>{{ dlh_upsell_title }}</b>
+                    <span class="dlh-ps__upsell-price">
+                      +{% render 'dlh-money', amount: dlh_upsell_variant.price %}
+                      {%- if block.settings.price_suffix != blank %} <small>{{ block.settings.price_suffix }}</small>{% endif -%}
+                    </span>
+                    {%- if block.settings.description != blank -%}
+                      <small class="dlh-ps__upsell-desc">{{ block.settings.description }}</small>
+                    {%- endif -%}
+                  </div>
+                  <div class="dlh-ps__stepper dlh-ps__stepper--sm">
+                    <button type="button" data-step="-1" aria-label="Remove one {{ dlh_upsell_title | escape }}" disabled>
+                      <svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
+                    </button>
+                    <output data-qty aria-live="polite">0</output>
+                    <button type="button" data-step="1" aria-label="Add one {{ dlh_upsell_title | escape }}">
+                      <svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
+                    </button>
+                  </div>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
         {%- endif -%}
+
+        <div class="dlh-ps__total">
+          <span>
+            Total
+            <small data-total-detail></small>
+          </span>
+          <b data-total>{% render 'dlh-money', amount: dlh_default_total %}</b>
+        </div>
+
+        <div class="dlh-pv__ctas dlh-ps__ctas">
+          <button type="submit" class="dlh-pv__cta dlh-pv__cta--primary" data-action="checkout">
+            {{ section.settings.primary_label }}
+          </button>
+          {%- if section.settings.show_add_to_cart -%}
+            <button type="submit" class="dlh-pv__cta dlh-pv__cta--ghost" data-action="cart">
+              <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-cart"/></svg>
+              Add to cart
+            </button>
+          {%- endif -%}
+        </div>
+        <p class="dlh-ps__error" data-form-error role="alert" hidden></p>
       </div>
-      <p class="dlh-ps__error" data-form-error role="alert" hidden></p>
     </form>
 
     {%- assign dlh_reass_blocks = section.blocks | where: 'type', 'reassurance' -%}
     {%- if dlh_reass_blocks.size > 0 -%}
-      <div class="dlh-pv__reass">
+      <div class="dlh-pv__reass" data-reassurance hidden>
         {%- for block in dlh_reass_blocks -%}
           <span class="dlh-pv__reass-item" {{ block.shopify_attributes }}>
             <svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-check"/></svg>
@@ -347,6 +420,7 @@
         {%- endfor -%}
       </div>
     {%- endif -%}
+    </div>
   </dlh-safari-booking>
   </div>
 </div>
@@ -398,8 +472,25 @@
     { "type": "text", "id": "guests_note", "label": "Note under guests" },
     { "type": "range", "id": "default_guests", "label": "Guests preselected", "min": 1, "max": 4, "step": 1, "default": 2 },
     { "type": "range", "id": "max_guests", "label": "Maximum guests per booking", "min": 4, "max": 40, "step": 1, "default": 20 },
+    { "type": "header", "content": "Private vehicle" },
+    {
+      "type": "checkbox",
+      "id": "private_enabled",
+      "label": "Offer the private vehicle",
+      "info": "Guests can book the whole vehicle for their group. It is charged as every seat at the highest guest price (adult), whatever the party.",
+      "default": false
+    },
+    { "type": "range", "id": "private_seats", "label": "Seats per vehicle", "min": 2, "max": 10, "step": 1, "default": 6, "info": "A larger party gets as many vehicles as it needs." },
+    { "type": "text", "id": "ride_label", "label": "Choice label", "default": "Your 4x4" },
+    { "type": "text", "id": "shared_title", "label": "Shared option title", "default": "Shared 4x4" },
+    { "type": "text", "id": "shared_text", "label": "Shared option text", "default": "Ride with other guests" },
+    { "type": "text", "id": "private_title", "label": "Private option title", "default": "Private 4x4" },
+    { "type": "text", "id": "private_text", "label": "Private option text", "default": "Just your group, up to 6 guests" },
+    { "type": "text", "id": "private_included_label", "label": "Guest price when private", "default": "Included" },
+    { "type": "header", "content": "Upsells and buttons" },
     { "type": "text", "id": "upsells_label", "label": "Upsells label", "default": "Add to your evening" },
     { "type": "text", "id": "upsells_hint", "label": "Upsells hint", "default": "Optional" },
+    { "type": "text", "id": "continue_label", "label": "Guests step button label", "default": "Continue" },
     { "type": "text", "id": "primary_label", "label": "Main button label", "default": "Book now" },
     { "type": "checkbox", "id": "show_add_to_cart", "label": "Show Add to cart button", "default": true },
     { "type": "header", "content": "WhatsApp help" },

@@ -451,7 +451,19 @@
   {%- render 'dlh-vehicle-sticky-add-to-cart', product: product -%}
 {%- endif -%}
 
-{%- if section.settings.whatsapp_url != blank -%}
+{%- liquid
+  # The site-wide WhatsApp button (theme settings) takes over the floating one when it is on.
+  assign show_section_wa = false
+  if section.settings.whatsapp_url != blank
+    assign show_section_wa = true
+    if settings.whatsapp_button_phone != blank
+      if settings.whatsapp_button_desktop or settings.whatsapp_button_mobile
+        assign show_section_wa = false
+      endif
+    endif
+  endif
+-%}
+{%- if show_section_wa -%}
   <a href="{{ section.settings.whatsapp_url }}" class="dlh-pv__wa" aria-label="WhatsApp" target="_blank" rel="noopener">
     <svg width="28" height="28"><use href="#dlh-ico-wa"/></svg>
   </a>

@@ -135,7 +135,7 @@
   box-sizing: border-box;
   max-width: 1440px;
   margin-inline: auto;
-  padding: 36px var(--dlh-content-rail-pad, 0px) 64px;
+  padding: 36px var(--dlh-content-rail-pad, 0px) 52px;
 }
 
 .dlh-ps__info {
@@ -245,21 +245,33 @@
   z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 20px;
   overflow: hidden;
-  padding: 28px 24px 24px;
   border-radius: 22px;
   background: #fff;
   box-shadow: 0 2px 4px rgb(10 28 58 / 0.06), 0 24px 60px rgb(10 28 58 / 0.18);
-  scroll-margin-top: calc(var(--header-height, 60px) + 16px);
+  scroll-margin-block: calc(var(--header-height, 60px) + 16px) 16px;
 }
 
 .dlh-ps__card::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
+  z-index: 1;
   height: 5px;
   background: var(--dlh-ps-sunset);
+}
+
+/* Holds the content; scrolls inside the card when the screen is shorter than it (desktop, sticky). */
+.dlh-ps__card-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding: 28px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(10, 28, 58, 0.25) transparent;
 }
 
 .dlh-ps__card-head {
@@ -288,7 +300,126 @@
 .dlh-ps__form {
   display: flex;
   flex-direction: column;
+}
+
+/* ---- Steps: one open at a time, answered ones folded into a recap line ---- */
+
+.dlh-ps__stage[hidden],
+.dlh-ps__panel[hidden],
+.dlh-ps__recap[hidden],
+.dlh-ps__checkout[hidden],
+.dlh-ps__card .dlh-pv__reass[hidden] {
+  display: none;
+}
+
+.dlh-ps__stage,
+.dlh-ps__checkout {
+  scroll-margin-block: calc(var(--header-height, 60px) + 16px) 24px;
+}
+
+.dlh-ps__stage.is-open {
+  padding-block: 18px 20px;
+}
+
+.dlh-ps__stage.is-open:first-child {
+  padding-top: 0;
+}
+
+.dlh-ps__stage.is-open:not(:has(~ .dlh-ps__stage:not([hidden]))) {
+  padding-bottom: 0;
+}
+
+.dlh-ps__panel {
+  animation: dlh-ps-upsells-in 0.35s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.dlh-ps__recap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border, rgba(10, 28, 58, 0.1));
+  background: none;
+  font: inherit;
+  color: var(--brand-navy, #0a1c3a);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dlh-ps__stage:first-child .dlh-ps__recap,
+.dlh-ps__stage.is-open + .dlh-ps__stage .dlh-ps__recap {
+  border-top: 1px solid var(--border, rgba(10, 28, 58, 0.1));
+}
+
+.dlh-ps__recap:focus-visible {
+  outline: 2px solid var(--brand-navy, #0a1c3a);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.dlh-ps__recap-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dlh-ps__recap-value {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dlh-ps__recap-edit {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fg-muted, rgba(10, 28, 58, 0.66));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s;
+}
+
+.dlh-ps__recap:hover .dlh-ps__recap-edit {
+  color: var(--brand-navy, #0a1c3a);
+}
+
+.dlh-ps__next {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+.dlh-ps__next-total {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.dlh-ps__next-total:not(:empty)::before {
+  content: '·';
+  margin-right: 8px;
+}
+
+.dlh-ps__checkout {
+  display: flex;
+  flex-direction: column;
   gap: 20px;
+  padding-top: 20px;
+  animation: dlh-ps-upsells-in 0.35s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+/* Straight under the recap lines, the total needs no rule of its own. */
+.dlh-ps__checkout > .dlh-ps__total:first-child,
+.dlh-ps__upsells-field[hidden] + .dlh-ps__total {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .dlh-ps__form .dlh-pv__field + .dlh-pv__field,
@@ -296,13 +427,26 @@
   margin-top: 0;
 }
 
-/* Calendar opens inside the card, under the date field, instead of floating over it. */
+/* The calendar is the date step itself: in the flow of the card, no frame, shorter days. */
 .dlh-ps__form .dlh-pv__cal {
   position: static;
   box-sizing: border-box;
   width: 100%;
   margin-top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
+}
+
+.dlh-ps__form .dlh-pv__cal-head {
+  margin-bottom: 8px;
+}
+
+.dlh-ps__form .dlh-pv__cal-day {
+  aspect-ratio: auto;
+  height: 34px;
+  font-size: 13px;
 }
 
 .dlh-ps__guests {
@@ -374,6 +518,128 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--brand-navy, #0a1c3a);
+}
+
+/* ---- Shared seats or private vehicle ---- */
+
+.dlh-ps__rides {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dlh-ps__ride {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  border: 1.5px solid var(--border, rgba(10, 28, 58, 0.1));
+  border-radius: 14px;
+  background: var(--brand-cream, #fcfaf7);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dlh-ps__ride:hover {
+  border-color: var(--border-strong, rgba(10, 28, 58, 0.3));
+}
+
+.dlh-ps__ride[aria-pressed='true'] {
+  border-color: var(--brand-navy, #0a1c3a);
+  background: #fff;
+}
+
+.dlh-ps__ride:focus-visible {
+  outline: 2px solid var(--brand-navy, #0a1c3a);
+  outline-offset: 2px;
+}
+
+.dlh-ps__ride-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--border-strong, rgba(10, 28, 58, 0.3));
+  border-radius: 50%;
+  background: #fff;
+  transition: border-color 0.15s;
+}
+
+.dlh-ps__ride-mark::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand-navy, #0a1c3a);
+  transform: scale(0);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dlh-ps__ride[aria-pressed='true'] .dlh-ps__ride-mark {
+  border-color: var(--brand-navy, #0a1c3a);
+}
+
+.dlh-ps__ride[aria-pressed='true'] .dlh-ps__ride-mark::after {
+  transform: scale(1);
+}
+
+.dlh-ps__ride-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dlh-ps__ride-info b {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--brand-navy, #0a1c3a);
+}
+
+.dlh-ps__ride-info small {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--fg-muted, rgba(10, 28, 58, 0.66));
+}
+
+.dlh-ps__ride-price {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--brand-navy, #0a1c3a);
+}
+
+/* Private vehicle: the price no longer depends on each guest. */
+.dlh-ps__guest-included,
+.dlh-ps__card.is-private .dlh-ps__guest-price {
+  display: none;
+}
+
+.dlh-ps__card.is-private .dlh-ps__guest-included {
+  display: inline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dlh-ps__ride,
+  .dlh-ps__ride-mark,
+  .dlh-ps__ride-mark::after,
+  .dlh-ps__recap-edit {
+    transition: none;
+  }
+
+  .dlh-ps__panel,
+  .dlh-ps__checkout {
+    animation: none;
+  }
 }
 
 .dlh-ps__note {
@@ -512,6 +778,8 @@
   .dlh-ps__card {
     position: sticky;
     top: calc(var(--header-height, 60px) + 16px);
+    max-height: calc(100vh - var(--header-height, 60px) - 32px);
+    max-height: calc(100dvh - var(--header-height, 60px) - 32px);
     margin-top: -200px;
   }
 
@@ -532,7 +800,7 @@
   .dlh-ps__body {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
-    padding-block: 28px 44px;
+    padding-block: 28px 38px;
   }
 }
 
@@ -558,12 +826,24 @@
     height: 38px;
   }
 
-  .dlh-ps__card {
+  .dlh-ps__card-scroll {
     padding: 24px 16px 18px;
   }
 }
 
 /* ---- Sections that follow: shared page gutter and warmer highlight cards ---- */
+
+/* Same vertical rhythm as the homepage sections: 52px above and below, scaled down on small screens
+   like the theme's own section spacing (the other sections of this page take it from their settings). */
+.dlh-section-pdp-safari ~ .dlh-section-pdp-experience .dlh-pe__inner {
+  padding-block: max(20px, calc(var(--spacing-scale-md, 0.7) * 52px));
+}
+
+@media screen and (min-width: 990px) {
+  .dlh-section-pdp-safari ~ .dlh-section-pdp-experience .dlh-pe__inner {
+    padding-block: calc(var(--spacing-scale-default, 1) * 52px);
+  }
+}
 
 @media (min-width: 769px) {
   .dlh-section-pdp-safari ~ .dlh-section-pdp-highlights .dlh-ph.spacing-style,
@@ -720,16 +1000,20 @@
   }
 }
 
-/* ---- Upsells (shown once a date and guests are picked) ---- */
+/* Smallest phones: the total alone, so the button keeps its label. */
+@media (max-width: 359px) {
+  .dlh-ps__bar-price small {
+    display: none;
+  }
+}
+
+/* ---- Upsells (shown with the total, once every step is answered) ---- */
 
 .dlh-ps__upsells-field[hidden] {
   display: none;
 }
 
-.dlh-ps__upsells-field:not([hidden]) {
-  animation: dlh-ps-upsells-in 0.35s cubic-bezier(0.33, 1, 0.68, 1) both;
-}
-
+/* Shared entrance of a step, and of the total and buttons. */
 @keyframes dlh-ps-upsells-in {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
@@ -817,8 +1101,3 @@
   color: var(--fg-muted, rgba(10, 28, 58, 0.66));
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dlh-ps__upsells-field:not([hidden]) {
-    animation: none;
-  }
-}
