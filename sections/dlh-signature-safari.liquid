@@ -14,13 +14,13 @@
   if primary_url == blank and safari != blank
     assign primary_url = safari.url
   endif
-  assign lead_price = section.settings.price_fallback
+  assign lead_price_text = section.settings.price_fallback
+  assign lead_amount = nil
   if safari != blank
     # Same lead price as the safari product page: the most expensive variant (Adult, not Children).
     assign lead_variant = safari.variants | sort: 'price' | reverse | first
-    capture lead_price
-      render 'dlh-money', amount: lead_variant.price
-    endcapture
+    assign lead_amount = lead_variant.price
+    assign lead_price_text = nil
   endif
   assign scene_count = section.blocks.size
   assign first_tone = section.blocks.first.settings.tone | default: 'gold'
@@ -166,12 +166,9 @@
       {%- endif -%}
 
       <div class="dlh-ss__book">
-        {%- if lead_price != blank -%}
+        {%- if lead_amount != blank or lead_price_text != blank -%}
           <p class="dlh-ss__price">
-            {%- if section.settings.price_prefix != blank -%}
-              <span class="dlh-ss__price-prefix">{{ section.settings.price_prefix | escape }}</span>
-            {%- endif -%}
-            <span class="dlh-ss__price-amount">{{ lead_price }}</span>
+            {%- render 'dlh-price-pill', amount: lead_amount, text: lead_price_text, label: section.settings.price_prefix -%}
             {%- if section.settings.price_unit != blank -%}
               <span class="dlh-ss__price-unit">{{ section.settings.price_unit | escape }}</span>
             {%- endif -%}
