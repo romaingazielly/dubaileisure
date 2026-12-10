@@ -4,16 +4,13 @@
   assign product = closest.product
 -%}
 
-{% capture children %}
-  {% content_for 'blocks', closest.product: product %}
-{% endcapture %}
-
-{% render 'product-card', children: children, product: product %}
-{% render 'buy-buttons-styles' %}
-{% render 'gift-card-recipient-form-styles' %}
-{% render 'quick-add-styles' %}
-{% render 'quick-add-modal-styles' %}
-{% render 'product-badges-styles' %}
+{%- comment -%}
+  Dubai Leisure: every product card of the site is the experience card (snippets/dlh-experience-card.liquid),
+  so search results and product lists look like the homepage and the collection page.
+  The blocks nested in this card in the theme editor (image, title, price…) are therefore not rendered.
+  The section that renders this block loads assets/dlh-experience-card.css.
+{%- endcomment -%}
+{% render 'dlh-experience-card', product: product, attributes: block.shopify_attributes %}
 
 {% schema %}
 {

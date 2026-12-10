@@ -56,11 +56,10 @@
         }
     {% endcase %}
 
-    /* When zoomed out, fit as many 100px-wide columns as possible */
-    .product-grid--{{ section.id }}[product-grid-view='zoom-out'] {
-      --product-grid-columns-desktop: repeat(auto-fill, minmax(6.25rem, 1fr));
-    }
-
+    {%- comment -%}
+      Dubai Leisure: no dense columns in the "zoom out" view. The experience card needs its width, and the control
+      that switched to this view is no longer rendered (snippets/grid-density-controls.liquid).
+    {%- endcomment -%}
     .product-grid--{{ section.id }}[product-grid-view='zoom-out'] .product-grid-view-zoom-out--details {
       display: block;
     }

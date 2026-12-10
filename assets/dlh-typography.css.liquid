@@ -101,6 +101,62 @@
   --brand-gold: #f2b45a;
 }
 
+/* Price pill, shared by the product pages and every experience card (snippets/dlh-price-pill.liquid):
+   a small tracked label ("From") and the price, on a warm cream-to-blush tint.
+   The label and the price are different sizes, so each box is trimmed to its capital height and the two are
+   centred on the pill: the capitals and the digits then share one optical middle line. */
+.dlh-price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #f1d3c6;
+  border-radius: 100px;
+  background: linear-gradient(90deg, #faf0d8, #f7e6df);
+  font-family: var(--font-body--family);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.dlh-price-pill__label,
+.dlh-price-pill__amount {
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+.dlh-price-pill__label {
+  /* The tracking also adds space after the last letter: take it back so the gap to the price stays even. */
+  margin-right: -0.18em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #645f6a;
+}
+
+.dlh-price-pill__amount {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #c72500;
+}
+
+/* Cards: the same pill, one step smaller. */
+.dlh-price-pill--compact {
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 14px;
+}
+
+.dlh-price-pill--compact .dlh-price-pill__label {
+  font-size: 10px;
+}
+
+.dlh-price-pill--compact .dlh-price-pill__amount {
+  font-size: 16px;
+}
+
 /* Homepage title role: the hero and every section title share one size, weight, leading and tracking,
    and every section eyebrow shares one size.
    Each section reads these tokens and falls back to its own values on the other templates,

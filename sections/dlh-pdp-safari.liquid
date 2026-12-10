@@ -176,12 +176,7 @@
   >
     <div class="dlh-ps__card-head">
       <div>
-        <span class="dlh-pv__price-pill">
-          {%- if section.settings.price_prefix != blank -%}
-            <span class="dlh-pv__price-label">{{ section.settings.price_prefix }}</span>
-          {%- endif -%}
-          <span class="dlh-pv__price-now">{% render 'dlh-money', amount: dlh_lead_variant.price %}</span>
-        </span>
+        {%- render 'dlh-price-pill', amount: dlh_lead_variant.price, label: section.settings.price_prefix -%}
         <span class="dlh-ps__per">{{ section.settings.price_unit }}</span>
       </div>
       {%- if section.settings.price_note != blank -%}

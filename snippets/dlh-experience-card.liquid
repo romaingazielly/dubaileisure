@@ -1,22 +1,55 @@
 {%- doc -%}
-  Experience card — matches ProductCard from design (ProductGrid.jsx).
-  Uses product tags for badge (tag starting with "badge:") and
-  meta info (tag starting with "meta:duration:", "meta:group:").
-  Display tags are all other tags not prefixed with badge: or meta:.
+  Experience card: the one product card of the site (homepage grid, collection page, recommendations,
+  search results and product lists). Styles: assets/dlh-experience-card.css.
 
-  @param {object} product - Shopify product (or null for placeholder)
-  @param {object} section_settings - parent section settings
+  Every text parameter is optional: without them the card falls back to the product data.
+  Product tags "meta:duration:…" and "meta:group:…" feed the small line above the title; the other tags are
+  shown as chips.
+
+  @param {object} product - Shopify product (or null for a placeholder card)
+  @param {object} [section_settings] - Parent section settings: show_rating and show_tags, on unless set to false
+  @param {string} [eyebrow] - Small line above the title, defaults to product type · duration · group
+  @param {string} [tagline] - One sentence, defaults to the start of the product description
+  @param {string} [tags] - Chips separated by "|||", defaults to the product tags
+  @param {string} [badge] - Badge on the photo, defaults to the product's custom.usp metafield
+  @param {string} [badge_tone] - red (default), navy, ember, oasis or cream
+  @param {number} [price] - Price in cents, defaults to the first available variant
+  @param {string} [price_prefix] - Label in the price pill, defaults to "From"
+  @param {string} [price_unit] - Text after the price pill (e.g. "/ adult")
+  @param {string} [cta_label] - Call to action, defaults to "Explore"
+  @param {string} [sizes] - sizes attribute of the photo
+  @param {string} [attributes] - block.shopify_attributes
+
+  @example
+  {% render 'dlh-experience-card', product: product, section_settings: section.settings %}
 {%- enddoc -%}
 
-{% liquid
+{%- liquid
   assign onboarding = false
   if product == blank or product == empty
     assign onboarding = true
   endif
 
+  assign show_rating = true
+  if section_settings.show_rating == false
+    assign show_rating = false
+  endif
+  assign show_tags = true
+  if section_settings.show_tags == false
+    assign show_tags = false
+  endif
+
+  assign card_prefix = price_prefix | default: 'From'
+  assign card_cta = cta_label | default: 'Explore'
+  assign card_sizes = sizes | default: '(min-width: 1000px) 25vw, (min-width: 550px) 50vw, 78vw'
+
   unless onboarding
-    assign badge_text = product.metafields.custom.usp | strip | default: ''
-    assign badge_tone = product.metafields.custom.usp_tone | strip | downcase | default: 'red'
+    assign badge_text = badge | strip
+    assign card_badge_tone = badge_tone | default: 'red'
+    if badge_text == blank
+      assign badge_text = product.metafields.custom.usp | strip | default: ''
+      assign card_badge_tone = product.metafields.custom.usp_tone | strip | downcase | default: 'red'
+    endif
 
     assign duration = ''
     assign group_label = ''
@@ -36,44 +69,73 @@
       endif
     endfor
 
-    assign display_tags_arr = display_tags | split: '|||'
+    assign card_eyebrow = eyebrow
+    if card_eyebrow == blank
+      assign card_eyebrow = product.type
+      if duration != blank
+        assign card_eyebrow = card_eyebrow | append: ' · ' | append: duration
+      endif
+      if group_label != blank
+        assign card_eyebrow = card_eyebrow | append: ' · ' | append: group_label
+      endif
+    endif
+
+    assign card_tagline = tagline
+    if card_tagline == blank
+      assign card_tagline = product.description | strip_html | strip_newlines | truncate: 100
+    endif
+
+    if tags != blank
+      assign card_tags = tags | split: '|||'
+    elsif show_tags
+      assign card_tags = display_tags | split: '|||'
+    else
+      assign card_tags = '' | split: '|||'
+    endif
 
     assign rating_value = product.metafields.reviews.rating.value.value | default: nil
     assign rating_count = product.metafields.reviews.rating_count.value | default: nil
 
-    assign variant = product.selected_or_first_available_variant
+    assign card_price = price
+    if card_price == blank
+      assign card_price = product.selected_or_first_available_variant.price
+    endif
     assign image = product.featured_image
   endunless
-%}
+-%}
 
-<article class="dlh-exp-card">
-  <a href="{% unless onboarding %}{{ product.url }}{% endunless %}" class="dlh-exp-card__link" {% if onboarding %}aria-hidden="true"{% endif %}>
+<article class="dlh-exp-card" {{ attributes }}>
+  <a
+    {% unless onboarding %}
+      href="{{ product.url }}"
+    {% else %}
+      aria-hidden="true"
+    {% endunless %}
+    class="dlh-exp-card__link"
+  >
     <div class="dlh-exp-card__media">
-      {% unless onboarding %}
-        {% if image %}
-          {{ image | image_url: width: 800 | image_tag:
-            widths: '400, 600, 800',
-            sizes: '(min-width: 1000px) 25vw, (min-width: 550px) 50vw, 78vw',
+      {%- if image -%}
+        {{
+          image
+          | image_url: width: 1200
+          | image_tag:
+            widths: '400, 600, 800, 1000, 1200',
+            sizes: card_sizes,
             loading: 'lazy',
             class: 'dlh-exp-card__img',
             alt: product.title
-          }}
-        {% else %}
-          <div class="dlh-exp-card__placeholder">
-            {{ 'product-1' | placeholder_svg_tag: 'dlh-exp-card__placeholder-svg' }}
-          </div>
-        {% endif %}
-      {% else %}
+        }}
+      {%- else -%}
         <div class="dlh-exp-card__placeholder">
           {{ 'product-1' | placeholder_svg_tag: 'dlh-exp-card__placeholder-svg' }}
         </div>
-      {% endunless %}
+      {%- endif -%}
 
-      {% if badge_text != blank %}
-        <span class="dlh-exp-card__badge dlh-exp-card__badge--{{ badge_tone }}">{{ badge_text }}</span>
-      {% endif %}
+      {%- if badge_text != blank -%}
+        <span class="dlh-exp-card__badge dlh-exp-card__badge--{{ card_badge_tone }}">{{ badge_text | escape }}</span>
+      {%- endif -%}
 
-      {% if section_settings.show_rating and onboarding == false %}
+      {%- if show_rating and onboarding == false -%}
         <span class="dlh-exp-card__rating-pill">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
@@ -85,55 +147,52 @@
             4.9
           {% endif %}
         </span>
-      {% endif %}
+      {%- endif -%}
     </div>
 
     <div class="dlh-exp-card__body">
-      {% unless onboarding %}
-        <p class="dlh-exp-card__eyebrow">
-          {% if product.type != blank %}{{ product.type }}{% endif %}
-          {% if duration != blank %} · {{ duration }}{% endif %}
-          {% if group_label != blank %} · {{ group_label }}{% endif %}
-        </p>
+      {%- unless onboarding -%}
+        {%- if card_eyebrow != blank -%}
+          <p class="dlh-exp-card__eyebrow">{{ card_eyebrow | escape }}</p>
+        {%- endif -%}
 
-        <h3 class="dlh-exp-card__title">{{ product.title }}</h3>
+        <h3 class="dlh-exp-card__title">{{ product.title | escape }}</h3>
 
-        {% if product.description != blank %}
-          <p class="dlh-exp-card__tagline">{{ product.description | strip_html | truncate: 100 }}</p>
-        {% endif %}
+        {%- if card_tagline != blank -%}
+          <p class="dlh-exp-card__tagline">{{ card_tagline | escape_once }}</p>
+        {%- endif -%}
 
-        {% if section_settings.show_tags and display_tags_arr.size > 0 %}
+        {%- if card_tags.size > 0 -%}
           <div class="dlh-exp-card__tags">
-            {% for tag in display_tags_arr limit: 4 %}
-              <span class="dlh-exp-card__tag">{{ tag }}</span>
-            {% endfor %}
+            {%- for tag in card_tags limit: 4 -%}
+              {%- assign tag_text = tag | strip -%}
+              {%- if tag_text != blank -%}
+                <span class="dlh-exp-card__tag">{{ tag_text | escape }}</span>
+              {%- endif -%}
+            {%- endfor -%}
           </div>
-        {% endif %}
+        {%- endif -%}
 
         <div class="dlh-exp-card__footer">
-          <div class="dlh-exp-card__price-wrap">
-            <span class="dlh-exp-card__price-label">From</span>
-            <span class="dlh-exp-card__price">
-              {% render 'dlh-money', amount: variant.price %}
-              <span class="dlh-exp-card__price-per">/ person</span>
-            </span>
+          <div class="dlh-exp-card__price">
+            {%- render 'dlh-price-pill', amount: card_price, label: card_prefix, compact: true -%}
+            {%- if price_unit != blank -%}
+              <span class="dlh-exp-card__price-unit">{{ price_unit | escape }}</span>
+            {%- endif -%}
           </div>
-          <span class="dlh-exp-card__cta">
-            Explore <span aria-hidden="true">→</span>
-          </span>
+          <span class="dlh-exp-card__cta">{{ card_cta | escape }} <span aria-hidden="true">→</span></span>
         </div>
-      {% else %}
+      {%- else -%}
         <p class="dlh-exp-card__eyebrow">Experience</p>
         <h3 class="dlh-exp-card__title">Desert Safari</h3>
         <p class="dlh-exp-card__tagline">Select a collection to display products</p>
         <div class="dlh-exp-card__footer">
-          <div class="dlh-exp-card__price-wrap">
-            <span class="dlh-exp-card__price-label">From</span>
-            <span class="dlh-exp-card__price">{% render 'dlh-money', text: 'AED 250' %}</span>
+          <div class="dlh-exp-card__price">
+            {%- render 'dlh-price-pill', text: 'AED 250', label: card_prefix, compact: true -%}
           </div>
-          <span class="dlh-exp-card__cta">Explore <span aria-hidden="true">→</span></span>
+          <span class="dlh-exp-card__cta">{{ card_cta | escape }} <span aria-hidden="true">→</span></span>
         </div>
-      {% endunless %}
+      {%- endunless -%}
     </div>
   </a>
 </article>

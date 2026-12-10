@@ -1,0 +1,29 @@
+{%- doc -%}
+  Price pill: a small tracked label ("From") and the price, the one way a starting price is shown
+  on the product pages and on every experience card.
+  Styles live in assets/dlh-typography.css.liquid (loaded on every page).
+
+  Pass amount, or text for a price typed in the theme editor.
+
+  @param {number} [amount] - Price in the currency's minor unit (cents)
+  @param {string} [text] - Price typed as text ("AED 250"), used instead of amount
+  @param {string} [label] - Small label before the price ("From")
+  @param {boolean} [compact] - Smaller size, for cards
+  @param {string} [amount_attributes] - Extra HTML attributes for the price element (hooks for JavaScript)
+
+  @example
+  {% render 'dlh-price-pill', amount: product.price_min, label: 'From' %}
+{%- enddoc -%}
+
+<span class="dlh-price-pill{% if compact %} dlh-price-pill--compact{% endif %}">
+  {%- if label != blank %}
+    <span class="dlh-price-pill__label">{{ label | escape }}</span>
+  {% endif -%}
+  <span class="dlh-price-pill__amount" {{ amount_attributes }}>
+    {%- if text != blank -%}
+      {%- render 'dlh-money', text: text -%}
+    {%- else -%}
+      {%- render 'dlh-money', amount: amount -%}
+    {%- endif -%}
+  </span>
+</span>

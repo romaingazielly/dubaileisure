@@ -159,18 +159,17 @@
 
     <div class="dlh-pv__price-wrap">
       <div class="dlh-pv__price">
-        <span class="dlh-pv__price-pill">
-          {%- if section.settings.price_prefix != blank -%}
-            <span class="dlh-pv__price-label">{{ section.settings.price_prefix }}</span>
-          {%- endif -%}
-          <span
-            class="dlh-pv__price-now"
-            data-price-now
-            data-unit-price-cents="{{ product.selected_or_first_available_variant.price }}"
-            data-compare-at-cents="{{ product.selected_or_first_available_variant.compare_at_price | default: 0 }}"
-            data-currency="{{ cart.currency.iso_code }}"
-          >{% render 'dlh-money', amount: product.selected_or_first_available_variant.price %}</span>
-        </span>
+        {%- capture price_hooks -%}
+          data-price-now
+          data-unit-price-cents="{{ product.selected_or_first_available_variant.price }}"
+          data-compare-at-cents="{{ product.selected_or_first_available_variant.compare_at_price | default: 0 }}"
+          data-currency="{{ cart.currency.iso_code }}"
+        {%- endcapture -%}
+        {%- render 'dlh-price-pill',
+          amount: product.selected_or_first_available_variant.price,
+          label: section.settings.price_prefix,
+          amount_attributes: price_hooks
+        -%}
         {%- if product.compare_at_price > product.price -%}
           <span class="dlh-pv__price-was" data-price-was>{% render 'dlh-money', amount: product.compare_at_price %}</span>
           {%- assign save_pct = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}

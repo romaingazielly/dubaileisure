@@ -42,7 +42,7 @@
     <div class="dlh-exp__grid">
       {% if collection != blank and collection.products_count > 0 %}
         {% for product in collection.products limit: max_products %}
-          {% render 'dlh-experience-card', product: product, section_settings: section.settings %}
+          {% render 'dlh-experience-card', product: product, section_settings: section.settings, price_unit: '/ person' %}
         {% endfor %}
       {% else %}
         {% for i in (1..max_products) %}

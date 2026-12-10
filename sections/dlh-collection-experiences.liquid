@@ -1,4 +1,5 @@
 {{ 'dlh-collection-experiences.css' | asset_url | stylesheet_tag }}
+{{ 'dlh-experience-card.css' | asset_url | stylesheet_tag }}
 
 {%- comment -%}
   Collection page body: the collection's products presented as editorial groups.
@@ -316,10 +317,7 @@
 
                   <div class="dlh-cx__feature-footer">
                     <p class="dlh-cx__feature-price">
-                      {%- if section.settings.price_prefix != blank -%}
-                        <span class="dlh-cx__feature-price-label">{{ section.settings.price_prefix | escape }}</span>
-                      {%- endif -%}
-                      <span class="dlh-cx__feature-price-value">{% render 'dlh-money', amount: exp_price %}</span>
+                      {%- render 'dlh-price-pill', amount: exp_price, label: section.settings.price_prefix -%}
                       {%- if block.settings.price_unit != blank -%}
                         <span class="dlh-cx__feature-price-unit">{{ block.settings.price_unit | escape }}</span>
                       {%- endif -%}
@@ -338,22 +336,21 @@
               {%- liquid
                 assign card_sizes = '(min-width: 1100px) 33vw, (min-width: 750px) 50vw, 100vw'
                 if seg_c == 2 or seg_c == 1
-                  assign card_sizes = '(min-width: 1100px) 22vw, (min-width: 750px) 50vw, 100vw'
+                  assign card_sizes = '(min-width: 750px) 50vw, 100vw'
                 endif
               -%}
-              {%- render 'dlh-collection-card',
-                product: block_product,
-                when: block.settings.when,
-                meta: block.settings.meta,
-                tagline: block.settings.tagline,
-                highlights: exp_highlights,
-                badge: block.settings.badge,
-                price_prefix: section.settings.price_prefix,
-                price_source: block.settings.price_source,
-                price_unit: block.settings.price_unit,
-                cta_label: section.settings.card_cta_label,
-                sizes: card_sizes,
-                attributes: block.shopify_attributes
+              {%- liquid
+                comment
+                  Same card as everywhere else on the site. The photo label is the block's badge when it has one,
+                  otherwise its "when" label in the quiet cream tone.
+                endcomment
+                assign card_badge = block.settings.badge
+                assign card_badge_tone = 'red'
+                if card_badge == blank
+                  assign card_badge = block.settings.when
+                  assign card_badge_tone = 'cream'
+                endif
+                render 'dlh-experience-card', product: block_product, eyebrow: block.settings.meta, tagline: block.settings.tagline, tags: exp_highlights, badge: card_badge, badge_tone: card_badge_tone, price: exp_price, price_prefix: section.settings.price_prefix, price_unit: block.settings.price_unit, cta_label: section.settings.card_cta_label, sizes: card_sizes, attributes: block.shopify_attributes
               -%}
             {%- endif -%}
 
@@ -445,10 +442,12 @@
           {%- for coll_product in collection.products -%}
             {%- assign needle = '|' | append: coll_product.handle | append: '|' -%}
             {%- unless used_handles contains needle -%}
-              {%- render 'dlh-collection-card',
+              {%- render 'dlh-experience-card',
                 product: coll_product,
+                price: coll_product.price_min,
                 price_prefix: section.settings.price_prefix,
-                cta_label: section.settings.card_cta_label
+                cta_label: section.settings.card_cta_label,
+                sizes: '(min-width: 1100px) 33vw, (min-width: 750px) 50vw, 100vw'
               -%}
               {%- capture compare_row -%}
                 <li>

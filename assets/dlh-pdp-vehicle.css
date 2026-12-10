@@ -389,44 +389,6 @@
   flex-wrap: wrap;
 }
 
-/* Price pill: a small tracked label ("From") and the price, on a warm cream-to-blush tint.
-   The label and the price are different sizes, so each box is trimmed to its capital height and the two are
-   centred on the pill: the capitals and the digits then share one optical middle line. */
-.dlh-pv__price-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  padding: 0 18px;
-  border: 1px solid #f1d3c6;
-  border-radius: 100px;
-  background: linear-gradient(90deg, #faf0d8, #f7e6df);
-  white-space: nowrap;
-}
-
-.dlh-pv__price-label,
-.dlh-pv__price-now {
-  line-height: 1;
-  text-box: trim-both cap alphabetic;
-}
-
-.dlh-pv__price-label {
-  /* The tracking also adds space after the last letter: take it back so the gap to the price stays even. */
-  margin-right: -.18em;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: #645f6a;
-}
-
-.dlh-pv__price-now {
-  font-weight: 700;
-  font-size: 18px;
-  color: #c72500;
-  letter-spacing: -.01em;
-}
-
 .dlh-pv__price-was {
   font-size: 16px;
   color: var(--fg-muted, rgba(10,28,58,.66));

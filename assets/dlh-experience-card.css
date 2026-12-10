@@ -1,7 +1,9 @@
-/* Experience card — shared by dlh-experience-grid and product-recommendations */
+/* Experience card (snippets/dlh-experience-card.liquid): the one product card of the site. */
 
 .dlh-exp-card {
   height: 100%;
+  /* The card adapts to its own width (see "Narrow card" at the end), whatever grid or carousel it sits in. */
+  container: dlh-exp-card / inline-size;
 }
 
 .dlh-exp-card__link {
@@ -21,6 +23,11 @@
   transition:
     transform 0.3s cubic-bezier(0.33, 1, 0.68, 1),
     box-shadow 0.3s;
+}
+
+.dlh-exp-card__link:focus-visible {
+  outline: 2px solid var(--brand-red, #b11c3d);
+  outline-offset: 3px;
 }
 
 .dlh-exp-card__link:hover {
@@ -134,6 +141,8 @@
 }
 
 /* Body */
+/* The text rules are scoped to the body so they outrank the theme's ".product-grid :is(h3, p)" margin reset
+   wherever the card sits in a product grid (search results, collection grids). */
 
 .dlh-exp-card__body {
   padding: 22px 22px 24px;
@@ -142,7 +151,7 @@
   flex: 1;
 }
 
-.dlh-exp-card__eyebrow {
+.dlh-exp-card__body .dlh-exp-card__eyebrow {
   margin: 0;
   font-family: var(--font-body--family, var(--font-body));
   font-size: 10px;
@@ -152,7 +161,7 @@
   color: var(--fg-muted, rgba(10, 28, 58, 0.66));
 }
 
-.dlh-exp-card__title {
+.dlh-exp-card__body .dlh-exp-card__title {
   margin: 10px 0 8px;
   font-family: var(--font-heading--family, var(--font-heading));
   font-style: italic;
@@ -163,7 +172,7 @@
   letter-spacing: -0.01em;
 }
 
-.dlh-exp-card__tagline {
+.dlh-exp-card__body .dlh-exp-card__tagline {
   margin: 0 0 16px;
   font-size: 13.5px;
   color: var(--fg-muted, rgba(10, 28, 58, 0.66));
@@ -188,41 +197,32 @@
   font-weight: 500;
 }
 
-/* Footer: price + CTA */
+/* Footer: price pill + CTA */
 
 .dlh-exp-card__footer {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid rgba(10, 28, 58, 0.08);
 }
 
-.dlh-exp-card__price-label {
-  display: block;
-  font-size: 10.5px;
-  color: var(--fg-muted, rgba(10, 28, 58, 0.66));
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 600;
-}
-
+/* The unit sits beside the pill and drops under it when the card is too narrow for both. */
 .dlh-exp-card__price {
-  font-weight: 700;
-  color: var(--brand-navy, #0a1c3a);
-  font-size: 20px;
-  font-family: var(--font-heading--family, var(--font-heading));
-  font-style: italic;
-  white-space: nowrap;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
 }
 
-.dlh-exp-card__price-per {
-  font-weight: 400;
-  color: var(--fg-muted, rgba(10, 28, 58, 0.66));
+.dlh-exp-card__price-unit {
   font-size: 12px;
-  font-style: normal;
-  margin-left: 4px;
+  line-height: 1.3;
+  color: var(--fg-muted, rgba(10, 28, 58, 0.66));
+  white-space: nowrap;
 }
 
 .dlh-exp-card__cta {
@@ -233,10 +233,56 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
   transition: transform 0.3s;
   white-space: nowrap;
 }
 
 .dlh-exp-card__link:hover .dlh-exp-card__cta {
   transform: translateX(3px);
+}
+
+/* Narrow card (two-column grids and carousels on a phone): tighter padding, smaller title,
+   and the call to action moves under the price pill instead of beside it. */
+@container dlh-exp-card (max-width: 279px) {
+  .dlh-exp-card__badge {
+    top: 10px;
+    left: 10px;
+  }
+
+  .dlh-exp-card__rating-pill {
+    top: 10px;
+    right: 10px;
+  }
+
+  .dlh-exp-card__body {
+    padding: 16px 16px 18px;
+  }
+
+  .dlh-exp-card__body .dlh-exp-card__title {
+    font-size: 21px;
+  }
+
+  .dlh-exp-card__footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Too narrow for a badge and the rating side by side: the rating goes to the bottom of the photo. */
+@container dlh-exp-card (max-width: 219px) {
+  .dlh-exp-card__rating-pill {
+    top: auto;
+    right: auto;
+    bottom: 10px;
+    left: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dlh-exp-card__link,
+  .dlh-exp-card__img,
+  .dlh-exp-card__cta {
+    transition: none;
+  }
 }
