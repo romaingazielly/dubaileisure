@@ -827,7 +827,8 @@ class FacetStatusComponent extends Component {
     const format = this.refs.moneyFormat.content.textContent || '{{amount}}';
     const currency = this.refs.facetStatus.dataset.currency || '';
 
-    return formatMoney(moneyValue, format, currency);
+    // Like snippets/dlh-money.liquid: whole prices show without ".00".
+    return formatMoney(moneyValue, format, currency).replace(/[.,]00(?!\d)/, '');
   }
 
   /**

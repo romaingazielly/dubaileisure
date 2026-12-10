@@ -18,7 +18,9 @@
   if safari != blank
     # Same lead price as the safari product page: the most expensive variant (Adult, not Children).
     assign lead_variant = safari.variants | sort: 'price' | reverse | first
-    assign lead_price = lead_variant.price | money
+    capture lead_price
+      render 'dlh-money', amount: lead_variant.price
+    endcapture
   endif
   assign scene_count = section.blocks.size
   assign first_tone = section.blocks.first.settings.tone | default: 'gold'

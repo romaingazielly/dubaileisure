@@ -114,7 +114,7 @@
           <div class="dlh-exp-card__price-wrap">
             <span class="dlh-exp-card__price-label">From</span>
             <span class="dlh-exp-card__price">
-              {{ variant.price | money }}
+              {% render 'dlh-money', amount: variant.price %}
               <span class="dlh-exp-card__price-per">/ person</span>
             </span>
           </div>
@@ -129,7 +129,7 @@
         <div class="dlh-exp-card__footer">
           <div class="dlh-exp-card__price-wrap">
             <span class="dlh-exp-card__price-label">From</span>
-            <span class="dlh-exp-card__price">AED 250</span>
+            <span class="dlh-exp-card__price">{% render 'dlh-money', text: 'AED 250' %}</span>
           </div>
           <span class="dlh-exp-card__cta">Explore <span aria-hidden="true">→</span></span>
         </div>

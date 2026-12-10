@@ -319,7 +319,7 @@
                       {%- if section.settings.price_prefix != blank -%}
                         <span class="dlh-cx__feature-price-label">{{ section.settings.price_prefix | escape }}</span>
                       {%- endif -%}
-                      <span class="dlh-cx__feature-price-value">{{ exp_price | money_without_trailing_zeros }}</span>
+                      <span class="dlh-cx__feature-price-value">{% render 'dlh-money', amount: exp_price %}</span>
                       {%- if block.settings.price_unit != blank -%}
                         <span class="dlh-cx__feature-price-unit">{{ block.settings.price_unit | escape }}</span>
                       {%- endif -%}
@@ -370,7 +370,7 @@
                   <span class="dlh-cx__row-for">{{ block.settings.best_for | escape }}</span>
                   <span class="dlh-cx__row-price">
                     {{ section.settings.price_prefix | escape }}
-                    <b>{{ exp_price | money_without_trailing_zeros }}</b>
+                    <b>{% render 'dlh-money', amount: exp_price %}</b>
                     {{ block.settings.price_unit | escape }}
                   </span>
                   <span class="dlh-cx__row-arrow" aria-hidden="true">→</span>
@@ -406,7 +406,7 @@
                 <span class="dlh-cx__pointer-name">{{ flagship_name | escape }}</span>
                 <span class="dlh-cx__pointer-price">
                   {{ section.settings.price_prefix | escape }}
-                  {{ flagship_price | money_without_trailing_zeros }}
+                  {% render 'dlh-money', amount: flagship_price %}
                   {{ section.settings.flagship_price_unit | escape }}
                 </span>
               </span>
@@ -458,7 +458,7 @@
                     <span class="dlh-cx__row-for"></span>
                     <span class="dlh-cx__row-price">
                       {{ section.settings.price_prefix | escape }}
-                      <b>{{ coll_product.price_min | money_without_trailing_zeros }}</b>
+                      <b>{% render 'dlh-money', amount: coll_product.price_min %}</b>
                     </span>
                     <span class="dlh-cx__row-arrow" aria-hidden="true">→</span>
                   </a>

@@ -27,7 +27,7 @@
   U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2190-2193, U+2212, U+2215
 {%- endcapture -%}
 {%- capture kufam_full_range -%}
-  U+0100-0151, U+0154-0177, U+0179-200F, U+2070-20AB, U+20AD-2121, U+2123-218F, U+2194-2211, U+2216-FFFF
+  U+0100-0151, U+0154-0177, U+0179-200F, U+2070-20AB, U+20AD-20C2, U+20C4-2121, U+2123-218F, U+2194-2211, U+2216-FFFF
 {%- endcapture -%}
 
 @font-face {
@@ -66,6 +66,19 @@
   unicode-range: {{ kufam_full_range }};
 }
 
+/* UAE dirham sign (U+20C3, Unicode 18): system fonts do not have it yet, so the prices would show an empty box.
+   This one-glyph font (0.8 KB, inlined so the sign is there on first paint) leads every font stack below; its
+   unicode-range keeps it out of the way of every other character. Cap-height glyph with the gap before the digits
+   built into its advance width, drawn from the CC0 file "UAE Dirham Symbol.svg" on Wikimedia Commons.
+   One regular weight on purpose: next to bold digits the browser thickens the sign itself.
+   Prices get the character from snippets/dlh-money.liquid. */
+@font-face {
+  font-family: 'DLH Dirham';
+  src: url('data:font/woff2;base64,d09GMgABAAAAAAMsAAoAAAAABTgAAALjAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAqFUIReATYCJAMICwYABCAFaQcuGwoEAI7UVrOMpLnJorayeuCMFQP2RDXquiQOiS/EVF7m1gA8i8jn/5r6P14U4b1zqVx0YAvNIomqnx/OJzwBnbpZRA2t4CCxfou33i8Ax27QDPiAhxMMsHQWiDzBLm7cf19QEfxaqJ9OFUDkLsg1RHAgzfCIhLxJpwT//2/b7pcC3WXzDSEHCFPiina0L9IZ35qUNZpJ03ZpkqZLq67G6ZKu65JSuldJVxvq8JhumhWoB/lTQDZkQxUE6B6IpjivSjp0LwTy7I1XVVGFd+5c1S96vF7RK25MpKlWMVRYKa7MpS4MP7hS8KqC4N4QMWeOW1GIBNWQd4cbikySLkmmPKJ4VZVXy0Zw3KfM4dd03WQiRVEMeXGy0VbdLQhQPB6g4a5rpMmGQcb8YMUw5GuNjNVNSVBVlRQPsJOlNCBDUE6qO2HStDmmNXvcc+aQrs9Z4z6QYX+ABe4FIQs6noQ2FWSXzHTW4ZZmbi9jqxJZz75zlx3Z9nI169csFtIxkREQ6frQt9yUKbJZsOTuuxxpdccJAREBASFb667d75Jkzm52VCxfLiurr6uOIwiM4zp1IGKsRU+Kic16k33bQeWj1pRFlj2qWtkzfts/l+HqsMx6in+bhiVVZ8WRvJn5pEVVDXJ6MovWin6CvcGkMe3iy8TGzLCbI+POaWUlvwAL5ax/VOaoO7pyWLQr1G9UXK4l2mdGYDGG8MzQrruQXRfZIJ7cXFrnNtyoniytamPx8Ym7oWx/XoMsQLLG7N/PyBUk+qkAwV4ve2e3bqXDQ4/6O4bsaDsboMzq7Su3Y7nkUES9R1MAAAgAAa0+Lbe1rcRXf457AcDzMkGlAcIvcLXZaQAHlpW3bhxcAXpOAaFLMfoCLgFg5AA/gQEpHvlntAgCMI4x+BngxvgAEEQ48I7BirgKNapEVujar0vbnv8Xc4gKaqgiEhV01U8XbfVUT0edDdQDC/bDPugDxPwG9uqanVk+BwA=') format('woff2');
+  font-display: block;
+  unicode-range: U+20C3;
+}
+
 /* Metric-matched fallback: Arial is on every OS (macOS, Windows, iOS, Android,
    Linux ships Liberation Sans aliased as Arial), so it renders instantly and
    the overrides align its box with Kufam's. */
@@ -79,8 +92,10 @@
 }
 
 :root {
-  --font-heading--family: 'Kufam', 'KufamFallback', sans-serif;
-  --font-subheading--family: 'Kufam', 'KufamFallback', sans-serif;
+  --font-heading--family: 'DLH Dirham', 'Kufam', 'KufamFallback', sans-serif;
+  --font-subheading--family: 'DLH Dirham', 'Kufam', 'KufamFallback', sans-serif;
+  --font-body--family: 'DLH Dirham', {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+  --font-accent--family: 'DLH Dirham', {{ settings.type_accent_font.family }}, {{ settings.type_accent_font.fallback_families }};
 
   /* The one yellow-orange for text and accents on the night-blue sections (9.2:1 on #0a1c3a). */
   --brand-gold: #f2b45a;

@@ -9,6 +9,7 @@
   endcomment
   assign dlh_variants = product.variants | sort: 'price' | reverse
   assign dlh_lead_variant = dlh_variants | first
+  assign dlh_default_total = dlh_lead_variant.price | times: section.settings.default_guests
   assign dlh_media_count = product.media.size
   assign dlh_fact_blocks = section.blocks | where: 'type', 'fact'
 -%}
@@ -167,7 +168,7 @@
   <dlh-safari-booking
     class="dlh-ps__card"
     id="booking"
-    data-money-format="{{ shop.money_format | escape }}"
+    data-money-format="{% render 'dlh-money', format_only: true %}"
     data-cart-add-url="{{ routes.cart_add_url }}.js"
     data-cart-url="{{ routes.cart_url }}"
     data-max-guests="{{ section.settings.max_guests }}"
@@ -175,8 +176,12 @@
   >
     <div class="dlh-ps__card-head">
       <div>
-        <span class="dlh-ps__from">{{ section.settings.price_prefix }}</span>
-        <span class="dlh-pv__price-now">{{ dlh_lead_variant.price | money }}</span>
+        <span class="dlh-pv__price-pill">
+          {%- if section.settings.price_prefix != blank -%}
+            <span class="dlh-pv__price-label">{{ section.settings.price_prefix }}</span>
+          {%- endif -%}
+          <span class="dlh-pv__price-now">{% render 'dlh-money', amount: dlh_lead_variant.price %}</span>
+        </span>
         <span class="dlh-ps__per">{{ section.settings.price_unit }}</span>
       </div>
       {%- if section.settings.price_note != blank -%}
@@ -231,7 +236,7 @@
                 <b>{{ dlh_guest_name }}</b>
                 <small>
                   {%- if dlh_guest_hint != blank -%}{{ dlh_guest_hint }} · {% endif -%}
-                  {{ variant.price | money }}
+                  {% render 'dlh-money', amount: variant.price %}
                 </small>
               </div>
               <div class="dlh-ps__stepper">
@@ -292,7 +297,7 @@
                 <div class="dlh-ps__upsell-info">
                   <b>{{ dlh_upsell_title }}</b>
                   <span class="dlh-ps__upsell-price">
-                    +{{ dlh_upsell_variant.price | money }}
+                    +{% render 'dlh-money', amount: dlh_upsell_variant.price %}
                     {%- if block.settings.price_suffix != blank %} <small>{{ block.settings.price_suffix }}</small>{% endif -%}
                   </span>
                   {%- if block.settings.description != blank -%}
@@ -319,7 +324,7 @@
           Total
           <small data-total-detail></small>
         </span>
-        <b data-total>{{ dlh_lead_variant.price | times: section.settings.default_guests | money }}</b>
+        <b data-total>{% render 'dlh-money', amount: dlh_default_total %}</b>
       </div>
 
       <div class="dlh-pv__ctas dlh-ps__ctas">
@@ -365,7 +370,7 @@
       {{ dlh_calendar_popup }}
     </dlh-safari-date>
     <div class="dlh-ps__bar-price">
-      <b data-bar-total>{{ dlh_lead_variant.price | times: section.settings.default_guests | money }}</b>
+      <b data-bar-total>{% render 'dlh-money', amount: dlh_default_total %}</b>
       <small data-bar-detail></small>
     </div>
     <button type="button" class="dlh-pv__cta dlh-pv__cta--primary" data-bar-cta>{{ section.settings.primary_label }}</button>

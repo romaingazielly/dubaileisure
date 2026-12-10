@@ -92,7 +92,7 @@
             <span class="dlh-ch__flagship-name">{{ flagship_name | escape }}</span>
             <span class="dlh-ch__flagship-price">
               {{ section.settings.flagship_price_prefix | escape }}
-              <b>{{ flagship_price | money_without_trailing_zeros }}</b>
+              <b>{% render 'dlh-money', amount: flagship_price %}</b>
               {{ section.settings.flagship_price_unit | escape }}
             </span>
           </span>

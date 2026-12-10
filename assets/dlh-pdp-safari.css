@@ -271,24 +271,14 @@
 .dlh-ps__card-head > div {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
+  align-items: center;
+  gap: 6px 12px;
 }
 
-.dlh-ps__from,
 .dlh-ps__per {
   font-size: 14px;
   font-weight: 500;
   color: var(--fg-muted, rgba(10, 28, 58, 0.66));
-}
-
-/* "From" sits on its own line above the price. */
-.dlh-ps__from {
-  flex-basis: 100%;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .dlh-ps__card .dlh-pv__price-unit {

@@ -1,0 +1,41 @@
+{%- doc -%}
+  Renders a price the Dubai Leisure way:
+  - no trailing ".00" (cents still show when a price has some, for example after a percentage discount);
+  - the UAE dirham sign (U+20C3) instead of the store's "Dhs." prefix. Other currencies keep the store format.
+
+  The sign is a plain text character, so the output is safe in attributes and in strings read by JavaScript.
+  Its glyph ships in the 'DLH Dirham' font (assets/dlh-typography.css.liquid), which leads every font stack.
+  The prices JavaScript builds follow the same two rules (dlh-pdp-safari.js, dlh-pdp-vehicle.js, facets.js).
+
+  Pass exactly one of amount, text or format_only.
+
+  @param {number} [amount] - Price in the currency's minor unit (cents)
+  @param {string} [text] - Price typed as text in the theme editor ("AED 150"): only the currency label is swapped
+  @param {boolean} [format_only] - Output the store money format itself (placeholder included) for JavaScript
+  @param {boolean} [with_currency] - Append the ISO currency code
+
+  @example
+  {% render 'dlh-money', amount: variant.price %}
+  {% capture total %}{% render 'dlh-money', amount: cart.total_price, with_currency: true %}{% endcapture %}
+  {% render 'dlh-money', text: block.settings.price_label %}
+  data-money-format="{% render 'dlh-money', format_only: true %}"
+{%- enddoc -%}
+
+{%- liquid
+  if format_only
+    assign formatted = shop.money_format | strip_html
+  elsif text != blank
+    assign formatted = text | replace: 'AED ', 'Dhs.' | replace: 'AED', 'Dhs.'
+  else
+    assign formatted = amount | money_without_trailing_zeros | strip_html
+  endif
+
+  # The character between the quotes is U+20C3 (it may show as an empty box in an editor without the glyph).
+  assign formatted = formatted | replace: 'Dhs. ', '⃃' | replace: 'Dhs.', '⃃' | strip
+
+  if with_currency
+    assign formatted = formatted | append: ' ' | append: cart.currency.iso_code
+  endif
+
+  echo formatted
+-%}

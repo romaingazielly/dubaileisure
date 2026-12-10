@@ -87,7 +87,7 @@
         {%- if price_prefix != blank -%}
           <span class="dlh-cx__price-label">{{ price_prefix | escape }}</span>
         {%- endif -%}
-        <span class="dlh-cx__price-value">{{ card_price | money_without_trailing_zeros }}</span>
+        <span class="dlh-cx__price-value">{% render 'dlh-money', amount: card_price %}</span>
         {%- if price_unit != blank -%}
           <span class="dlh-cx__price-unit">{{ price_unit | escape }}</span>
         {%- endif -%}

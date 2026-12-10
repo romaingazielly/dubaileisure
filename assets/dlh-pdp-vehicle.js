@@ -290,13 +290,15 @@ function dlhPdpSyncLineTotalsForVehicleForm(form, quantityOverride) {
   );
 
   const fmt = (cents) => (cents / 100).toLocaleString();
+  // Like snippets/dlh-money.liquid: dirham prices carry the UAE dirham sign (U+20C3), other currencies their code.
+  const label = (code, amount) => (code === 'AED' ? `\u20C3${amount}` : `${code} ${amount}`);
 
   if (unit > 0 && nowEl) {
-    nowEl.textContent = `${currency} ${fmt(unit * qty)}`;
+    nowEl.textContent = label(currency, fmt(unit * qty));
   }
 
   if (wasEl && compareCents > 0) {
-    wasEl.textContent = `${currency} ${fmt(compareCents * qty)}`;
+    wasEl.textContent = label(currency, fmt(compareCents * qty));
   }
 
   const priceWrap = scope.querySelector('[data-vehicle-sticky-price]');
@@ -308,9 +310,9 @@ function dlhPdpSyncLineTotalsForVehicleForm(form, quantityOverride) {
       const t = (u * qty) / 100;
       const ct = (c * qty) / 100;
       if (c > 0) {
-        priceWrap.textContent = `${cur} ${t.toLocaleString()} — ${cur} ${ct.toLocaleString()}`;
+        priceWrap.textContent = `${label(cur, t.toLocaleString())} — ${label(cur, ct.toLocaleString())}`;
       } else {
-        priceWrap.textContent = `${cur} ${t.toLocaleString()}`;
+        priceWrap.textContent = label(cur, t.toLocaleString());
       }
     }
   }

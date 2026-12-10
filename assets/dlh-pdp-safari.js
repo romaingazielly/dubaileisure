@@ -150,10 +150,12 @@ class DlhSafariBooking extends HTMLElement {
     const format = this.dataset.moneyFormat || '{{amount}}';
     const group = (value, separator) => value.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
     const [whole, decimals] = (cents / 100).toFixed(2).split('.');
+    // Like snippets/dlh-money.liquid: whole prices show without ".00".
+    const fraction = decimals === '00' ? '' : decimals;
     const values = {
-      amount: `${group(whole, ',')}.${decimals}`,
+      amount: group(whole, ',') + (fraction && `.${fraction}`),
       amount_no_decimals: group(String(Math.round(cents / 100)), ','),
-      amount_with_comma_separator: `${group(whole, '.')},${decimals}`,
+      amount_with_comma_separator: group(whole, '.') + (fraction && `,${fraction}`),
       amount_no_decimals_with_comma_separator: group(String(Math.round(cents / 100)), '.'),
     };
     return format.replace(/\{\{\s*(\w+)\s*\}\}/, (match, key) => values[key] ?? values.amount);

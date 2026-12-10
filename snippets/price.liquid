@@ -60,15 +60,31 @@
 
   # Format all prices
   if use_currency
-    assign price = price | money_with_currency
-    assign compare_at_price = compare_at_price | money_with_currency
-    assign price_min = price_min | money_with_currency
-    assign price_max = price_max | money_with_currency
+    capture price
+      render 'dlh-money', amount: price, with_currency: true
+    endcapture
+    capture compare_at_price
+      render 'dlh-money', amount: compare_at_price, with_currency: true
+    endcapture
+    capture price_min
+      render 'dlh-money', amount: price_min, with_currency: true
+    endcapture
+    capture price_max
+      render 'dlh-money', amount: price_max, with_currency: true
+    endcapture
   else
-    assign price = price | money
-    assign compare_at_price = compare_at_price | money
-    assign price_min = price_min | money
-    assign price_max = price_max | money
+    capture price
+      render 'dlh-money', amount: price
+    endcapture
+    capture compare_at_price
+      render 'dlh-money', amount: compare_at_price
+    endcapture
+    capture price_min
+      render 'dlh-money', amount: price_min
+    endcapture
+    capture price_max
+      render 'dlh-money', amount: price_max
+    endcapture
   endif
 -%}
 
@@ -129,9 +145,13 @@
   {%- if selected_variant.unit_price and show_unit_price %}
     {%- liquid
       if use_currency
-        assign unit_price = selected_variant.unit_price | money_with_currency
+        capture unit_price
+          render 'dlh-money', amount: selected_variant.unit_price, with_currency: true
+        endcapture
       else
-        assign unit_price = selected_variant.unit_price | money
+        capture unit_price
+          render 'dlh-money', amount: selected_variant.unit_price
+        endcapture
       endif
     -%}
     {% render 'unit-price', price: unit_price, measurement: selected_variant.unit_price_measurement %}

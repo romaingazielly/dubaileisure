@@ -79,7 +79,7 @@
             role="caption"
           >
             {{ 'content.cart_total' | t }}
-            <span>{{ cart.total_price | money_with_currency }}</span>
+            <span>{% render 'dlh-money', amount: cart.total_price, with_currency: true %}</span>
           </caption>
 
           <thead
@@ -268,13 +268,13 @@
                     <div>
                       {% if item.original_price != item.final_price %}
                         <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
-                        <span>{{ item.final_price | money }}</span>
+                        <span>{% render 'dlh-money', amount: item.final_price %}</span>
                         <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
                         <s class="compare-at-price">
                           {% if item.variant.compare_at_price > item.original_price %}
-                            {{ item.variant.compare_at_price | money }}
+                            {% render 'dlh-money', amount: item.variant.compare_at_price %}
                           {% else %}
-                            {{ item.original_price | money }}
+                            {% render 'dlh-money', amount: item.original_price %}
                           {% endif %}
                         </s>
                       {% else %}
@@ -284,11 +284,11 @@
                           <span class="visually-hidden">{{ 'content.price' | t }}</span>
                         {% endif %}
 
-                        <span>{{ item.original_price | money }}</span>
+                        <span>{% render 'dlh-money', amount: item.original_price %}</span>
 
                         {% if item.variant.compare_at_price > item.original_price %}
                           <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
-                          <s class="compare-at-price">{{ item.variant.compare_at_price | money }}</s>
+                          <s class="compare-at-price">{% render 'dlh-money', amount: item.variant.compare_at_price %}</s>
                         {% endif %}
                       {% endif %}
                     </div>
@@ -355,11 +355,19 @@
                 </td>
                 {%- liquid
                   if settings.currency_code_enabled_cart_items
-                    assign price = item.final_line_price | money_with_currency
-                    assign unit_price = item.unit_price | money_with_currency
+                    capture price
+                      render 'dlh-money', amount: item.final_line_price, with_currency: true
+                    endcapture
+                    capture unit_price
+                      render 'dlh-money', amount: item.unit_price, with_currency: true
+                    endcapture
                   else
-                    assign price = item.final_line_price | money
-                    assign unit_price = item.unit_price | money
+                    capture price
+                      render 'dlh-money', amount: item.final_line_price
+                    endcapture
+                    capture unit_price
+                      render 'dlh-money', amount: item.unit_price
+                    endcapture
                   endif
                 -%}
                 <td

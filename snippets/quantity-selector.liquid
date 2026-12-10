@@ -117,7 +117,7 @@
         assign use_currency = settings.currency_code_enabled_product_pages
       -%}
       {%- capture price_breaks_json -%}
-        [{%- for price_break in variant.quantity_price_breaks -%}{%- unless forloop.first -%},{%- endunless -%}{%- if use_currency -%}{"quantity":{{ price_break.minimum_quantity }},"price":{{ price_break.price | money_with_currency | json }}}{%- else -%}{"quantity":{{ price_break.minimum_quantity }},"price":{{ price_break.price | money | json }}}{%- endif -%}{%- endfor -%}]
+        [{%- for price_break in variant.quantity_price_breaks -%}{%- unless forloop.first -%},{%- endunless -%}{%- capture price_break_price -%}{%- render 'dlh-money', amount: price_break.price, with_currency: use_currency -%}{%- endcapture -%}{"quantity":{{ price_break.minimum_quantity }},"price":{{ price_break_price | json }}}{%- endfor -%}]
       {%- endcapture -%}
 
       {%- liquid
@@ -140,7 +140,7 @@
       <price-per-item
         class="price-per-item"
         data-variant-id="{{ variant.id }}"
-        data-variant-price="{%- if use_currency -%}{{ variant.price | money_with_currency | escape }}{%- else -%}{{ variant.price | money | escape }}{%- endif -%}"
+        data-variant-price="{%- render 'dlh-money', amount: variant.price, with_currency: use_currency -%}"
         data-min-quantity="{{ variant.quantity_rule.min | default: 1 }}"
         data-price-breaks="{{ price_breaks_json | strip | escape }}"
         data-at-text="{{ 'content.price_at' | t | escape }}"
@@ -153,9 +153,9 @@
         >
           {{- 'content.price_at' | t }}
           {%- if use_currency -%}
-            {{- display_price | money_with_currency -}}
+            {%- render 'dlh-money', amount: display_price, with_currency: true -%}
           {%- else -%}
-            {{- display_price | money -}}
+            {%- render 'dlh-money', amount: display_price -%}
           {%- endif -%}
           /
           {{- 'content.each_abbreviation' | t }}
