@@ -408,6 +408,10 @@ class DlhSafariBooking extends HTMLElement {
     new IntersectionObserver(([entry]) => {
       this.bar.hidden = entry.isIntersecting;
     }).observe(this);
+    /* The footer ends its last links above the bar, whatever height the bar wraps to. */
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--dlh-booking-bar-height', `${this.bar.offsetHeight}px`);
+    }).observe(this.bar);
     this.bar.querySelector('[data-bar-cta]').addEventListener('click', () => {
       if (this.pending) {
         this.open(this.pending);

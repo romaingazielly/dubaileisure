@@ -209,8 +209,8 @@
             "title": "The feast",
             "detail": "BBQ buffet dinner with halal, vegetarian and vegan options.",
             "tone": "twilight",
-            "image_asset": "dlh-camp-bbq.webp",
-            "image_alt": "Live BBQ grill at the desert camp"
+            "image_asset": "dlh-camp-chef.webp",
+            "image_alt": "Smiling chef holding grilled skewers over the live BBQ grill at the desert camp"
           }
         },
         "show": {
@@ -340,7 +340,7 @@
         "heading": "What Your Desert Safari",
         "heading_accent": "Experience Looks Like.",
         "subheading": "From the moment we pick you up to the last show under the stars, <strong>Dubai Leisure Holidays</strong> looks after every detail, so you can simply enjoy an unforgettable desert adventure.",
-        "accent_color": "#c41e3a",
+        "accent_color": "#f2b45a",
         "show_glow": true,
         "max_width": 1440,
         "color_scheme": "",

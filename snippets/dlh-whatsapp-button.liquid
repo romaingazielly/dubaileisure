@@ -7,26 +7,12 @@
   {% render 'dlh-whatsapp-button' %}
 {%- enddoc -%}
 
-{%- liquid
-  assign wa_phone = settings.whatsapp_button_phone | remove: '+' | remove: ' ' | remove: '-' | remove: '.' | remove: '(' | remove: ')' | strip
-  assign wa_show = false
-  if settings.whatsapp_button_desktop or settings.whatsapp_button_mobile
-    if wa_phone != blank
-      assign wa_show = true
-    endif
-  endif
--%}
+{%- if settings.whatsapp_button_desktop or settings.whatsapp_button_mobile -%}
+  {%- capture wa_url -%}{% render 'dlh-whatsapp-url' %}{%- endcapture -%}
+{%- endif -%}
 
-{%- if wa_show -%}
+{%- if wa_url != blank -%}
   {%- liquid
-    assign wa_url = 'https://api.whatsapp.com/send/?phone=' | append: wa_phone
-    assign wa_text = settings.whatsapp_button_text | strip
-    if wa_text != blank
-      # url_encode turns spaces into "+": WhatsApp reads %20 more reliably.
-      assign wa_text_encoded = wa_text | url_encode | replace: '+', '%20'
-      assign wa_url = wa_url | append: '&text=' | append: wa_text_encoded
-    endif
-
     assign wa_class = 'dlh-wa dlh-wa--' | append: settings.whatsapp_button_position
     unless settings.whatsapp_button_desktop
       assign wa_class = wa_class | append: ' dlh-wa--hide-desktop'
@@ -37,7 +23,7 @@
   -%}
 
   <a
-    href="{{ wa_url }}"
+    href="{{ wa_url | escape }}"
     class="{{ wa_class }}"
     style="--dlh-wa-side: {{ settings.whatsapp_button_offset_side }}px; --dlh-wa-bottom: {{ settings.whatsapp_button_offset_bottom }}px;"
     target="_blank"

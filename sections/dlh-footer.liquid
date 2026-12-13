@@ -1,0 +1,249 @@
+{{ 'dlh-footer.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign logo = settings.logo_inverse | default: settings.logo
+  assign brand = logo.alt | default: 'Dubai Leisure Holidays'
+  assign description = 'sections.dlh-footer.description' | t
+  assign faq_url = routes.root_url | append: '#faq'
+  assign menu_urls = section.settings.menu.links | map: 'url'
+  assign phone = section.settings.phone | strip
+  assign email = section.settings.email | strip
+  capture whatsapp_url
+    render 'dlh-whatsapp-url'
+  endcapture
+-%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="section section--full-width color-{{ section.settings.color_scheme }} dlh-footer"
+  style="--chat-offset: {{ settings.whatsapp_button_offset_side | plus: 72 }}px; --chat-inset: {{ settings.whatsapp_button_offset_bottom | default: 0 }}px;"
+>
+  <div class="dlh-footer__inner">
+    <div class="dlh-footer__main">
+      <div class="dlh-footer__brand">
+        <a
+          class="dlh-footer__logo{% if settings.logo_inverse == blank %} dlh-footer__logo--fallback{% endif %}"
+          href="{{ routes.root_url }}"
+          aria-label="{{ brand | escape }} · {{ 'accessibility.home' | t | escape }}"
+        >
+          {% if logo != blank %}
+            {{
+              logo
+              | image_url: width: 660
+              | image_tag: widths: '220, 440, 660', sizes: '220px', alt: brand, loading: 'lazy'
+            }}
+          {% else %}
+            {{ brand | escape }}
+          {% endif %}
+        </a>
+        <p>{{ section.settings.description | default: description | escape }}</p>
+        {% content_for 'block', type: 'social-links', id: 'social' %}
+      </div>
+
+      <nav class="dlh-footer__safaris" aria-labelledby="Safaris-{{ section.id }}">
+        <h2 class="dlh-footer__heading" id="Safaris-{{ section.id }}">{{ 'sections.dlh-footer.safaris' | t }}</h2>
+        <ul class="list-unstyled">
+          {% assign safari_types = 'evening,camel,sunrise' | split: ',' %}
+          {% for safari_type in safari_types %}
+            {%- liquid
+              assign safari = section.settings[safari_type]
+              assign label_key = 'sections.dlh-footer.' | append: safari_type
+            -%}
+            {% if safari.url != blank %}
+              <li>
+                <a href="{{ safari.url | escape }}">{{ label_key | t | escape }}</a>
+              </li>
+            {% endif %}
+          {% endfor %}
+          <li>
+            <a class="dlh-footer__all" href="{{ routes.all_products_collection_url }}">
+              {{ 'sections.dlh-footer.experiences' | t }}
+              {{- 'icon-arrow.svg' | inline_asset_content -}}
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="dlh-footer__links" aria-labelledby="Plan-{{ section.id }}">
+        <h2 class="dlh-footer__heading" id="Plan-{{ section.id }}">{{ 'sections.dlh-footer.plan' | t }}</h2>
+        <ul class="list-unstyled">
+          {% unless menu_urls contains faq_url %}
+            <li><a href="{{ faq_url | escape }}">{{ 'sections.dlh-footer.faq' | t }}</a></li>
+          {% endunless %}
+          {% render 'menu-items', menu: section.settings.menu %}
+        </ul>
+      </nav>
+
+      {% if whatsapp_url != blank or phone != blank or email != blank %}
+        <div class="dlh-footer__contact">
+          <h2 class="dlh-footer__heading">{{ 'sections.dlh-footer.contact' | t }}</h2>
+          <ul class="list-unstyled">
+            {% if whatsapp_url != blank %}
+              <li>
+                <a href="{{ whatsapp_url | escape }}" target="_blank" rel="noopener">
+                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                    {%- render 'icon', icon: 'whatsapp' -%}
+                  </svg>
+                  {{ 'sections.dlh-footer.whatsapp' | t }}
+                  <span class="visually-hidden">{{ 'accessibility.new_window' | t }}</span>
+                </a>
+              </li>
+            {% endif %}
+            {% if phone != blank %}
+              <li>
+                <a href="tel:{{ phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | escape }}">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 13 13 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 13 13 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                  <bdi>{{ phone | escape }}</bdi>
+                </a>
+              </li>
+            {% endif %}
+            {% if email != blank %}
+              <li>
+                <a href="mailto:{{ email | escape }}">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4.5" width="20" height="15" rx="2"/>
+                    <path d="m3 6 9 7 9-7"/>
+                  </svg>
+                  <bdi>{{ email | escape }}</bdi>
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="dlh-footer__legal">
+      <small>&copy; {{ 'now' | date: '%Y' }} {{ section.settings.company_name | default: shop.name | escape }}</small>
+      {% if shop.policies.size > 0 %}
+        <ul class="dlh-footer__policies list-unstyled" role="list">
+          {% for policy in shop.policies %}
+            {% if policy != blank %}
+              <li><a href="{{ policy.url | escape }}">{{ policy.title | escape }}</a></li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "DLH Footer",
+  "class": "section-wrapper",
+  "limit": 1,
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "scheme-5"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "About the company",
+      "info": "Leave blank to use the theme’s translations. The white logo comes from the theme settings."
+    },
+    {
+      "type": "text",
+      "id": "company_name",
+      "label": "Company name for copyright",
+      "info": "Leave blank to use the shop name."
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Visitor information menu",
+      "default": "footer"
+    },
+    {
+      "type": "header",
+      "content": "Desert safaris"
+    },
+    {
+      "type": "product",
+      "id": "sunrise",
+      "label": "Sunrise safari"
+    },
+    {
+      "type": "product",
+      "id": "camel",
+      "label": "Camel trek"
+    },
+    {
+      "type": "product",
+      "id": "evening",
+      "label": "Evening safari"
+    },
+    {
+      "type": "header",
+      "content": "Reservations"
+    },
+    {
+      "type": "paragraph",
+      "content": "The WhatsApp link uses the number and message from Theme settings > WhatsApp button."
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone number"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email address"
+    }
+  ],
+  "locales": {
+    "en": {
+      "description": "Our guides have led safaris in Dubai since 2005, from sunrise drives to evenings at our desert camp.",
+      "safaris": "Desert safaris",
+      "sunrise": "Sunrise safari",
+      "camel": "Camel trek",
+      "evening": "Evening safari",
+      "experiences": "All experiences",
+      "plan": "Plan your visit",
+      "faq": "Safari FAQs",
+      "contact": "Reservations",
+      "whatsapp": "Chat on WhatsApp"
+    },
+    "fr": {
+      "description": "Depuis 2005, nos guides vous emmènent dans les dunes de Dubaï, du safari à l’aube au dîner au campement.",
+      "safaris": "Nos safaris",
+      "sunrise": "Safari à l’aube",
+      "camel": "Balade à dos de chameau",
+      "evening": "Safari du soir",
+      "experiences": "Toutes les activités",
+      "plan": "Infos pratiques",
+      "faq": "Questions fréquentes",
+      "contact": "Réservations",
+      "whatsapp": "Écrire sur WhatsApp"
+    },
+    "es": {
+      "description": "Desde 2005, nuestros guías te llevan a ver amanecer en las dunas de Dubái o a cenar en nuestro campamento.",
+      "safaris": "Safaris",
+      "sunrise": "Safari al amanecer",
+      "camel": "Paseo en camello",
+      "evening": "Safari al atardecer",
+      "experiences": "Ver actividades",
+      "plan": "Planifica tu visita",
+      "faq": "Preguntas frecuentes",
+      "contact": "Reservas",
+      "whatsapp": "Hablar por WhatsApp"
+    }
+  },
+  "presets": [
+    {
+      "name": "DLH Footer",
+      "category": "t:categories.footer"
+    }
+  ]
+}
+{% endschema %}
