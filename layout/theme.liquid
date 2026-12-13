@@ -129,7 +129,12 @@
       data-product-transition="{{ settings.transition_to_main_product }}"
       data-template="{{ template }}"
     >
-      {{ content_for_layout }}
+      {% comment %}The store's empty About page still uses the default template.{% endcomment %}
+      {% if template.name == 'page' and template.suffix == blank and page.handle == 'about' and page.content == blank %}
+        {% section 'dlh-about-hero' %}
+      {% else %}
+        {{ content_for_layout }}
+      {% endif %}
     </main>
 
     <footer>

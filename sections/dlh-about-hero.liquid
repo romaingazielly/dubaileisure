@@ -1,100 +1,83 @@
 {{ 'dlh-about-hero.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign contact_url = section.settings.primary_url | default: pages.contact.url
+  assign label = 'sections.dlh-about-hero.label' | t
+  assign heading = 'sections.dlh-about-hero.heading' | t
+  assign accent = 'sections.dlh-about-hero.accent' | t
+  assign promise = 'sections.dlh-about-hero.promise' | t
+  assign contact = 'sections.dlh-about-hero.contact' | t
+-%}
+
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
 <section
-  class="section color-{{ section.settings.color_scheme }} dlh-about-hero spacing-style"
+  class="section section--full-width color-{{ section.settings.color_scheme }} spacing-style dlh-about"
   style="{% render 'spacing-style', settings: section.settings %}"
-  {{ section.shopify_attributes }}
 >
-  <div class="dlh-about-hero__wrap">
-    {%- if section.settings.crumb_home_label != blank or section.settings.crumb_current_label != blank -%}
-      <nav class="dlh-about-hero__crumbs" aria-label="Breadcrumb">
-        {%- if section.settings.crumb_home_label != blank -%}
-          <a href="{{ section.settings.crumb_home_url | default: '/' }}">{{ section.settings.crumb_home_label | escape }}</a>
-          <span aria-hidden="true">/</span>
-        {%- endif -%}
-        {%- if section.settings.crumb_current_label != blank -%}
-          <span class="dlh-about-hero__crumbs-current" aria-current="page">{{ section.settings.crumb_current_label | escape }}</span>
-        {%- endif -%}
-      </nav>
-    {%- endif -%}
+  <div class="dlh-about__inner">
+    <div class="dlh-about__story">
+      <header class="dlh-about__title">
+        <p class="dlh-about__label">{{ section.settings.eyebrow | default: label | escape }}</p>
+        <h1 class="dlh-about__heading">
+          {{ section.settings.heading | default: heading | escape }}
+          <span>{{ section.settings.heading_accent | default: accent | escape }}</span>
+        </h1>
+      </header>
 
-    <div class="dlh-about-hero__grid">
-      <div class="dlh-about-hero__copy">
-        {%- if section.settings.eyebrow != blank -%}
-          <p class="dlh-about-hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
-        {%- endif -%}
-
-        {%- if section.settings.heading != blank or section.settings.heading_accent != blank -%}
-          <h1 class="dlh-about-hero__heading">
-            {%- if section.settings.heading != blank -%}{{ section.settings.heading | escape }}{%- endif -%}
-            {%- if section.settings.heading_accent != blank -%}
-              <span class="dlh-about-hero__heading-accent">{{ section.settings.heading_accent | escape }}</span>
-            {%- endif -%}
-          </h1>
-        {%- endif -%}
-
-        {%- if section.settings.lede != blank -%}
-          <div class="dlh-about-hero__lede">{{ section.settings.lede }}</div>
-        {%- endif -%}
-
-        {%- if section.settings.primary_label != blank -%}
-          <div class="dlh-about-hero__ctas">
-            <a
-              href="{{ section.settings.primary_url | default: '#' }}"
-              class="dlh-about-hero__btn dlh-about-hero__btn--primary"
-            >
-              {{ section.settings.primary_label | escape }}
-            </a>
-          </div>
-        {%- endif -%}
-      </div>
-
-      <figure class="dlh-about-hero__photo">
-        {%- if section.settings.image != blank -%}
-          {%- comment -%} Alt resolved first: a filter inside the image_tag arguments applies to the whole tag {%- endcomment -%}
-          {%- assign dlh_about_alt = section.settings.image.alt | default: section.settings.heading -%}
+      <div class="dlh-about__photo">
+        {% if section.settings.image != blank %}
           {{
             section.settings.image
-            | image_url: width: 1600
+            | image_url: width: 1800
             | image_tag:
-              class: 'dlh-about-hero__photo-img',
               loading: 'eager',
               fetchpriority: 'high',
-              sizes: '(max-width: 980px) 100vw, 55vw',
-              widths: '480, 800, 1100, 1400, 1800',
-              alt: dlh_about_alt
+              sizes: '(max-width: 899px) 100vw, (max-width: 1520px) 50vw, 740px',
+              widths: '400, 600, 800, 1080, 1440, 1800'
           }}
-        {%- else -%}
-          <div class="dlh-about-hero__photo-placeholder" role="img" aria-label="{{ section.settings.heading | escape }}"></div>
-        {%- endif -%}
+        {% else %}
+          <img
+            src="{{ 'dlh-about-team.webp' | asset_url }}"
+            width="1080"
+            height="720"
+            alt="{{ 'sections.dlh-about-hero.image_alt' | t | escape }}"
+            fetchpriority="high"
+          >
+        {% endif %}
+      </div>
 
-        {%- if section.settings.show_chip -%}
-          <div class="dlh-about-hero__chip color-{{ section.settings.chip_color_scheme }}">
-            {%- if section.settings.chip_number != blank -%}
-              <strong class="dlh-about-hero__chip-number">
-                {{- section.settings.chip_number | escape -}}
-                {%- if section.settings.chip_suffix != blank -%}
-                  <sup class="dlh-about-hero__chip-suffix">{{ section.settings.chip_suffix | escape }}</sup>
-                {%- endif -%}
-              </strong>
-            {%- endif -%}
-            {%- if section.settings.chip_label_line1 != blank or section.settings.chip_label_line2 != blank -%}
-              <span class="dlh-about-hero__chip-label">
-                {{- section.settings.chip_label_line1 | escape -}}
-                {%- if section.settings.chip_label_line2 != blank -%}<br>{{ section.settings.chip_label_line2 | escape }}{%- endif -%}
-              </span>
-            {%- endif -%}
-          </div>
-        {%- endif -%}
-      </figure>
+      <div class="dlh-about__copy">
+        {% if section.settings.lede != blank %}
+          {{ section.settings.lede }}
+        {% else %}
+          <p>{{ 'sections.dlh-about-hero.intro' | t | escape }}</p>
+          <p>{{ 'sections.dlh-about-hero.services' | t | escape }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="dlh-about__promise">
+      <h2>{{ section.settings.promise_heading | default: promise | escape }}</h2>
+      <div class="dlh-about__copy">
+        {% if section.settings.promise_body != blank %}
+          {{ section.settings.promise_body }}
+        {% else %}
+          <p>{{ 'sections.dlh-about-hero.commitment' | t | escape }}</p>
+        {% endif %}
+      </div>
+      {% if contact_url != blank %}
+        <a href="{{ contact_url | escape }}" class="button dlh-about__contact">
+          {{ section.settings.primary_label | default: contact | escape }}
+          <span class="svg-wrapper">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+        </a>
+      {% endif %}
     </div>
   </div>
 </section>
 
 {% schema %}
 {
-  "name": "DLH About — Hero",
+  "name": "DLH About",
   "tag": "div",
   "class": "section-wrapper",
   "disabled_on": {
@@ -102,119 +85,59 @@
   },
   "settings": [
     {
-      "type": "header",
-      "content": "Breadcrumb"
-    },
-    {
-      "type": "text",
-      "id": "crumb_home_label",
-      "label": "Home label",
-      "default": "Home"
-    },
-    {
-      "type": "url",
-      "id": "crumb_home_url",
-      "label": "Home URL"
-    },
-    {
-      "type": "text",
-      "id": "crumb_current_label",
-      "label": "Current page label",
-      "default": "About Us"
-    },
-    {
-      "type": "header",
-      "content": "Copy"
+      "type": "paragraph",
+      "content": "Leave text fields blank to use the theme’s translations."
     },
     {
       "type": "text",
       "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "About Us · Since 2004"
+      "label": "Page label"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading (line 1)",
-      "default": "The Dream Of One Man,"
+      "label": "Heading"
     },
     {
       "type": "text",
       "id": "heading_accent",
-      "label": "Heading accent (line 2, red)",
-      "default": "Shared With Many."
+      "label": "Heading accent"
     },
     {
       "type": "richtext",
       "id": "lede",
-      "label": "Body text",
-      "default": "<p>Dubai Leisure Holidays began in 2004 as the dream of one man, Simon D'Mello — twenty-five years deep in tour & travel before he ever signed his own door. What started as one office, a handful of Land Cruisers and an unshakeable belief in personalised service is today a team trusted by guests from every continent.</p><p>We've stayed family-run on purpose. Every itinerary still passes through the same desk it did on day one — questions answered by the people who'll be running your evening, not a script. That's how we've kept a 4.9★ rating across more than 1,200 reviews.</p>"
-    },
-    {
-      "type": "header",
-      "content": "Primary button"
-    },
-    {
-      "type": "text",
-      "id": "primary_label",
-      "label": "Label",
-      "default": "Plan Your Trip"
-    },
-    {
-      "type": "url",
-      "id": "primary_url",
-      "label": "URL"
-    },
-    {
-      "type": "header",
-      "content": "Hero image"
+      "label": "Introduction"
     },
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Image",
-      "info": "Recommended 1600x1067 (3:2). A guide-handoff or warm human moment works best."
+      "label": "Team photo",
+      "info": "Defaults to the Dubai Leisure Holidays team photo."
     },
     {
       "type": "header",
-      "content": "Chip (years badge)"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_chip",
-      "label": "Show chip",
-      "default": true
+      "content": "Our promise"
     },
     {
       "type": "text",
-      "id": "chip_number",
-      "label": "Number",
-      "default": "20"
+      "id": "promise_heading",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "promise_body",
+      "label": "Text"
     },
     {
       "type": "text",
-      "id": "chip_suffix",
-      "label": "Suffix",
-      "default": "+"
+      "id": "primary_label",
+      "label": "Button label"
     },
     {
-      "type": "text",
-      "id": "chip_label_line1",
-      "label": "Label line 1",
-      "default": "Years"
-    },
-    {
-      "type": "text",
-      "id": "chip_label_line2",
-      "label": "Label line 2",
-      "default": "of stories"
-    },
-    {
-      "type": "color_scheme",
-      "id": "chip_color_scheme",
-      "label": "Chip color scheme",
-      "default": "scheme-5",
-      "info": "Pick a scheme that contrasts with the section — typically a dark scheme."
+      "type": "url",
+      "id": "primary_url",
+      "label": "Button link",
+      "info": "Defaults to the contact page."
     },
     {
       "type": "header",
@@ -227,10 +150,6 @@
       "default": "scheme-1"
     },
     {
-      "type": "header",
-      "content": "Spacing"
-    },
-    {
       "type": "range",
       "id": "padding-block-start",
       "label": "Top padding",
@@ -238,7 +157,7 @@
       "max": 240,
       "step": 4,
       "unit": "px",
-      "default": 132
+      "default": 40
     },
     {
       "type": "range",
@@ -248,12 +167,47 @@
       "max": 240,
       "step": 4,
       "unit": "px",
-      "default": 92
+      "default": 80
     }
   ],
+  "locales": {
+    "en": {
+      "label": "About us",
+      "heading": "At home in Dubai",
+      "accent": "since 2005.",
+      "intro": "We’re Dubai Leisure Holidays, a local tour operator led by Managing Director Steve D’Mello. We plan trips for solo travellers, families and groups of all sizes.",
+      "services": "Join us for a morning in the dunes or an evening at our desert camp. We also organise city tours, book hotels and arrange airport transfers across the UAE.",
+      "image_alt": "Two members of the Dubai Leisure Holidays team preparing a 4×4 for a desert safari",
+      "promise": "Our promise",
+      "commitment": "We’ll listen to what you have in mind, explain what’s included before you book and stay in touch throughout your trip.",
+      "contact": "Talk to our team"
+    },
+    "es": {
+      "label": "Sobre nosotros",
+      "heading": "En Dubái",
+      "accent": "desde 2005.",
+      "intro": "En Dubai Leisure Holidays, la agencia local que dirige Steve D’Mello, organizamos viajes para personas que viajan solas, familias y grupos de todos los tamaños.",
+      "services": "Pasa una mañana en las dunas o una tarde en nuestro campamento del desierto. También organizamos visitas urbanas, estancias en hoteles y traslados al aeropuerto en los Emiratos Árabes Unidos.",
+      "image_alt": "Dos miembros del equipo de Dubai Leisure Holidays preparan un 4×4 para un safari por el desierto",
+      "promise": "Nuestro compromiso",
+      "commitment": "Escuchamos tus ideas, te explicamos qué incluye el viaje antes de que reserves y seguimos en contacto contigo durante toda tu estancia.",
+      "contact": "Habla con el equipo"
+    },
+    "fr": {
+      "label": "À propos de nous",
+      "heading": "À Dubaï",
+      "accent": "depuis 2005.",
+      "intro": "Dubai Leisure Holidays est une agence locale dirigée par Steve D’Mello. Nous organisons des séjours pour les voyageurs en solo, les familles et les groupes de toutes tailles.",
+      "services": "Nous vous emmenons dans les dunes le matin et vous accueillons le soir dans notre campement. Nous organisons aussi vos visites en ville, vos séjours à l’hôtel et vos transferts aux Émirats arabes unis.",
+      "image_alt": "Deux membres de l’équipe de Dubai Leisure Holidays préparent un 4×4 pour une excursion dans le désert",
+      "promise": "Notre engagement",
+      "commitment": "Nous prenons le temps de comprendre vos envies, vous expliquons ce qui est inclus avant la réservation et restons à vos côtés tout au long du séjour.",
+      "contact": "Contacter l’équipe"
+    }
+  },
   "presets": [
     {
-      "name": "DLH About — Hero",
+      "name": "DLH About",
       "category": "t:categories.storytelling"
     }
   ]

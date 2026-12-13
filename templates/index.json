@@ -17,7 +17,7 @@
         "video_autoplay": true,
         "video_loop": true,
         "badge": "Licensed by Dubai DET",
-        "eyebrow": "Authentic Desert Heritage · Since 2004",
+        "eyebrow": "Authentic Desert Heritage · Since 2005",
         "heading_line_1": "A Journey Through",
         "heading_accent": "Timeless Sands",
         "text": "Hand-crafted desert experiences curated by Bedouin guides. From dune bashing to dinner under the stars — every detail considered, every guest treated as family.",
@@ -109,7 +109,7 @@
           "type": "usp_item",
           "settings": {
             "icon_type": "heritage",
-            "number": "Since 2004",
+            "number": "Since 2005",
             "unit": "",
             "label": "Dubai desert specialists"
           }

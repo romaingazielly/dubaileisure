@@ -68,13 +68,48 @@
       >
         {% if menu %}
           <ul class="list-unstyled">
+            {%- liquid
+              if menu.handle == 'footer' and pages.about != blank
+                assign about_url = pages.about.url
+                assign about_shown = false
+                assign about_handles = 'abous-us,about-us,a-propos-de-nous,sobre-nosotros' | split: ','
+                case request.locale.iso_code
+                  when 'fr'
+                    assign about_label = 'À propos de nous'
+                  when 'es'
+                    assign about_label = 'Sobre nosotros'
+                  else
+                    assign about_label = 'About us'
+                endcase
+              endif
+            -%}
             {% for link in menu.links %}
+              {%- liquid
+                assign item_url = link.url
+                assign item_title = link.title
+                # The legacy About entry points to Contact in all three languages.
+                if about_url != blank
+                  if about_handles contains link.handle and link.url == pages.contact.url
+                    assign item_url = about_url
+                    assign item_title = about_label
+                  endif
+                  if item_url == about_url
+                    if about_shown
+                      continue
+                    endif
+                    assign about_shown = true
+                  endif
+                endif
+              -%}
               <li class="menu__item {{ block_settings.link_preset }}">
-                <a href="{{ link.url }}">
-                  {{ link.title }}
-                </a>
+                <a href="{{ item_url }}">{{ item_title }}</a>
               </li>
             {% endfor %}
+            {% if about_url != blank and about_shown != true %}
+              <li class="menu__item {{ block_settings.link_preset }}">
+                <a href="{{ about_url }}">{{ about_label }}</a>
+              </li>
+            {% endif %}
           </ul>
         {% endif %}
       </nav>
