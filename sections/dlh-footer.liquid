@@ -16,7 +16,7 @@
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
 <div
   class="section section--full-width color-{{ section.settings.color_scheme }} dlh-footer"
-  style="--chat-offset: {{ settings.whatsapp_button_offset_side | plus: 72 }}px; --chat-inset: {{ settings.whatsapp_button_offset_bottom | default: 0 }}px;"
+  style="--chat-side: {{ settings.whatsapp_button_offset_side | default: 0 }}px; --chat-inset: {{ settings.whatsapp_button_offset_bottom | default: 0 }}px;"
 >
   <div class="dlh-footer__inner">
     <div class="dlh-footer__main">
@@ -77,7 +77,7 @@
       {% if whatsapp_url != blank or phone != blank or email != blank %}
         <div class="dlh-footer__contact">
           <h2 class="dlh-footer__heading">{{ 'sections.dlh-footer.contact' | t }}</h2>
-          <ul class="list-unstyled">
+          <ul class="list-unstyled" role="list">
             {% if whatsapp_url != blank %}
               <li>
                 <a href="{{ whatsapp_url | escape }}" target="_blank" rel="noopener">
@@ -120,9 +120,7 @@
       {% if shop.policies.size > 0 %}
         <ul class="dlh-footer__policies list-unstyled" role="list">
           {% for policy in shop.policies %}
-            {% if policy != blank %}
-              <li><a href="{{ policy.url | escape }}">{{ policy.title | escape }}</a></li>
-            {% endif %}
+            <li><a href="{{ policy.url | escape }}">{{ policy.title | escape }}</a></li>
           {% endfor %}
         </ul>
       {% endif %}
@@ -218,7 +216,7 @@
       "description": "Depuis 2005, nos guides vous emmènent dans les dunes de Dubaï, du safari à l’aube au dîner au campement.",
       "safaris": "Nos safaris",
       "sunrise": "Safari à l’aube",
-      "camel": "Balade à dos de chameau",
+      "camel": "Balade en chameau",
       "evening": "Safari du soir",
       "experiences": "Toutes les activités",
       "plan": "Infos pratiques",

@@ -1,9 +1,10 @@
 .dlh-footer {
   --footer-accent: var(--brand-gold);
   --footer-rule: 1px solid rgb(var(--color-foreground-rgb) / 0.18);
-  --footer-link-height: 2.5rem;
-  --chat-clearance: max(0px, var(--chat-offset) - var(--dlh-content-rail-pad) - max(0px, (100vw - var(--dlh-content-rail-max)) / 2));
+  /* The floating chat button (snippets/dlh-whatsapp-button.liquid) is 56px wide; 16px are kept clear beside it. */
   --chat-size: 56px;
+  --chat-offset: calc(var(--chat-side) + var(--chat-size) + 16px);
+  --chat-clearance: max(0px, var(--chat-offset) - var(--dlh-content-rail-pad) - max(0px, (100vw - var(--dlh-content-rail-max)) / 2));
   /* Height of the safari booking bar, measured by dlh-pdp-safari.js. */
   --bottom-bar: 0px;
   /* Mirrors the chat button's own `bottom`, so the legal row can sit level with it. */
@@ -108,9 +109,9 @@
   align-items: center;
   gap: 10px;
   max-width: 100%;
-  min-height: var(--footer-link-height);
+  min-height: 2.5rem;
   padding-block: 6px;
-  font: 400 0.9375rem/1.45 var(--font-body--family);
+  line-height: 1.45;
   text-wrap: balance;
 }
 
@@ -221,16 +222,33 @@ body:has(.dlh-ps__bar) .dlh-footer {
     width: min(204px, 100%);
   }
 
+  .dlh-footer__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-bottom: var(--footer-rule);
+    padding-bottom: 14px;
+    text-align: center;
+  }
+
   .dlh-footer__brand p {
     max-width: 48ch;
     margin-block: 14px 6px;
     line-height: 1.6;
-    text-wrap: pretty;
   }
 
-  .dlh-footer__brand {
-    border-bottom: var(--footer-rule);
-    padding-bottom: 14px;
+  .dlh-footer .social-icons__wrapper {
+    justify-content: center;
+    margin-inline-start: 0;
+  }
+
+  /* Each block sits in the middle of its column; its title and links keep a common left edge. */
+  .dlh-footer__safaris,
+  .dlh-footer__links,
+  .dlh-footer__contact {
+    display: grid;
+    grid-template-columns: fit-content(100%);
+    justify-content: center;
   }
 
   .dlh-footer__contact {
@@ -255,11 +273,19 @@ body:has(.dlh-ps__bar) .dlh-footer {
     font-size: 0.75rem;
   }
 
+  /* Two columns as wide as their links, spread evenly: each keeps its own left edge. */
   .dlh-footer__policies {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, fit-content(calc(50% - 8px)));
+    justify-content: space-around;
     width: 100%;
     gap: 0 16px;
+  }
+
+  .dlh-footer__legal small {
+    width: 100%;
+    text-align: center;
+    text-wrap: balance;
   }
 
   /* The copyright line shares the chat button's row; the policy links end above the button. */
@@ -268,17 +294,12 @@ body:has(.dlh-ps__bar) .dlh-footer {
     padding-bottom: var(--chat-bottom);
   }
 
+  /* Centred on the page: the same room is kept on both sides so the text never reaches the button. */
   body:has(.dlh-wa:not(.dlh-wa--hide-mobile)) .dlh-footer__legal small {
     display: flex;
     align-items: center;
+    justify-content: center;
     min-height: var(--chat-size);
-  }
-
-  body:has(.dlh-wa--bottom-right:not(.dlh-wa--hide-mobile)) .dlh-footer__legal small {
-    padding-right: calc(var(--chat-offset) - var(--dlh-content-rail-pad));
-  }
-
-  body:has(.dlh-wa--bottom-left:not(.dlh-wa--hide-mobile)) .dlh-footer__legal small {
-    padding-left: calc(var(--chat-offset) - var(--dlh-content-rail-pad));
+    padding-inline: calc(var(--chat-offset) - var(--dlh-content-rail-pad));
   }
 }
