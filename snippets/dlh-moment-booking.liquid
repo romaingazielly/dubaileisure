@@ -55,15 +55,6 @@
       {%- if experience == 'balloon' and product.variants.size > 1 -%}
         {%- if section.settings.deluxe_details != blank -%}
           <p class="dlh-moment__hint">{{ section.settings.deluxe_details | escape }}</p>
-        {%- elsif contact != blank -%}
-          {%- assign compare_message = copy | append: 'compare_message' | t -%}
-          {%- capture compare_url -%}{%- render 'dlh-whatsapp-url', message: compare_message -%}{%- endcapture -%}
-          <a href="{{ compare_url | default: contact | escape }}" class="dlh-moment__hint"{% if whatsapp != blank %} target="_blank" rel="noopener"{% endif %}>
-            {%- if whatsapp != blank -%}
-              <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-wa"/></svg>
-            {%- endif -%}
-            {{ copy | append: 'compare' | t | escape }}
-          </a>
         {%- endif -%}
       {%- endif -%}
     {%- else -%}

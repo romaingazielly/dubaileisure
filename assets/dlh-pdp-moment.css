@@ -270,10 +270,6 @@
   color: var(--color-foreground);
 }
 
-.dlh-moment__hint svg {
-  flex: none;
-}
-
 .dlh-moment__form a:not(.button) {
   text-decoration: underline;
   text-underline-offset: 3px;

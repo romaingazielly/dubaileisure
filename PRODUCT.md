@@ -21,7 +21,7 @@ Keep the Dubai Leisure Holidays identity and use the operator’s photography. T
 ## Capabilities and Constraints
 
 - Shopify variants supply live prices and availability. The requested date is a cart line property. The date field has no live scheduling integration.
-- **Hot Air Balloon Dubai** sells adult Standard and Deluxe flights. The catalog does not specify the Deluxe extras or a child fare. The section’s Deluxe description can replace the enquiry link once the operator confirms those details.
+- **Hot Air Balloon Dubai** sells adult Standard and Deluxe flights. The catalog does not specify the Deluxe extras or a child fare. The section’s Deluxe description appears under the flight choice once the operator confirms those details.
 - **Flying Dress Photoshoot** has one purchasable variant. The page offers it for a solo session. Duo and group pricing remains unconfirmed, so those choices request a quote.
 
 ## Evidence on Hand
