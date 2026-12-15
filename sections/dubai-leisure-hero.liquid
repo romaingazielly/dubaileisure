@@ -110,7 +110,7 @@
                     {% endif %}
                     {% if block.settings.button_label != blank %}
                       {% if block.settings.button_link != blank %}
-                        <a class="dlh-hero__btn" href="{{ block.settings.button_link }}">
+                        <a class="dlh-hero__btn" href="{% render 'dlh-experience-url', url: block.settings.button_link %}">
                           <span class="dlh-hero__btn-label">{{ block.settings.button_label }}</span>
                           <span class="dlh-hero__btn-arrow" aria-hidden="true">→</span>
                         </a>

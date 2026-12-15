@@ -3,6 +3,17 @@
 {%- liquid
   assign hero_image = section.settings.image | default: collection.image
   assign heading = section.settings.heading | default: collection.title
+  assign experience_count = collection.products_count
+  capture retired
+    render 'dlh-retired-experiences'
+  endcapture
+  assign retired = retired | split: ','
+  assign handles = collection.products | map: 'handle'
+  for handle in retired
+    if handles contains handle
+      assign experience_count = experience_count | minus: 1
+    endif
+  endfor
 
   assign flagship = section.settings.flagship_product
   if flagship != blank
@@ -103,9 +114,9 @@
 
     {%- if section.blocks.size > 0 or section.settings.show_count -%}
       <ul class="dlh-ch__stats" role="list">
-        {%- if section.settings.show_count and collection.products_count > 0 -%}
+        {%- if section.settings.show_count and experience_count > 0 -%}
           <li class="dlh-ch__stat">
-            <span class="dlh-ch__stat-value">{{ collection.products_count }}</span>
+            <span class="dlh-ch__stat-value">{{ experience_count }}</span>
             <span class="dlh-ch__stat-label">{{ section.settings.count_label | escape }}</span>
           </li>
         {%- endif -%}

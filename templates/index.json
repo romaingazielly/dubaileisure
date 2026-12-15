@@ -53,13 +53,13 @@
         "slide_nJtNqA": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/desert-safari-dune-bashing.png",
+            "image": "shopify://shop_images/sunrise.jpg",
             "badge": "DESERT ADVENTURE",
-            "heading_line_1": "Where Golden",
-            "heading_accent": "Horizons Meet",
-            "text": "Chase the golden hour across an endless sea of sand in the heart of the Arabian desert.",
-            "button_label": "Chase the Dunes",
-            "button_link": "shopify://products/sunrise-desert-safari"
+            "heading_line_1": "Sunrise/Morning Desert Safari",
+            "heading_accent": "",
+            "text": "See the first light on the Red Dunes or start a little later. Choose an hourly pickup in Dubai from 04:00 to 09:00.",
+            "button_label": "Choose a pickup time",
+            "button_link": "shopify://products/sunrise-morning-desert-safari"
           }
         },
         "slide_XRRhzM": {
@@ -71,7 +71,7 @@
             "heading_accent": "Heart of the Dunes",
             "text": "Feast on fire, bask in stars, let the desert show ignite your night!",
             "button_label": "Dinner Under the Stars",
-            "button_link": "shopify://products/sunrise-desert-safari"
+            "button_link": "shopify://products/desert-safari"
           }
         }
       },

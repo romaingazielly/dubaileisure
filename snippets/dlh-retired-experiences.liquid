@@ -1,0 +1,10 @@
+{%- doc -%}
+  Comma-separated handles replaced by the morning safari. Until it is published,
+  the Sunrise product supplies the guest fares and the Morning product supplies
+  the private vehicle. Only one of them should appear in a list.
+{%- enddoc -%}
+{%- if all_products['sunrise-morning-desert-safari'] != blank -%}
+  sunrise-desert-safari,private-camel-trek-desert-escape
+{%- elsif all_products['sunrise-desert-safari'] != blank -%}
+  private-camel-trek-desert-escape
+{%- endif -%}

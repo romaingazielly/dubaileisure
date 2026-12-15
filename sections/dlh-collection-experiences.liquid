@@ -34,7 +34,10 @@
   comment
     First pass: count what each group will show. Index 0 is for experiences placed before the first group.
   endcomment
-  assign used_handles = '|'
+  capture retired
+    render 'dlh-retired-experiences'
+  endcapture
+  assign used_handles = retired | replace: ',', '|' | prepend: '|' | append: '|'
   assign seg_total = 0
   assign seg_cards = 0
   assign seg_totals = ''
@@ -47,7 +50,7 @@
         assign seg_total = 0
         assign seg_cards = 0
       when 'experience'
-        assign block_product = block.settings.product
+        assign block_product = block.settings.product | default: block.settings.fallback_product
         if block_product != blank
           assign needle = '|' | append: block_product.handle | append: '|'
           if coll_handles contains needle
@@ -183,7 +186,7 @@
 
         {%- when 'experience' -%}
           {%- liquid
-            assign block_product = block.settings.product
+            assign block_product = block.settings.product | default: block.settings.fallback_product
             assign in_collection = false
             if block_product != blank
               assign needle = '|' | append: block_product.handle | append: '|'
@@ -218,6 +221,12 @@
               endif
               assign exp_price = block_product.price_min
               if block.settings.price_source == 'max'
+                assign exp_price = block_product.price_max
+              elsif block.settings.price_source == 'first'
+                assign exp_price = block_product.variants.first.price
+              endif
+              if block_product.handle == 'sunrise-desert-safari'
+                assign exp_name = 'Sunrise/Morning Desert Safari'
                 assign exp_price = block_product.price_max
               endif
               assign exp_highlights = block.settings.highlights | newline_to_br | strip_newlines | replace: '<br />', '|||'
@@ -356,7 +365,7 @@
 
             {%- capture compare_row -%}
               <li>
-                <a href="{{ block_product.url }}" class="dlh-cx__row{% if is_flagship %} dlh-cx__row--flagship{% endif %}">
+                <a href="{% render 'dlh-experience-url', url: block_product.url %}" class="dlh-cx__row{% if is_flagship %} dlh-cx__row--flagship{% endif %}">
                   <span class="dlh-cx__row-name">
                     {{- exp_name | escape -}}
                     {%- if is_flagship and section.settings.flagship_badge != blank -%}
@@ -791,6 +800,11 @@
           "label": "Product"
         },
         {
+          "type": "product",
+          "id": "fallback_product",
+          "label": "Product to show until publication"
+        },
+        {
           "type": "text",
           "id": "when",
           "label": "Moment or category",
@@ -826,7 +840,8 @@
           "label": "Price shown",
           "options": [
             { "value": "min", "label": "Lowest variant price" },
-            { "value": "max", "label": "Highest variant price (e.g. adult)" }
+            { "value": "max", "label": "Highest variant price (e.g. adult)" },
+            { "value": "first", "label": "First variant (e.g. adult)" }
           ],
           "default": "min"
         },

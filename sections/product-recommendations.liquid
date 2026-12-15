@@ -68,13 +68,11 @@
             assign products = products | append: ', '
             assign products = products | split: ','
           endfor
-        elsif recommendations.performed and recommendations.products_count < section.settings.max_products
-          if section.settings.recommendation_type == 'related'
-            assign catalog_products = collections.all.products | reject: 'id', section.settings.product.id
-            assign products = recommendations.products | concat: catalog_products
-          elsif section.settings.recommendation_type == 'complementary'
-            assign products = recommendations.products
-          endif
+        elsif recommendations.performed and section.settings.recommendation_type == 'related'
+          # The catalog tops the list up when Shopify returns fewer products than wanted,
+          # or when some of them are retired experiences skipped below.
+          assign catalog_products = collections.all.products | reject: 'id', section.settings.product.id
+          assign products = recommendations.products | concat: catalog_products
         else
           assign products = recommendations.products
         endif
@@ -84,9 +82,16 @@
           assign recommended_count = recommendations.products_count | default: 0
           assign recommended_ids = recommendations.products | map: 'id' | join: '|' | prepend: '|' | append: '|'
           assign rendered_count = 0
+          capture retired
+            render 'dlh-retired-experiences'
+          endcapture
+          assign retired = retired | split: ','
         %}
         {% for product in products %}
           {% liquid
+            if retired contains product.handle
+              continue
+            endif
             if rendered_count >= section.settings.max_products
               break
             endif

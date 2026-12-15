@@ -47,11 +47,14 @@
           {% for safari_type in safari_types %}
             {%- liquid
               assign safari = section.settings[safari_type]
+              if safari_type == 'sunrise' and safari == blank
+                assign safari = all_products['sunrise-desert-safari']
+              endif
               assign label_key = 'sections.dlh-footer.' | append: safari_type
             -%}
             {% if safari.url != blank %}
               <li>
-                <a href="{{ safari.url | escape }}">{{ label_key | t | escape }}</a>
+                <a href="{% render 'dlh-experience-url', url: safari.url %}">{{ label_key | t | escape }}</a>
               </li>
             {% endif %}
           {% endfor %}
@@ -168,7 +171,7 @@
     {
       "type": "product",
       "id": "sunrise",
-      "label": "Sunrise safari"
+      "label": "Sunrise/Morning safari"
     },
     {
       "type": "product",
@@ -203,7 +206,7 @@
     "en": {
       "description": "Our guides have led safaris in Dubai since 2005, from sunrise drives to evenings at our desert camp.",
       "safaris": "Desert safaris",
-      "sunrise": "Sunrise safari",
+      "sunrise": "Sunrise/Morning safari",
       "camel": "Camel trek",
       "evening": "Evening safari",
       "experiences": "All experiences",
@@ -215,7 +218,7 @@
     "fr": {
       "description": "Depuis 2005, nos guides vous emmènent dans les dunes de Dubaï, du safari à l’aube au dîner au campement.",
       "safaris": "Nos safaris",
-      "sunrise": "Safari à l’aube",
+      "sunrise": "Safari à l’aube ou le matin",
       "camel": "Balade en chameau",
       "evening": "Safari du soir",
       "experiences": "Toutes les activités",
@@ -227,7 +230,7 @@
     "es": {
       "description": "Desde 2005, nuestros guías te llevan a ver amanecer en las dunas de Dubái o a cenar en nuestro campamento.",
       "safaris": "Safaris",
-      "sunrise": "Safari al amanecer",
+      "sunrise": "Safari al amanecer o por la mañana",
       "camel": "Paseo en camello",
       "evening": "Safari al atardecer",
       "experiences": "Ver actividades",

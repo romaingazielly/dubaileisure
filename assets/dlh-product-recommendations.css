@@ -24,3 +24,10 @@
   z-index: 1;
   transition-delay: 0s;
 }
+
+/* Tablet: three cards in view, the others reached by swiping. */
+@media (min-width: 750px) and (max-width: 1100px) {
+  .product-recommendations .resource-list__carousel {
+    --column-count: 3;
+  }
+}

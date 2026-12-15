@@ -1,0 +1,182 @@
+{
+  "sections": {
+    "main": {
+      "type": "dlh-pdp-safari",
+      "blocks": {
+        "departure": {
+          "type": "fact",
+          "settings": { "icon": "clock", "label": "04:00 – 09:00", "detail": "Hourly pickups, Dubai time" }
+        },
+        "transfer": {
+          "type": "fact",
+          "settings": { "icon": "pickup", "label": "Door to door", "detail": "Pickup and return anywhere in Dubai" }
+        },
+        "dunes": {
+          "type": "fact",
+          "settings": { "icon": "heritage", "label": "30 min of dune bashing", "detail": "With a stop for photos" }
+        },
+        "group": {
+          "type": "fact",
+          "settings": { "icon": "group", "label": "Up to 6 guests", "detail": "Per 4×4" }
+        },
+        "licensed": {
+          "type": "trust_item",
+          "settings": { "icon": "shield", "label": "DET licensed & insured" }
+        },
+        "team": {
+          "type": "trust_item",
+          "settings": { "icon": "award", "label": "Desert specialists since 2005" }
+        },
+        "payment": {
+          "type": "reassurance",
+          "settings": { "text": "Secure payment" }
+        },
+        "pickup": {
+          "type": "reassurance",
+          "settings": { "text": "Dubai transfers included" }
+        }
+      },
+      "block_order": ["departure", "transfer", "dunes", "group", "licensed", "team", "payment", "pickup"],
+      "settings": {
+        "category_text": "Dubai · Red Dunes",
+        "badge_text": "",
+        "rating": "",
+        "review_count": "",
+        "summary": "Leave before dawn for the first light on the dunes, or start a little later. Every departure includes a 4×4 drive, sandboarding and a short camel ride.",
+        "price_unit": "per adult",
+        "price_note": "",
+        "date_label": "Pick your date",
+        "morning_pickups": true,
+        "default_guests": 2,
+        "max_guests": 6,
+        "private_enabled": true,
+        "private_sku": "DLH-MORNING-PRIVATE",
+        "private_product": "private-camel-trek-desert-escape",
+        "private_seats": 6,
+        "ride_label": "Your fare",
+        "shared_title": "Per person",
+        "shared_text": "Adult and child fares",
+        "private_title": "Private 4×4",
+        "private_text": "One price for up to 6 guests",
+        "show_add_to_cart": true
+      }
+    },
+    "timeline": {
+      "type": "timeline-steps",
+      "blocks": {
+        "pickup": {
+          "type": "step",
+          "settings": {
+            "title": "Pickup in Dubai",
+            "description": "Your driver meets you at your hotel or residence and takes you out to the Red Dunes.",
+            "illustration": "car"
+          }
+        },
+        "light": {
+          "type": "step",
+          "settings": {
+            "title": "A stop on the ridge",
+            "description": "Step out for photos as the light traces the edges of the dunes.",
+            "illustration": "sunset"
+          }
+        },
+        "drive": {
+          "type": "step",
+          "settings": {
+            "title": "Across the dunes",
+            "description": "Spend 30 minutes climbing and descending the dunes by 4×4, then take a sandboard down the slope.",
+            "illustration": "dunes"
+          }
+        },
+        "return": {
+          "type": "step",
+          "settings": {
+            "title": "Camel ride and return",
+            "description": "See the sand from the saddle on a short camel ride before the drive back to your door.",
+            "illustration": "hotel"
+          }
+        }
+      },
+      "block_order": ["pickup", "light", "drive", "return"],
+      "settings": {
+        "eyebrow": "Your itinerary",
+        "heading": "A morning",
+        "heading_accent": "in the Red Dunes",
+        "subheading": "",
+        "show_glow": true,
+        "max_width": 1440,
+        "section_width": "full-width",
+        "padding-block-start": 52,
+        "padding-block-end": 0
+      }
+    },
+    "experience": {
+      "type": "dlh-pdp-experience",
+      "blocks": {
+        "transfer": { "type": "included", "settings": { "text": "Pickup and drop-off in Dubai" } },
+        "drive": { "type": "included", "settings": { "text": "30 minutes of 4×4 dune bashing" } },
+        "photos": { "type": "included", "settings": { "text": "Photo stop in the Red Dunes" } },
+        "board": { "type": "included", "settings": { "text": "Sandboarding and a short camel ride" } }
+      },
+      "block_order": ["transfer", "drive", "photos", "board"],
+      "settings": {
+        "desc_layout": "dusk",
+        "desc_eyebrow": "Choosing your pickup",
+        "desc_heading": "First light",
+        "desc_heading_accent": "or a later start?",
+        "description": "<p>For sunrise photos, allow time to get from your hotel to the desert before the sun clears the horizon. Our team can help you choose a pickup for your date and address.</p><p>Later in the morning, the sand turns a deeper red and the tracks left by the 4×4 stand out against the slopes. You’ll have the same time on the dunes, with a little longer to sleep in.</p>",
+        "desc_image_1": "shopify://shop_images/sunrise.jpg",
+        "desc_image_1_label": "Sunrise",
+        "desc_image_2": "shopify://shop_images/dubai-safari.jpg",
+        "desc_image_2_label": "Morning"
+      }
+    },
+    "faq": {
+      "type": "dlh-faq",
+      "blocks": {
+        "timing": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Which pickup should I choose for sunrise?",
+            "answer": "Choose one of the earliest pickups. Sunrise changes with the season and the drive depends on where you’re staying. Send us your date and pickup address so we can recommend a time."
+          }
+        },
+        "hours": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What does the time on my booking mean?",
+            "answer": "It’s your requested pickup time in Dubai. Pickups run every hour from 04:00 to 09:00. A 09:00 booking is the last departure of the morning."
+          }
+        },
+        "activities": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do the activities change with the pickup time?",
+            "answer": "All six departures include the 4×4 drive, a photo stop, sandboarding and a short camel ride. The main difference is the light you’ll see in the desert."
+          }
+        },
+        "transfer": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Where can you pick me up?",
+            "answer": "We pick you up from your hotel or residence in Dubai and take you back after the safari. For an address outside Dubai, please contact us before booking."
+          }
+        }
+      },
+      "block_order": ["timing", "hours", "activities", "transfer"],
+      "settings": {
+        "section_id": "faq",
+        "eyebrow": "Questions",
+        "heading": "Before",
+        "heading_accent": "your safari",
+        "subheading": "Tell us where you’re staying and when you’d like to go. We’ll help you pick a time.",
+        "button_label": "Ask on WhatsApp",
+        "color_scheme": "scheme-2",
+        "section_width": "page-width",
+        "padding-block-start": 52,
+        "padding-block-end": 52
+      }
+    }
+  },
+  "order": ["main", "timeline", "experience", "faq"]
+}

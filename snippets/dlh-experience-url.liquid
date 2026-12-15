@@ -1,0 +1,16 @@
+{%- doc -%}
+  Resolve a product link during the morning safari changeover. The original
+  Sunrise page can render the combined template while the new product is a draft.
+  @param {string} url - Storefront link
+{%- enddoc -%}
+{%- liquid
+  if url contains '/products/sunrise-morning-desert-safari' or url contains '/products/sunrise-desert-safari'
+    assign merged = all_products['sunrise-morning-desert-safari']
+    if merged != blank
+      assign url = merged.url
+    elsif all_products['sunrise-desert-safari'] != blank
+      assign url = all_products['sunrise-desert-safari'].url | append: '?view=sunrise-morning'
+    endif
+  endif
+  echo url | escape
+-%}

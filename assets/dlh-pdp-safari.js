@@ -1,14 +1,17 @@
-/* Safari PDP booking card: one step at a time (guests per variant, shared seats or private vehicle, date),
-   then live total and multi-line add to cart. */
+/* Safari booking: guests, optional ride, date and optional Dubai pickup, then a multi-line cart. */
 class DlhSafariBooking extends HTMLElement {
   connectedCallback() {
+    this.controller = new AbortController();
+    const { signal } = this.controller;
     this.form = this.querySelector('[data-booking-form]');
     this.guests = [...this.querySelectorAll('[data-guest]')];
     this.upsells = [...this.querySelectorAll('[data-upsell]')];
     this.upsellField = this.querySelector('[data-upsell-field]');
     this.maxGuests = Number(this.dataset.maxGuests) || 20;
     this.rides = [...this.querySelectorAll('[data-ride]')];
+    this.slots = [...this.querySelectorAll('[data-slot]')];
     this.privateSeats = Number(this.dataset.privateSeats) || 6;
+    this.privateUnits = Number(this.dataset.privateUnits) || this.privateSeats;
     this.privateTitle = this.dataset.privateTitle || 'Private vehicle';
     this.bar = this.closest('.shopify-section')?.querySelector('[data-booking-bar]');
 
@@ -17,39 +20,79 @@ class DlhSafariBooking extends HTMLElement {
     this.answered = new Set();
     this.current = this.stages[0].dataset.stage;
     this.ride = this.rides.length ? null : 'shared';
+    this.pickup = null;
+    this.selectedDate = null;
 
     [...this.guests, ...this.upsells].forEach((row) => {
       row.querySelectorAll('[data-step]').forEach((button) => {
-        button.addEventListener('click', () => this.step(row, Number(button.dataset.step)));
+        button.addEventListener('click', () => this.step(row, Number(button.dataset.step)), { signal });
       });
     });
     this.stages.forEach((stage) => {
-      stage.querySelector('[data-stage-recap]').addEventListener('click', () => this.open(stage.dataset.stage, true));
+      stage.querySelector('[data-stage-recap]').addEventListener('click', () => this.open(stage.dataset.stage, true), { signal });
     });
     this.querySelector('[data-stage-next]').addEventListener('click', () => {
       if (this.totalGuests === 0) return this.toggleError('[data-guests-error]', true);
       this.answer('guests', true);
-    });
+    }, { signal });
     this.rides.forEach((button) => {
       button.addEventListener('click', () => {
         this.ride = button.dataset.ride;
         this.answer('ride', true);
-      });
+      }, { signal });
     });
-    this.form.addEventListener('submit', (event) => this.submit(event));
+    this.form.addEventListener('submit', (event) => this.submit(event), { signal });
+    if (this.slots.length) {
+      this.calendars = [...this.closest('.shopify-section').querySelectorAll('dlh-calendar')];
+      this.dubaiClock = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23',
+      });
+      this.slots.forEach((button) => {
+        button.addEventListener('click', () => {
+          this.refreshPickups();
+          if (button.disabled) {
+            this.toggleError('[data-pickup-expired]', true);
+            return this.open(this.pending, true);
+          }
+          this.pickup = button.dataset.slot;
+          this.toggleError('[data-pickup-expired]', false);
+          this.answer('time', true);
+        }, { signal });
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        this.refreshPickups();
+        if (!this.current && this.pending) this.open(this.pending);
+        else this.update();
+      }, { signal });
+      this.refreshPickups();
+    }
     document.addEventListener('dlh:date-select', (event) => {
+      if (!this.closest('.shopify-section').contains(event.detail.source)) return;
+      if (this.slots.length && this.selectedDate?.getTime() !== event.detail.date.getTime()) {
+        this.pickup = null;
+        this.answered.delete('time');
+        this.toggleError('[data-pickup-expired]', false);
+      }
       this.selectedDate = event.detail.date;
       // A date picked in the sticky bar answers the step without moving the page to the card.
       const inCard = this.contains(event.detail.source);
-      if (this.current === 'date') this.answer('date', inCard);
+      if (!this.refreshPickups()) return this.open('date', inCard);
+      if (this.current === 'date' || this.current === null) this.answer('date', inCard);
       else {
         this.answered.add('date');
         this.update();
       }
-    });
+    }, { signal });
 
     if (this.bar) this.setupBar();
     this.update();
+  }
+
+  disconnectedCallback() {
+    this.controller.abort();
+    this.barVisibility?.disconnect();
+    this.barSize?.disconnect();
   }
 
   get totalGuests() {
@@ -66,10 +109,41 @@ class DlhSafariBooking extends HTMLElement {
 
   /* Every step answered and nothing reopened: the booking can be sent. */
   get ready() {
-    return this.current === null && Boolean(this.date) && this.totalGuests > 0;
+    return !this.pending;
   }
 
-  /* Private vehicle: the group books every seat, whatever its size. A party larger than one vehicle gets several. */
+  /* The calendars represent days at the visitor's local midnight. Compare those day labels
+     against Dubai's clock, regardless of where the visitor is booking from. */
+  refreshPickups() {
+    if (!this.slots.length) return true;
+    const now = Object.fromEntries(this.dubaiClock.formatToParts().map(({ type, value }) => [type, Number(value)]));
+    const today = new Date(now.year, now.month - 1, now.day);
+    const firstDay = new Date(today);
+    if (now.hour >= parseInt(this.slots.at(-1).dataset.slot, 10)) firstDay.setDate(firstDay.getDate() + 1);
+    for (const calendar of this.calendars) {
+      if (calendar.min?.getTime() === firstDay.getTime()) continue;
+      calendar.min = firstDay;
+      if (new Date(calendar.year, calendar.month + 1, 0) < firstDay) calendar.show(firstDay);
+      calendar.render();
+    }
+    for (const button of this.slots) {
+      button.disabled = !this.selectedDate || this.selectedDate < firstDay ||
+        (this.selectedDate.getTime() === today.getTime() && parseInt(button.dataset.slot, 10) <= now.hour);
+      if (button.disabled && this.pickup === button.dataset.slot) {
+        this.pickup = null;
+        this.answered.delete('time');
+        this.toggleError('[data-pickup-expired]', true);
+      }
+    }
+    if (this.selectedDate && this.selectedDate < firstDay) {
+      this.answered.delete('date');
+      this.current = 'date';
+      return false;
+    }
+    return true;
+  }
+
+  /* One fixed fare or a full set of adult seats for each vehicle. */
   get isPrivate() {
     return this.ride === 'private';
   }
@@ -79,7 +153,7 @@ class DlhSafariBooking extends HTMLElement {
   }
 
   get privateTotal() {
-    return this.vehicles * this.privateSeats * Number(this.dataset.privatePrice);
+    return this.vehicles * Number(this.dataset.privateTotal);
   }
 
   get privateLabel() {
@@ -92,6 +166,10 @@ class DlhSafariBooking extends HTMLElement {
       .filter((row) => this.qty(row) > 0)
       .map((row) => `${this.qty(row)} × ${row.querySelector('.dlh-ps__guest-info b').textContent.trim()}`)
       .join(', ');
+  }
+
+  get guestCountLabel() {
+    return `${this.totalGuests} ${this.totalGuests === 1 ? this.dataset.guestSingular : this.dataset.guestPlural}`;
   }
 
   /* Upsells come with the total, once every step is answered. */
@@ -112,12 +190,14 @@ class DlhSafariBooking extends HTMLElement {
 
   /* Opens a step (null: the total and buttons). With focus, the keyboard and the scroll follow. */
   open(name, focus = false) {
+    if ((name === 'date' || name === 'time') && !this.refreshPickups()) name = 'date';
     this.current = name;
     this.update();
     if (!focus) return;
     const target = name ? this.stage(name) : this.querySelector('[data-checkout]');
     const control = name
-      ? target.querySelector('[aria-pressed="true"], .dlh-pv__cal-day.is-active, button:not(:disabled):not([hidden])')
+      ? target.querySelector('[aria-pressed="true"]:enabled, .dlh-pv__cal-day.is-active:enabled') ||
+        target.querySelector('[data-day]:enabled') || target.querySelector('button:enabled:not([hidden])')
       : target.querySelector('[data-action="checkout"]');
     control?.focus({ preventScroll: true });
     // The card changes height with each step: bring it back whole when it fits the screen, else the step alone.
@@ -164,7 +244,7 @@ class DlhSafariBooking extends HTMLElement {
     const sharedTotal = lineTotal(this.guests);
     const baseTotal = isPrivate ? this.privateTotal : sharedTotal;
     const total = baseTotal + lineTotal(upsells);
-    const guestsText = count ? `${count} ${count === 1 ? 'guest' : 'guests'}` : '';
+    const guestsText = count ? this.guestCountLabel : '';
     const extrasText = extras ? `${extras} ${extras === 1 ? 'extra' : 'extras'}` : '';
     // The sticky bar is narrow on phones: one word for the private vehicle.
     const barDetail = [isPrivate ? (this.vehicles > 1 ? `${this.vehicles} private` : 'Private') : '', guestsText, extrasText]
@@ -181,6 +261,11 @@ class DlhSafariBooking extends HTMLElement {
       row.classList.toggle('is-active', this.qty(row) > 0);
     });
     if (this.rides.length) this.updateRides(sharedTotal);
+    this.slots.forEach((button) => {
+      const active = this.pickup === button.dataset.slot;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
     this.updateStages(baseTotal);
     if (this.upsellField) this.upsellField.hidden = this.upsells.length === 0;
     this.querySelector('[data-next-total]').textContent = count ? this.money(baseTotal) : '';
@@ -189,17 +274,18 @@ class DlhSafariBooking extends HTMLElement {
     this.querySelector('[data-total-detail]').textContent = extrasText && `incl. ${extrasText}`;
     if (this.bar) {
       this.bar.querySelector('[data-bar-total]').textContent = this.money(total);
-      this.bar.querySelector('[data-bar-detail]').textContent = barDetail;
+      this.bar.querySelector('[data-bar-detail]').textContent = this.pickup || barDetail;
     }
   }
 
   /* One step open at a time; answered ones fold into their recap line, later ones stay out of sight. */
   updateStages(baseTotal) {
     const recaps = {
-      guests: () => (this.guests.length > 1 ? this.party : `${this.totalGuests} ${this.totalGuests === 1 ? 'guest' : 'guests'}`),
+      guests: () => (this.guests.length > 1 ? this.party : this.guestCountLabel),
       ride: () =>
         `${this.isPrivate ? this.privateLabel : this.querySelector('[data-ride="shared"] b').textContent.trim()} · ${this.money(baseTotal)}`,
-      date: () => this.selectedDate?.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }) ?? '',
+      date: () => this.selectedDate?.toLocaleDateString(this.calendars?.[0].locale || 'en-US', { weekday: 'short', day: 'numeric', month: 'short' }) ?? '',
+      time: () => `${this.pickup} · ${this.querySelector('[data-time-zone]').textContent}`,
     };
     this.stages.forEach((stage) => {
       const name = stage.dataset.stage;
@@ -211,7 +297,7 @@ class DlhSafariBooking extends HTMLElement {
       stage.querySelector('[data-stage-recap]').hidden = isOpen || !isAnswered;
       stage.querySelector('[data-stage-value]').textContent = isAnswered ? recaps[name]() : '';
     });
-    const done = this.current === null;
+    const done = this.ready;
     this.querySelector('[data-checkout]').hidden = !done;
     const reassurance = this.querySelector('[data-reassurance]');
     if (reassurance) reassurance.hidden = !done;
@@ -227,22 +313,22 @@ class DlhSafariBooking extends HTMLElement {
     this.querySelector('[data-ride-price="private"]').textContent = this.money(this.privateTotal);
     if (this.vehicles > 1) {
       text.textContent = `${this.vehicles} vehicles, only your group of ${count}`;
-    } else if (count > 0 && sharedTotal >= this.privateTotal) {
+    } else if (this.privateUnits > 1 && count > 0 && sharedTotal >= this.privateTotal) {
       text.textContent = 'Your own vehicle, at no extra cost';
     } else {
       text.textContent = text.dataset.default;
     }
   }
 
-  /* One cart line for the private vehicle: every seat at the adult price, the real party kept as a note. */
-  privateLine(date) {
-    const seats = this.vehicles * this.privateSeats;
+  /* Keep the actual party on the line independently of the units Shopify charges. */
+  privateLine(properties) {
+    const quantity = this.vehicles * this.privateUnits;
     return {
       id: Number(this.dataset.privateVariantId),
-      quantity: seats,
+      quantity,
       properties: {
-        Date: date,
-        'Private vehicle': `${this.privateLabel}, your group only (priced as ${seats} seats)`,
+        ...properties,
+        'Private vehicle': this.privateUnits === 1 ? this.privateLabel : `${this.privateLabel}, your group only (priced as ${quantity} seats)`,
         Guests: this.party,
       },
     };
@@ -257,13 +343,20 @@ class DlhSafariBooking extends HTMLElement {
 
   /* The step still to answer, if any: an empty party first, then whatever is open. */
   get pending() {
-    return this.totalGuests === 0 ? 'guests' : this.current;
+    if (!this.totalGuests) return 'guests';
+    if (this.current) return this.current;
+    if (!this.date) return 'date';
+    if (this.slots.length && !this.pickup) return 'time';
+    return null;
   }
 
   async submit(event) {
     event.preventDefault();
+    if (this.submitting) return;
     const action = event.submitter?.dataset.action || 'checkout';
-    const date = this.date;
+    this.refreshPickups();
+    const properties = { Date: this.date };
+    if (this.pickup) properties.Time = this.pickup;
     const lines = this.guests.filter((row) => this.qty(row) > 0);
     const upsells = this.selectedUpsells;
 
@@ -274,7 +367,9 @@ class DlhSafariBooking extends HTMLElement {
       return;
     }
 
+    this.submitting = true;
     const buttons = [...this.form.querySelectorAll('button[type="submit"]')];
+    if (this.bar) buttons.push(this.bar.querySelector('[data-bar-cta]'));
     buttons.forEach((button) => (button.disabled = true));
     try {
       const response = await fetch(this.dataset.cartAddUrl, {
@@ -283,16 +378,16 @@ class DlhSafariBooking extends HTMLElement {
         body: JSON.stringify({
           items: [
             ...(this.isPrivate
-              ? [this.privateLine(date)]
+              ? [this.privateLine(properties)]
               : lines.map((row) => ({
                   id: Number(row.dataset.variantId),
                   quantity: this.qty(row),
-                  properties: { Date: date },
+                  properties,
                 }))),
             ...upsells.map((row) => ({
               id: Number(row.dataset.variantId),
               quantity: this.qty(row),
-              properties: { Date: date, 'Booked with': this.dataset.productTitle },
+              properties: { ...properties, 'Booked with': this.dataset.productTitle },
             })),
           ],
         }),
@@ -301,7 +396,8 @@ class DlhSafariBooking extends HTMLElement {
       if (!response.ok) throw new Error(result.description || result.message || 'Booking failed');
       window.location.href = action === 'cart' ? this.dataset.cartUrl : '/checkout';
     } catch (error) {
-      this.toggleError('[data-form-error]', true, `${error.message}. Please try again or contact us.`);
+      this.submitting = false;
+      this.toggleError('[data-form-error]', true, `${error.message} ${this.dataset.tryAgain}`);
       buttons.forEach((button) => (button.disabled = false));
     }
   }
@@ -309,13 +405,15 @@ class DlhSafariBooking extends HTMLElement {
   /* Sticky bar: visible while the booking card is off screen. Its button books once every step
      is answered; until then it brings the guest back to the step that is waiting. */
   setupBar() {
-    new IntersectionObserver(([entry]) => {
+    this.barVisibility = new IntersectionObserver(([entry]) => {
       this.bar.hidden = entry.isIntersecting;
-    }).observe(this);
+    });
+    this.barVisibility.observe(this);
     /* The footer ends its last links above the bar, whatever height the bar wraps to. */
-    new ResizeObserver(() => {
+    this.barSize = new ResizeObserver(() => {
       document.documentElement.style.setProperty('--dlh-booking-bar-height', `${this.bar.offsetHeight}px`);
-    }).observe(this.bar);
+    });
+    this.barSize.observe(this.bar);
     this.bar.querySelector('[data-bar-cta]').addEventListener('click', () => {
       if (this.pending) {
         this.open(this.pending);
@@ -323,7 +421,7 @@ class DlhSafariBooking extends HTMLElement {
       } else {
         this.form.requestSubmit(this.form.querySelector('[data-action="checkout"]'));
       }
-    });
+    }, { signal: this.controller.signal });
   }
 }
 

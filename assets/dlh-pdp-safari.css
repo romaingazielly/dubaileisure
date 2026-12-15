@@ -284,17 +284,13 @@
   background: var(--dlh-ps-sunset);
 }
 
-/* Holds the content; scrolls inside the card when the screen is shorter than it (desktop, sticky). */
+/* Holds the content. On desktop it scrolls inside the sticky card when the screen is shorter than it (see the 1101px query). */
 .dlh-ps__card-scroll {
   display: flex;
   flex-direction: column;
   gap: 20px;
   min-height: 0;
   padding: 28px 24px 24px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(10, 28, 58, 0.25) transparent;
 }
 
 .dlh-ps__card-head {
@@ -470,6 +466,36 @@
   aspect-ratio: auto;
   height: 34px;
   font-size: 13px;
+}
+
+.dlh-ps__form .dlh-pv__slots {
+  margin-top: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dlh-ps__form .dlh-pv__slot {
+  min-height: 48px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dlh-ps__form .dlh-pv__slot:focus-visible {
+  outline: 2px solid var(--brand-navy, #0a1c3a);
+  outline-offset: 2px;
+}
+
+.dlh-ps--morning .dlh-ps__summary {
+  text-wrap: pretty;
+}
+
+.dlh-ps--morning ~ .dlh-ps__bar .dlh-pv__date-txt,
+.dlh-ps--morning .dlh-ps__recap-value {
+  text-wrap: balance;
+}
+
+.dlh-section-pdp-safari ~ .dlh-section-pdp-experience .dlh-pe__incl-group:only-child {
+  grid-column: 1 / -1;
 }
 
 .dlh-ps__guests {
@@ -806,6 +832,13 @@
     margin-top: -200px;
   }
 
+  .dlh-ps__card-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(10, 28, 58, 0.25) transparent;
+  }
+
   .dlh-ps__bar-price {
     text-align: right;
   }
@@ -828,6 +861,18 @@
 }
 
 @media (max-width: 560px) {
+  .dlh-ps--morning .dlh-ps__title {
+    font-size: clamp(1.75rem, 9vw, 2.375rem);
+  }
+
+  .dlh-ps--morning .dlh-ps__recap {
+    gap: 8px;
+  }
+
+  .dlh-ps--morning .dlh-ps__recap-value {
+    font-size: 14px;
+  }
+
   .dlh-ps__hero .dlh-hero {
     --dlh-hero-min-height: min(118vw, 460px);
   }

@@ -72,7 +72,7 @@
             "eyebrow": "By time of day",
             "heading": "Desert safaris,",
             "heading_accent": "first light to starlight.",
-            "intro": "Three ways to cross the Red Dunes in a 4x4. Choose your light: sunrise, morning or sunset."
+            "intro": "Head out at sunrise or later in the morning, or join the evening safari for sunset and dinner in the desert."
           }
         },
         "exp_sunset": {
@@ -92,27 +92,14 @@
         "exp_sunrise": {
           "type": "experience",
           "settings": {
-            "product": "sunrise-desert-safari",
-            "when": "Sunrise",
-            "meta": "Private 4x4 · up to 6 guests",
-            "tagline": "Watch the first light turn the dunes gold, in the calm before the city wakes up.",
-            "highlights": "30 min dune bashing\nSandboarding\nCamel ride",
-            "best_for": "Early risers and photographers",
-            "price_source": "max",
-            "price_unit": "/ adult",
-            "badge": ""
-          }
-        },
-        "exp_morning": {
-          "type": "experience",
-          "settings": {
-            "product": "private-camel-trek-desert-escape",
-            "when": "Morning",
-            "meta": "Private 4x4 · up to 6 guests",
-            "tagline": "Thirty minutes of full-throttle dune bashing, then sandboarding and a camel ride, far from the crowds.",
-            "highlights": "30 min dune bashing\nSandboarding\nCamel ride",
-            "best_for": "A private morning with your group",
-            "price_source": "min",
+            "product": "sunrise-morning-desert-safari",
+            "fallback_product": "sunrise-desert-safari",
+            "when": "04:00 – 09:00",
+            "meta": "Hourly pickups in Dubai · up to 6 guests",
+            "tagline": "Catch the first light on the Red Dunes or start later for the same 4×4 drive, sandboarding and camel ride.",
+            "highlights": "30 min dune bashing\nPhoto stop\nSandboarding\nCamel ride",
+            "best_for": "Sunrise photos or a later start",
+            "price_source": "first",
             "price_unit": "",
             "badge": ""
           }
@@ -228,7 +215,6 @@
         "group_safaris",
         "exp_sunset",
         "exp_sunrise",
-        "exp_morning",
         "group_drive",
         "exp_buggy",
         "exp_quad",
@@ -379,7 +365,7 @@
           "type": "faq_item",
           "settings": {
             "question": "Which experiences are private?",
-            "answer": "The Sunrise and Morning Desert Safaris run in a private 4x4 for up to 6 guests. The camel ride is a private ride for up to 2 guests per camel, and the Flying Dress Photoshoot is booked for you alone, as a duo or as a group."
+            "answer": "The Sunrise/Morning Desert Safari offers a private 4×4 for up to 6 guests, with pickups from 04:00 to 09:00. The private camel ride takes up to 2 guests per camel. The Flying Dress Photoshoot is available for solo guests, couples and groups."
           }
         },
         "faq_kids": {

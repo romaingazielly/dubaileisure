@@ -4,6 +4,14 @@
 {%- liquid
   assign collection = section.settings.collection
   assign max_products = section.settings.max_products
+  capture retired
+    render 'dlh-retired-experiences'
+  endcapture
+  assign retired = retired | split: ','
+  assign experiences = collection.products
+  for handle in retired
+    assign experiences = experiences | reject: 'handle', handle
+  endfor
 -%}
 
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
@@ -41,7 +49,7 @@
   <div class="dlh-exp__scroll-wrap">
     <div class="dlh-exp__grid">
       {% if collection != blank and collection.products_count > 0 %}
-        {% for product in collection.products limit: max_products %}
+        {% for product in experiences limit: max_products %}
           {% render 'dlh-experience-card', product: product, section_settings: section.settings, cta_style: 'button' %}
         {% endfor %}
       {% else %}
