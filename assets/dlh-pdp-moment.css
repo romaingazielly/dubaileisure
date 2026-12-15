@@ -284,15 +284,22 @@
   color: var(--color-primary-hover);
 }
 
+/* The calendar popup is sized against the whole row, so it never leaves the card on a narrow screen. */
 .dlh-moment__fields {
+  position: relative;
   display: flex;
   gap: 16px;
   margin-block: 20px 24px;
 }
 
 .dlh-moment__date {
+  display: block;
   flex: 1;
   min-width: 0;
+}
+
+.dlh-moment__date .dlh-pv__cal {
+  max-width: 100%;
 }
 
 .dlh-moment__control {
@@ -301,8 +308,12 @@
 
 .dlh-moment__date .dlh-moment__control {
   justify-content: flex-start;
+  width: 100%;
   padding-inline: 16px;
   gap: 12px;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 .dlh-moment__control svg {
@@ -322,37 +333,14 @@
   line-height: 1.3;
 }
 
-.dlh-moment__date input {
-  flex: 1;
-  cursor: pointer;
-  width: 100%;
-  min-height: 48px;
-}
-
 .dlh-moment__control [data-date-label] {
   flex: 1;
   font-size: 0.9375rem;
   pointer-events: none;
 }
 
-.dlh-moment__control :invalid ~ [data-date-label] {
+.dlh-moment__date:not(.is-filled) [data-date-label] {
   color: var(--color-foreground);
-}
-
-.dlh-moment__control [data-date-label][hidden] + svg {
-  display: none;
-}
-
-/* On pointer input the whole field opens the system picker. Expose native segments on keyboard focus. */
-.dlh-moment__date:has([data-date-label]:not([hidden])) input:not(:focus-visible) {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  opacity: 0;
-}
-
-.dlh-moment__date input:focus-visible ~ * {
-  display: none;
 }
 
 .dlh-moment__quantity input {

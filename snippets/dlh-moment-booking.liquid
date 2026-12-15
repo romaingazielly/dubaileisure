@@ -90,19 +90,25 @@
     {%- endif -%}
 
     <div class="dlh-moment__fields">
-      <div class="dlh-moment__date">
-        <label for="{{ form_id }}-date">{{ date_label | escape }}</label>
-        <div class="dlh-moment__control">
+      <dlh-calendar class="dlh-moment__date" data-min="{{ first_day }}" data-locale="{{ request.locale.iso_code }}">
+        <label for="{{ form_id }}-date" id="{{ form_id }}-date-name">{{ date_label | escape }}</label>
+        <button
+          type="button" class="dlh-moment__control" id="{{ form_id }}-date" data-cal-trigger
+          aria-expanded="false"
+          aria-labelledby="{{ form_id }}-date-name {{ form_id }}-date-value"
+          aria-describedby="{{ form_id }}-error"
+        >
           <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-cal"/></svg>
-          <input
-            id="{{ form_id }}-date" name="properties[Date]" type="date" required
-            min="{{ first_day }}"
-            aria-describedby="{{ form_id }}-error"
-          >
-          <span data-date-label hidden>{{ common | append: 'select_date' | t }}</span>
+          <span id="{{ form_id }}-date-value" data-date-label>{{ common | append: 'select_date' | t }}</span>
           <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
-        </div>
-      </div>
+        </button>
+        <input type="hidden" name="properties[Date]" value="">
+        {%- liquid
+          assign previous_month = common | append: 'previous_month' | t
+          assign next_month = common | append: 'next_month' | t
+          render 'dlh-calendar', previous: previous_month, next: next_month
+        -%}
+      </dlh-calendar>
       {%- if experience == 'balloon' -%}
         <div class="dlh-moment__quantity">
           <label for="{{ form_id }}-quantity">{{ copy | append: 'adults' | t }}</label>

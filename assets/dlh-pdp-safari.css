@@ -1,5 +1,6 @@
 /* Safari PDP — immersive hero, key facts, booking card and mobile booking bar.
-   Gallery slides, calendar and buttons reuse the .dlh-pv__ rules from dlh-pdp-vehicle.css. */
+   The hero photos use the home page carousel (dubai-leisure-hero.css).
+   Calendar and buttons reuse the .dlh-pv__ rules from dlh-pdp-vehicle.css. */
 
 .dlh-ps {
   --dlh-ps-gold: #f6c56f;
@@ -14,15 +15,24 @@
   color: #fff;
 }
 
-.dlh-ps__hero .dlh-pv__main {
-  aspect-ratio: auto;
-  height: clamp(380px, 58vh, 620px);
-  border-radius: 0;
-  box-shadow: none;
+.dlh-ps__hero .dlh-hero {
+  --dlh-hero-min-height: clamp(380px, 58vh, 620px);
+  --dlh-hero-min-height-mobile: var(--dlh-hero-min-height);
+}
+
+.dlh-ps__hero .dlh-hero__viewport {
+  background: linear-gradient(135deg, #8a5a2e, #3d1f0f);
+}
+
+.dlh-ps__hero .dlh-hero__media :is(video, iframe) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Dusk veil: keeps the title readable on any photo. */
-.dlh-ps__hero .dlh-pv__main::after {
+.dlh-ps__hero .dlh-hero__viewport::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -31,8 +41,7 @@
   pointer-events: none;
 }
 
-.dlh-ps__hero .dlh-pv__arrows,
-.dlh-ps__hero .dlh-pv__dots {
+.dlh-ps__hero .dlh-hero__dots {
   z-index: 3;
 }
 
@@ -53,6 +62,20 @@
   align-items: flex-start;
   gap: 14px;
   pointer-events: auto;
+}
+
+/* Several photos: a swipe that starts on the title still moves the carousel. */
+.dlh-ps__hero--slides .dlh-ps__hero-text {
+  pointer-events: none;
+}
+
+.dlh-ps__hero--slides .dlh-ps__rating {
+  pointer-events: auto;
+}
+
+/* The bottom line of the hero belongs to the dots. */
+.dlh-ps__hero--slides .dlh-ps__hero-inner {
+  padding-bottom: 56px;
 }
 
 .dlh-ps__eyebrow {
@@ -789,8 +812,8 @@
 }
 
 @media (max-width: 1100px) {
-  .dlh-ps__hero .dlh-pv__main {
-    height: clamp(360px, 62vw, 520px);
+  .dlh-ps__hero .dlh-hero {
+    --dlh-hero-min-height: clamp(360px, 62vw, 520px);
   }
 
   .dlh-ps__hero-inner {
@@ -805,8 +828,8 @@
 }
 
 @media (max-width: 560px) {
-  .dlh-ps__hero .dlh-pv__main {
-    height: min(118vw, 460px);
+  .dlh-ps__hero .dlh-hero {
+    --dlh-hero-min-height: min(118vw, 460px);
   }
 
   .dlh-ps__facts {

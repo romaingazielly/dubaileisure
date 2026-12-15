@@ -1,0 +1,23 @@
+{%- doc -%}
+  Month grid of the booking calendar. Place it inside a <dlh-calendar> element, next to its trigger
+  and hidden input. Styles: dlh-calendar.css. Behaviour: dlh-calendar.js. Icons: dlh-pdp-icons.
+  @param {string} [previous] - Label of the previous month button
+  @param {string} [next] - Label of the next month button
+{%- enddoc -%}
+
+<div class="dlh-pv__cal" data-cal-popup>
+  <div class="dlh-pv__cal-head">
+    <span class="dlh-pv__cal-title" data-cal-month-title></span>
+    <div class="dlh-pv__cal-nav">
+      <button type="button" data-cal-prev aria-label="{{ previous | default: 'Previous month' | escape }}"><svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-chevl"/></svg></button>
+      <button type="button" data-cal-next aria-label="{{ next | default: 'Next month' | escape }}"><svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-chevr"/></svg></button>
+    </div>
+  </div>
+  <div class="dlh-pv__cal-grid">
+    {%- assign weekdays = 'S,M,T,W,T,F,S' | split: ',' -%}
+    {%- for weekday in weekdays -%}
+      <div class="dlh-pv__cal-dow" aria-hidden="true">{{ weekday }}</div>
+    {%- endfor -%}
+    <div data-cal-days style="display:contents"></div>
+  </div>
+</div>

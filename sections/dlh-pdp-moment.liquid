@@ -44,7 +44,9 @@
   endif
 -%}
 
+{{ 'dlh-calendar.css' | asset_url | stylesheet_tag }}
 {{ 'dlh-pdp-moment.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'dlh-calendar.js' | asset_url }}" defer></script>
 <script type="module" src="{{ 'dlh-pdp-moment.js' | asset_url }}"></script>
 <script type="application/ld+json">{{ product | structured_data }}</script>
 {% render 'dlh-pdp-icons' %}
@@ -275,6 +277,8 @@
       "previous": "Previous photo",
       "next": "Next photo",
       "select_date": "Select a date",
+      "previous_month": "Previous month",
+      "next_month": "Next month",
       "missing_date": "Choose a date to continue.",
       "error": "We couldn’t confirm that the item was added. Check your cart before trying again.",
       "whatsapp": "Chat on WhatsApp",
@@ -370,6 +374,8 @@
       "previous": "Photo précédente",
       "next": "Photo suivante",
       "select_date": "Choisir une date",
+      "previous_month": "Mois précédent",
+      "next_month": "Mois suivant",
       "missing_date": "Choisissez une date pour continuer.",
       "error": "L’ajout au panier n’a pas pu être confirmé. Vérifiez votre panier avant de réessayer.",
       "whatsapp": "Écrire sur WhatsApp",
@@ -465,6 +471,8 @@
       "previous": "Foto anterior",
       "next": "Foto siguiente",
       "select_date": "Elige una fecha",
+      "previous_month": "Mes anterior",
+      "next_month": "Mes siguiente",
       "missing_date": "Elige una fecha para continuar.",
       "error": "No pudimos confirmar si se añadió a la cesta. Revisa tu cesta antes de volver a intentarlo.",
       "whatsapp": "Hablar por WhatsApp",

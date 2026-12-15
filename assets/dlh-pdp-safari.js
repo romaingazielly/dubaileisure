@@ -1,96 +1,5 @@
 /* Safari PDP booking card: one step at a time (guests per variant, shared seats or private vehicle, date),
    then live total and multi-line add to cart. */
-/* Date picker. Every instance (booking card, sticky bar) shares the same selected date.
-   With data-inline (booking card) the calendar is always open and has no trigger. */
-class DlhSafariDate extends HTMLElement {
-  static selected = null;
-
-  connectedCallback() {
-    const now = new Date();
-    this.month = now.getMonth();
-    this.year = now.getFullYear();
-    this.popup = this.querySelector('[data-cal-popup]');
-    this.inline = this.hasAttribute('data-inline');
-    if (this.inline) this.popup.classList.add('is-open');
-
-    this.querySelector('[data-cal-trigger]')?.addEventListener('click', () => this.toggle());
-    this.querySelector('[data-cal-prev]').addEventListener('click', () => this.shift(-1));
-    this.querySelector('[data-cal-next]').addEventListener('click', () => this.shift(1));
-    this.querySelector('[data-cal-days]').addEventListener('click', (event) => {
-      const day = event.target.closest('[data-day]');
-      if (day) this.select(new Date(this.year, this.month, Number(day.dataset.day)));
-    });
-    document.addEventListener('click', (event) => {
-      if (!event.composedPath().includes(this)) this.toggle(false);
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') this.toggle(false);
-    });
-    document.addEventListener('dlh:safari-date', () => this.sync());
-    this.render();
-  }
-
-  toggle(open = !this.popup.classList.contains('is-open')) {
-    if (this.inline) return;
-    this.popup.classList.toggle('is-open', open);
-  }
-
-  shift(delta) {
-    const target = new Date(this.year, this.month + delta, 1);
-    this.month = target.getMonth();
-    this.year = target.getFullYear();
-    this.render();
-  }
-
-  select(date) {
-    DlhSafariDate.selected = date;
-    this.toggle(false);
-    document.dispatchEvent(new CustomEvent('dlh:safari-date', { detail: { date, source: this } }));
-  }
-
-  sync() {
-    const date = DlhSafariDate.selected;
-    const label = this.querySelector('[data-date-label]');
-    if (label) {
-      label.textContent = date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
-      label.classList.remove('dlh-pv__date-txt--placeholder');
-    }
-    this.classList.add('is-filled');
-    this.month = date.getMonth();
-    this.year = date.getFullYear();
-    this.render();
-  }
-
-  render() {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const selected = DlhSafariDate.selected?.getTime();
-    const offset = new Date(this.year, this.month, 1).getDay();
-    const days = new Date(this.year, this.month + 1, 0).getDate();
-    const blank = '<span class="dlh-pv__cal-day dlh-pv__cal-day--other"></span>';
-    let html = blank.repeat(offset);
-
-    for (let day = 1; day <= days; day++) {
-      const date = new Date(this.year, this.month, day);
-      const classes = ['dlh-pv__cal-day'];
-      if (date.getTime() === today.getTime()) classes.push('dlh-pv__cal-day--today');
-      if (date.getTime() === selected) classes.push('is-active');
-      html += `<button type="button" class="${classes.join(' ')}" ${date < today ? 'disabled' : ''} data-day="${day}">${day}</button>`;
-    }
-
-    this.querySelector('[data-cal-days]').innerHTML = html;
-    this.querySelector('[data-cal-month-title]').textContent = new Date(this.year, this.month).toLocaleDateString('en-US', {
-      month: 'long',
-      year: 'numeric',
-    });
-    this.querySelector('[data-cal-prev]').disabled = this.year === today.getFullYear() && this.month === today.getMonth();
-  }
-}
-
-if (!customElements.get('dlh-safari-date')) {
-  customElements.define('dlh-safari-date', DlhSafariDate);
-}
-
 class DlhSafariBooking extends HTMLElement {
   connectedCallback() {
     this.form = this.querySelector('[data-booking-form]');
@@ -128,13 +37,8 @@ class DlhSafariBooking extends HTMLElement {
       });
     });
     this.form.addEventListener('submit', (event) => this.submit(event));
-    document.addEventListener('dlh:safari-date', (event) => {
-      this.form.querySelector('input[name="properties[Date]"]').value = event.detail.date.toLocaleDateString('en-US', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
+    document.addEventListener('dlh:date-select', (event) => {
+      this.selectedDate = event.detail.date;
       // A date picked in the sticky bar answers the step without moving the page to the card.
       const inCard = this.contains(event.detail.source);
       if (this.current === 'date') this.answer('date', inCard);
@@ -295,7 +199,7 @@ class DlhSafariBooking extends HTMLElement {
       guests: () => (this.guests.length > 1 ? this.party : `${this.totalGuests} ${this.totalGuests === 1 ? 'guest' : 'guests'}`),
       ride: () =>
         `${this.isPrivate ? this.privateLabel : this.querySelector('[data-ride="shared"] b').textContent.trim()} · ${this.money(baseTotal)}`,
-      date: () => DlhSafariDate.selected?.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }) ?? '',
+      date: () => this.selectedDate?.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }) ?? '',
     };
     this.stages.forEach((stage) => {
       const name = stage.dataset.stage;

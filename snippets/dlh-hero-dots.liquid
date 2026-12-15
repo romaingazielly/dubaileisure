@@ -1,0 +1,29 @@
+{%- doc -%}
+  Dot navigation of a <dlh-hero-carousel> (dubai-leisure-hero.js and .css).
+  The slides carry the ids [id_prefix]-1, [id_prefix]-2, and so on.
+  @param {number} count - Number of slides
+  @param {string} id_prefix - Start of the slide ids
+  @param {string} label - Accessible name of the navigation
+  @param {string} item_label - Accessible name of a dot, followed by its number
+{%- enddoc -%}
+
+<div class="dlh-hero__dots" role="tablist" aria-label="{{ label | escape }}">
+  {%- for index in (1..count) -%}
+    <button
+      type="button"
+      class="dlh-hero__dot"
+      role="tab"
+      aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+      aria-controls="{{ id_prefix }}-{{ index }}"
+      {% unless forloop.first %}
+        tabindex="-1"
+      {% endunless %}
+    >
+      <span class="dlh-hero__dot-visual" aria-hidden="true">
+        <span class="dlh-hero__dot-track"></span>
+        <span class="dlh-hero__dot-progress"></span>
+      </span>
+      <span class="visually-hidden">{{ item_label | escape }} {{ index }}</span>
+    </button>
+  {%- endfor -%}
+</div>

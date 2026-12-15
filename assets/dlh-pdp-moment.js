@@ -12,15 +12,11 @@ class DlhMoment extends HTMLElement {
     this.bar = this.querySelector('.dlh-moment__bar');
     this.barLabel = this.bar.querySelector('[data-bar-label]');
     this.bookLabel = this.barLabel.textContent;
-    this.date = this.form.querySelector('[type="date"]');
+    this.date = this.form.elements.namedItem('properties[Date]');
+    this.dateTrigger = this.form.querySelector('[data-cal-trigger]');
     this.quantity = this.form.elements.namedItem('quantity');
     this.error = this.form.querySelector('[role="alert"]');
     this.quoteLink = this.form.querySelector('[data-quote-link]');
-    this.dateLabel = this.form.querySelector('[data-date-label]');
-    this.datePlaceholder = this.dateLabel.textContent;
-    this.dateFormat = new Intl.DateTimeFormat(document.documentElement.lang, {
-      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-    });
 
     this.listen(this.form, 'submit', (event) => this.submit(event));
     this.listen(this.form, 'input', () => {
@@ -43,7 +39,11 @@ class DlhMoment extends HTMLElement {
       });
     }
 
-    this.setupDate();
+    // The date is picked in the shared calendar (dlh-calendar.js), which fills the hidden field.
+    this.listen(document, 'dlh:date-select', () => {
+      this.error.hidden = true;
+      this.update();
+    });
     this.setupBar();
     this.listen(this.form.querySelector('[data-terms]'), 'click', (event) => {
       const question = document.getElementById(event.currentTarget.hash.slice(1));
@@ -76,24 +76,6 @@ class DlhMoment extends HTMLElement {
     return this.form.querySelector('[data-quote]:checked');
   }
 
-  setupDate() {
-    if (this.date.showPicker) {
-      this.dateLabel.hidden = false;
-      this.listen(this.date, 'click', () => {
-        try {
-          this.date.showPicker();
-        } catch {
-          // In some embedded previews only the native field is available.
-          this.dateLabel.hidden = true;
-        }
-      });
-    }
-    this.listen(this.date, 'invalid', () => {
-      this.error.textContent = this.date.validity.valueMissing ? this.actions.dataset.missing : this.date.validationMessage;
-      this.error.hidden = false;
-    });
-  }
-
   update() {
     const option = this.selectedVariant;
     const quantity = this.quantity;
@@ -109,8 +91,6 @@ class DlhMoment extends HTMLElement {
       this.form.querySelector('[data-step-up]').disabled = !!max && quantity.valueAsNumber + Number(step) > Number(max);
     }
 
-    const date = this.date.valueAsDate;
-    this.dateLabel.textContent = date ? this.dateFormat.format(date) : this.datePlaceholder;
     const { format, currency } = this.actions.dataset;
     const amount = Number(option.dataset.price) * Number(quantity.value);
     const total = quantity.validity.valid ? formatMoney(amount, format, currency).replace(/[.,]00(?=\D*$)/, '') : '';
@@ -118,13 +98,11 @@ class DlhMoment extends HTMLElement {
 
     // Never imply a bookable group price when only one session variant exists.
     const quote = this.quote;
-    this.date.required = !quote;
     this.bar.querySelector('[data-total]').hidden = !!quote;
     this.barLabel.textContent = quote ? this.quoteLink.textContent.trim() : this.bookLabel;
     if (quote && this.quoteLink.hostname === 'api.whatsapp.com') {
       const url = new URL(this.quoteLink.href);
-      const preferredDate = this.date.validity.valid ? this.date.value : '';
-      url.searchParams.set('text', [quote.dataset.quote, preferredDate].filter(Boolean).join(' '));
+      url.searchParams.set('text', [quote.dataset.quote, this.date.value].filter(Boolean).join(' '));
       this.quoteLink.href = url.href.replaceAll('+', '%20');
     }
   }
@@ -152,7 +130,7 @@ class DlhMoment extends HTMLElement {
     this.resize.observe(this.bar);
     this.listen(this.bar.querySelector('a'), 'click', (event) => {
       event.preventDefault();
-      const field = this.form.querySelector('input:checked') || this.date;
+      const field = this.form.querySelector('input:checked') || this.dateTrigger;
       field.focus({ preventScroll: true });
       this.form.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     });
@@ -168,6 +146,12 @@ class DlhMoment extends HTMLElement {
     if (this.form.getAttribute('aria-busy') === 'true') return;
     if (this.quote) {
       this.quoteLink.click();
+      return;
+    }
+    if (!this.date.value) {
+      this.error.textContent = this.actions.dataset.missing;
+      this.error.hidden = false;
+      this.dateTrigger.focus();
       return;
     }
 

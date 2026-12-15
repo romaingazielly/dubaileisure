@@ -1,4 +1,6 @@
 {{ 'dlh-pdp-vehicle.css' | asset_url | stylesheet_tag }}
+{{ 'dlh-calendar.css' | asset_url | stylesheet_tag }}
+{{ 'dubai-leisure-hero.css' | asset_url | stylesheet_tag }}
 {{ 'dlh-pdp-safari.css' | asset_url | stylesheet_tag }}
 {% render 'dlh-pdp-icons' %}
 
@@ -24,81 +26,70 @@
   assign dlh_fact_blocks = section.blocks | where: 'type', 'fact'
 -%}
 
-{%- capture dlh_calendar_popup -%}
-  <div class="dlh-pv__cal" data-cal-popup>
-    <div class="dlh-pv__cal-head">
-      <span class="dlh-pv__cal-title" data-cal-month-title></span>
-      <div class="dlh-pv__cal-nav">
-        <button type="button" data-cal-prev aria-label="Previous month"><svg width="14" height="14"><use href="#dlh-ico-chevl"/></svg></button>
-        <button type="button" data-cal-next aria-label="Next month"><svg width="14" height="14"><use href="#dlh-ico-chevr"/></svg></button>
-      </div>
-    </div>
-    <div class="dlh-pv__cal-grid">
-      {%- assign dow = 'S,M,T,W,T,F,S' | split: ',' -%}
-      {%- for d in dow -%}
-        <div class="dlh-pv__cal-dow">{{ d }}</div>
-      {%- endfor -%}
-      <div data-cal-days style="display:contents"></div>
-    </div>
-  </div>
-{%- endcapture -%}
-
 <div class="dlh-ps" data-section-id="{{ section.id }}">
-  <header class="dlh-ps__hero">
-    <dlh-pdp-gallery class="dlh-pv__gal">
-      <div class="dlh-pv__main">
-        {%- for media in product.media -%}
-          <div class="dlh-pv__slide {% if forloop.first %}is-active{% endif %}" data-slide>
-            {%- if media.media_type == 'image' -%}
-              {%- liquid
-                comment
-                  First image = LCP element: eager, preloaded, high fetch priority. The hero spans the viewport.
-                endcomment
-                assign dlh_loading = 'lazy'
-                assign dlh_fetch = 'low'
-                assign dlh_preload = false
-                if forloop.first
-                  assign dlh_loading = 'eager'
-                  assign dlh_fetch = 'high'
-                  assign dlh_preload = true
-                endif
-              -%}
-              {{
-                media
-                | image_url: width: 2400
-                | image_tag:
-                  loading: dlh_loading,
-                  fetchpriority: dlh_fetch,
-                  preload: dlh_preload,
-                  widths: '480, 750, 1100, 1500, 2000, 2400',
-                  sizes: '100vw',
-                  alt: media.alt
-              }}
-            {%- elsif media.media_type == 'video' -%}
-              {{ media | video_tag: autoplay: false, loop: true, muted: true, controls: true, class: 'dlh-pv__video' }}
-            {%- elsif media.media_type == 'external_video' -%}
-              {{ media | external_video_tag }}
-            {%- endif -%}
-          </div>
-        {%- endfor -%}
+  {%- comment -%}
+    One photo: a still image. Several: the home page carousel (dlh-hero-carousel), with its dots and autoplay.
+  {%- endcomment -%}
+  <header class="dlh-ps__hero{% if dlh_media_count > 1 %} dlh-ps__hero--slides{% endif %}">
+    <dlh-hero-carousel
+      class="dlh-hero"
+      {% if dlh_media_count > 1 %}
+        role="region"
+        aria-label="{{ 'sections.dlh-pdp-safari.photos' | t | escape }}"
+        data-autoplay-seconds="{{ section.settings.autoplay_seconds }}"
+      {% endif %}
+    >
+      <div class="dlh-hero__viewport">
+        <div class="dlh-hero__track" data-dlh-track{% if dlh_media_count > 1 %} tabindex="0"{% endif %}>
+          {%- for media in product.media -%}
+            <div class="dlh-hero__slide" id="dlh-slide-{{ section.id }}-{{ forloop.index }}"{% if forloop.first %} data-dlh-prime{% endif %}>
+              <div class="dlh-hero__media">
+                {%- if media.media_type == 'image' -%}
+                  {%- liquid
+                    comment
+                      First image = LCP element: eager, preloaded, high fetch priority. The hero spans the viewport.
+                    endcomment
+                    assign dlh_loading = 'lazy'
+                    assign dlh_fetch = 'low'
+                    assign dlh_preload = false
+                    if forloop.first
+                      assign dlh_loading = 'eager'
+                      assign dlh_fetch = 'high'
+                      assign dlh_preload = true
+                    endif
+                  -%}
+                  {{
+                    media
+                    | image_url: width: 2400
+                    | image_tag:
+                      loading: dlh_loading,
+                      fetchpriority: dlh_fetch,
+                      preload: dlh_preload,
+                      widths: '480, 750, 1100, 1500, 2000, 2400',
+                      sizes: '100vw',
+                      class: 'dlh-hero__img',
+                      alt: media.alt
+                  }}
+                {%- elsif media.media_type == 'video' -%}
+                  {{ media | video_tag: autoplay: false, loop: true, muted: true, controls: true, class: 'dlh-pv__video' }}
+                {%- elsif media.media_type == 'external_video' -%}
+                  {{ media | external_video_tag }}
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
 
         {%- if dlh_media_count > 1 -%}
-          <div class="dlh-pv__arrows">
-            <button class="dlh-pv__arrow" data-prev aria-label="Previous" type="button">
-              <svg width="18" height="18"><use href="#dlh-ico-chevl"/></svg>
-            </button>
-            <button class="dlh-pv__arrow" data-next aria-label="Next" type="button">
-              <svg width="18" height="18"><use href="#dlh-ico-chevr"/></svg>
-            </button>
-          </div>
-          <div class="dlh-pv__dots">
-            {%- for media in product.media -%}
-              <button class="dlh-pv__dot {% if forloop.first %}is-active{% endif %}" data-dot type="button" aria-label="Slide {{ forloop.index }}"></button>
-            {%- endfor -%}
-          </div>
+          {%- liquid
+            assign dlh_slide_prefix = 'dlh-slide-' | append: section.id
+            assign dlh_photos_label = 'sections.dlh-pdp-safari.photos' | t
+            assign dlh_photo_label = 'sections.dlh-pdp-safari.photo' | t
+            render 'dlh-hero-dots', count: dlh_media_count, id_prefix: dlh_slide_prefix, label: dlh_photos_label, item_label: dlh_photo_label
+          -%}
         {%- endif -%}
       </div>
-    </dlh-pdp-gallery>
+    </dlh-hero-carousel>
 
     <div class="dlh-ps__hero-inner">
       <div class="dlh-ps__hero-text">
@@ -314,13 +305,13 @@
           <span class="dlh-ps__recap-edit">Edit</span>
         </button>
         {%- comment -%} The calendar is the step itself: always open, no trigger. {%- endcomment -%}
-        <dlh-safari-date class="dlh-pv__field dlh-pv__date-field dlh-ps__panel" data-stage-panel data-inline hidden>
+        <dlh-calendar class="dlh-pv__field dlh-pv__date-field dlh-ps__panel" data-stage-panel data-inline hidden>
           <div class="dlh-pv__label">
             <span>{{ section.settings.date_label }}</span>
           </div>
           <input type="hidden" name="properties[Date]" value="">
-          {{ dlh_calendar_popup }}
-        </dlh-safari-date>
+          {% render 'dlh-calendar' %}
+        </dlh-calendar>
       </div>
 
       <div class="dlh-ps__checkout" data-checkout hidden>
@@ -428,7 +419,7 @@
 <div class="dlh-ps__bar" data-booking-bar hidden>
   <div class="dlh-ps__bar-inner">
     <p class="dlh-ps__bar-title">{{ product.title }}</p>
-    <dlh-safari-date class="dlh-ps__bar-date dlh-pv__date-field">
+    <dlh-calendar class="dlh-ps__bar-date dlh-pv__date-field">
       <button type="button" class="dlh-pv__date-trigger" data-cal-trigger aria-label="{{ section.settings.date_label | escape }}">
         <span class="dlh-pv__date-val">
           <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-cal"/></svg>
@@ -436,8 +427,8 @@
         </span>
         <svg class="dlh-pv__date-caret" width="14" height="14" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
       </button>
-      {{ dlh_calendar_popup }}
-    </dlh-safari-date>
+      {% render 'dlh-calendar' %}
+    </dlh-calendar>
     <div class="dlh-ps__bar-price">
       <b data-bar-total>{% render 'dlh-money', amount: dlh_default_total %}</b>
       <small data-bar-detail></small>
@@ -446,7 +437,11 @@
   </div>
 </div>
 
+{%- if dlh_media_count > 1 -%}
+  <script src="{{ 'dubai-leisure-hero.js' | asset_url }}" type="module" fetchpriority="low"></script>
+{%- endif -%}
 <script src="{{ 'dlh-pdp-vehicle.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'dlh-calendar.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'dlh-pdp-safari.js' | asset_url }}" defer="defer"></script>
 
 {% schema %}
@@ -462,6 +457,7 @@
     { "type": "text", "id": "rating", "label": "Rating score", "default": "4.9" },
     { "type": "text", "id": "review_count", "label": "Review count text", "default": "1,250+ reviews" },
     { "type": "textarea", "id": "summary", "label": "One-line summary" },
+    { "type": "range", "id": "autoplay_seconds", "label": "Seconds per photo", "info": "Used when the product has several photos. 0 turns autoplay off.", "min": 0, "max": 12, "step": 1, "unit": "s", "default": 7 },
     { "type": "header", "content": "Booking card" },
     { "type": "text", "id": "price_prefix", "label": "Price prefix", "default": "From" },
     { "type": "text", "id": "price_unit", "label": "Price unit", "default": "per adult" },
@@ -587,6 +583,11 @@
       "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "Secure payment" }]
     }
   ],
-  "presets": [{ "name": "Safari PDP", "category": "Product" }]
+  "presets": [{ "name": "Safari PDP", "category": "Product" }],
+  "locales": {
+    "en": { "photos": "Photos", "photo": "Photo" },
+    "fr": { "photos": "Photos", "photo": "Photo" },
+    "es": { "photos": "Fotos", "photo": "Foto" }
+  }
 }
 {% endschema %}

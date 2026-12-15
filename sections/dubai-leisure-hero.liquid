@@ -50,7 +50,7 @@
                 {% if dlh_slide_i == 1 %}
                   data-dlh-prime
                 {% endif %}
-                id="dlh-slide-{{ section.id }}-{{ block.id }}"
+                id="dlh-slide-{{ section.id }}-{{ dlh_slide_i }}"
                 {{ block.shopify_attributes }}
               >
                 <div class="dlh-hero__media">
@@ -129,36 +129,11 @@
         </div>
 
         {% if slide_count > 1 %}
-          <div
-            class="dlh-hero__dots"
-            role="tablist"
-            aria-label="{% if section.settings.slide_dots_label != blank %}{{ section.settings.slide_dots_label | escape }}{% else %}{{ section.settings.slides_aria_label | escape }}{% endif %}"
-          >
-            {% assign dot_i = 0 %}
-            {% for block in section.blocks %}
-              {% if block.type == 'slide' %}
-                <button
-                  type="button"
-                  class="dlh-hero__dot"
-                  role="tab"
-                  aria-selected="{% if dot_i == 0 %}true{% else %}false{% endif %}"
-                  aria-controls="dlh-slide-{{ section.id }}-{{ block.id }}"
-                  {% if dot_i != 0 %}
-                    tabindex="-1"
-                  {% endif %}
-                >
-                  <span class="dlh-hero__dot-visual" aria-hidden="true">
-                    <span class="dlh-hero__dot-track"></span>
-                    <span class="dlh-hero__dot-progress"></span>
-                  </span>
-                  <span class="visually-hidden">
-                    {{- section.settings.slide_indicator_label }} {{ dot_i | plus: 1 -}}
-                  </span>
-                </button>
-                {% assign dot_i = dot_i | plus: 1 %}
-              {% endif %}
-            {% endfor %}
-          </div>
+          {% liquid
+            assign dlh_dots_label = section.settings.slide_dots_label | default: section.settings.slides_aria_label
+            assign dlh_slide_prefix = 'dlh-slide-' | append: section.id
+            render 'dlh-hero-dots', count: slide_count, id_prefix: dlh_slide_prefix, label: dlh_dots_label, item_label: section.settings.slide_indicator_label
+          %}
         {% endif %}
       </div>
     </dlh-hero-carousel>

@@ -1,4 +1,5 @@
 {{ 'dlh-pdp-vehicle.css' | asset_url | stylesheet_tag }}
+{{ 'dlh-calendar.css' | asset_url | stylesheet_tag }}
 {{ 'dlh-vehicle-sticky-add-to-cart.css' | asset_url | stylesheet_tag }}
 {% render 'buy-buttons-styles' %}
 
@@ -259,7 +260,7 @@
       {%- endif -%}
 
       {%- if section.settings.show_date_picker -%}
-        <dlh-pdp-calendar class="dlh-pv__field dlh-pv__date-field">
+        <dlh-calendar class="dlh-pv__field dlh-pv__date-field">
           <div class="dlh-pv__label">
             <span>Pick your date & time</span>
             <span class="dlh-pv__hint">Live availability</span>
@@ -275,22 +276,7 @@
 
           <input type="hidden" name="properties[Date]" value="">
 
-          <div class="dlh-pv__cal" data-cal-popup>
-            <div class="dlh-pv__cal-head">
-              <span class="dlh-pv__cal-title" data-cal-month-title></span>
-              <div class="dlh-pv__cal-nav">
-                <button type="button" data-cal-prev><svg width="14" height="14"><use href="#dlh-ico-chevl"/></svg></button>
-                <button type="button" data-cal-next><svg width="14" height="14"><use href="#dlh-ico-chevr"/></svg></button>
-              </div>
-            </div>
-            <div class="dlh-pv__cal-grid">
-              {%- assign dow = 'S,M,T,W,T,F,S' | split: ',' -%}
-              {%- for d in dow -%}
-                <div class="dlh-pv__cal-dow">{{ d }}</div>
-              {%- endfor -%}
-              <div data-cal-days style="display:contents"></div>
-            </div>
-          </div>
+          {% render 'dlh-calendar' %}
 
           <dlh-pdp-slots class="dlh-pv__slots" data-slots style="display:none">
             <input type="hidden" name="properties[Time]" value="">
@@ -315,7 +301,7 @@
               {%- endif -%}
             {%- endfor -%}
           </dlh-pdp-slots>
-        </dlh-pdp-calendar>
+        </dlh-calendar>
       {%- endif -%}
 
       {%- assign addon_blocks = section.blocks | where: 'type', 'addon' -%}
@@ -472,6 +458,7 @@
 </dlh-pdp-toast>
 
 <script src="{{ 'dlh-pdp-vehicle.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'dlh-calendar.js' | asset_url }}" defer="defer"></script>
 
 {% schema %}
 {

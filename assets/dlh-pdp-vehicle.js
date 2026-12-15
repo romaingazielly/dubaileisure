@@ -90,150 +90,15 @@ if (!customElements.get('dlh-pdp-gallery')) {
 }
 
 /* ============================================================
-   Calendar
-   ============================================================ */
-class DlhPdpCalendar extends HTMLElement {
-  #month;
-  #year;
-  #selected = null;
-
-  connectedCallback() {
-    const now = new Date();
-    this.#month = now.getMonth();
-    this.#year = now.getFullYear();
-
-    this.querySelector('[data-cal-trigger]')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.#toggle();
-    });
-    this.querySelector('[data-cal-prev]')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.#prevMonth();
-    });
-    this.querySelector('[data-cal-next]')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      this.#nextMonth();
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!this.contains(e.target)) this.#close();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') this.#close();
-    });
-
-    this.#render();
-  }
-
-  #toggle() {
-    const popup = this.querySelector('[data-cal-popup]');
-    if (!popup) return;
-    popup.classList.toggle('is-open');
-  }
-
-  #close() {
-    this.querySelector('[data-cal-popup]')?.classList.remove('is-open');
-  }
-
-  #prevMonth() {
-    if (this.#month === 0) { this.#month = 11; this.#year--; }
-    else { this.#month--; }
-    this.#render();
-  }
-
-  #nextMonth() {
-    if (this.#month === 11) { this.#month = 0; this.#year++; }
-    else { this.#month++; }
-    this.#render();
-  }
-
-  #render() {
-    const title = this.querySelector('[data-cal-month-title]');
-    if (title) {
-      title.textContent = new Date(this.#year, this.#month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-    }
-
-    const grid = this.querySelector('[data-cal-days]');
-    if (!grid) return;
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const firstDay = new Date(this.#year, this.#month, 1);
-    const startDow = firstDay.getDay();
-    const daysInMonth = new Date(this.#year, this.#month + 1, 0).getDate();
-    const prevDays = new Date(this.#year, this.#month, 0).getDate();
-
-    let html = '';
-
-    for (let i = startDow - 1; i >= 0; i--) {
-      html += `<button class="dlh-pv__cal-day dlh-pv__cal-day--other" disabled>${prevDays - i}</button>`;
-    }
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      const date = new Date(this.#year, this.#month, d);
-      const past = date < today;
-      const isToday = date.getTime() === today.getTime();
-      const isActive = this.#selected && date.getTime() === this.#selected.getTime();
-      const classes = ['dlh-pv__cal-day'];
-      if (isToday) classes.push('dlh-pv__cal-day--today');
-      if (isActive) classes.push('is-active');
-
-      html += `<button class="${classes.join(' ')}" ${past ? 'disabled' : ''} data-day="${d}">${d}</button>`;
-    }
-
-    const remaining = 42 - (startDow + daysInMonth);
-    for (let d = 1; d <= remaining; d++) {
-      html += `<button class="dlh-pv__cal-day dlh-pv__cal-day--other" disabled>${d}</button>`;
-    }
-
-    grid.innerHTML = html;
-
-    grid.querySelectorAll('[data-day]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const day = parseInt(btn.dataset.day, 10);
-        this.#selected = new Date(this.#year, this.#month, day);
-        this.#updateDisplay();
-        this.#close();
-        this.#render();
-        this.#showSlots();
-      });
-    });
-  }
-
-  #updateDisplay() {
-    const txt = this.querySelector('[data-date-label]');
-    this.classList.add('is-filled');
-    if (txt && this.#selected) {
-      txt.textContent = this.#selected.toLocaleDateString('en-US', {
-        weekday: 'short', day: 'numeric', month: 'short'
-      });
-      txt.classList.remove('dlh-pv__date-txt--placeholder');
-    }
-
-    const input = this.querySelector('input[name="properties[Date]"]');
-    if (input && this.#selected) {
-      input.value = this.#selected.toLocaleDateString('en-US', {
-        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
-      });
-      document.dispatchEvent(new CustomEvent('dlh:pdp-selection-update', { bubbles: true }));
-    }
-  }
-
-  #showSlots() {
-    const slotsWrap = this.querySelector('[data-slots]');
-    if (slotsWrap) slotsWrap.style.display = 'grid';
-  }
-}
-
-if (!customElements.get('dlh-pdp-calendar')) {
-  customElements.define('dlh-pdp-calendar', DlhPdpCalendar);
-}
-
-/* ============================================================
    Time slots
    ============================================================ */
 class DlhPdpSlots extends HTMLElement {
   connectedCallback() {
+    // The date comes from the shared calendar (dlh-calendar.js). Slots appear once a day is picked.
+    document.addEventListener('dlh:date-select', () => {
+      this.style.display = 'grid';
+      document.dispatchEvent(new CustomEvent('dlh:pdp-selection-update', { bubbles: true }));
+    });
     this.querySelectorAll('[data-slot]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
