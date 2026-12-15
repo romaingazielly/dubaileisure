@@ -99,9 +99,11 @@
 
 .dlh-faq__item {
   border-bottom: 1px solid rgba(10, 28, 58, 0.12);
+  /* Links to a question land below the sticky header. */
+  scroll-margin-top: calc(var(--header-height, 0px) + 18px);
 }
 
-.dlh-faq__item--first {
+.dlh-faq__item:first-child {
   border-top: 1px solid rgba(10, 28, 58, 0.12);
 }
 

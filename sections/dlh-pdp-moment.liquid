@@ -45,7 +45,6 @@
 -%}
 
 {{ 'dlh-pdp-moment.css' | asset_url | stylesheet_tag }}
-{{ 'dlh-faq.css' | asset_url | stylesheet_tag }}
 <script type="module" src="{{ 'dlh-pdp-moment.js' | asset_url }}"></script>
 <script type="application/ld+json">{{ product | structured_data }}</script>
 {% render 'dlh-pdp-icons' %}
@@ -130,42 +129,6 @@
     </div>
   </section>
 
-  <section class="dlh-moment__faq color-scheme-2">
-    <div class="dlh-faq__inner">
-      <div class="dlh-faq__sticky">
-        <h2 class="dlh-faq__heading">
-          {{ copy | append: 'faq' | t | escape }}
-          <span class="dlh-faq__heading-accent">{{ copy | append: 'faq_accent' | t | escape }}</span>
-        </h2>
-        <p class="dlh-faq__sub">{{ copy | append: 'help' | t | escape }}</p>
-        {%- if contact != blank -%}
-          <a class="button dlh-moment__contact" href="{{ contact | escape }}"{% if whatsapp != blank %} target="_blank" rel="noopener"{% endif %}>
-            {%- if whatsapp != blank -%}
-              <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-wa"/></svg>
-              {{ 'sections.dlh-pdp-moment.whatsapp' | t }}
-            {%- else -%}
-              {{ 'sections.dlh-pdp-moment.contact' | t }}
-            {%- endif -%}
-          </a>
-        {%- endif -%}
-      </div>
-      <div class="dlh-faq__list">
-        {%- for i in (1..5) -%}
-          <details
-            class="dlh-faq__item{% if forloop.first %} dlh-faq__item--first{% endif %}"
-            id="moment-{{ section.id }}-{{ i }}"
-          >
-            <summary class="dlh-faq__question">
-              {{ copy | append: 'question_' | append: i | t | escape }}
-              <span class="dlh-faq__icon" aria-hidden="true">{{ 'icon-plus.svg' | inline_asset_content }}</span>
-            </summary>
-            <p class="dlh-faq__answer-text">{{ copy | append: 'answer_' | append: i | t | escape }}</p>
-          </details>
-        {%- endfor -%}
-      </div>
-    </div>
-  </section>
-
   <dialog class="dlh-moment__viewer" aria-label="{{ product.title | escape }}">
     <button type="button" data-close aria-label="{{ 'accessibility.close_dialog' | t | escape }}" autofocus>
       <svg width="24" height="24" aria-hidden="true"><use href="#dlh-ico-x"/></svg>
@@ -191,6 +154,38 @@
     {%- endif -%}
   </dialog>
 </dlh-moment>
+
+<section class="dlh-moment__faq color-scheme-2">
+  {%- liquid
+    assign faq_heading = copy | append: 'faq' | t
+    assign faq_accent = copy | append: 'faq_accent' | t
+    assign faq_help = copy | append: 'help' | t
+    assign faq_button = ''
+    if whatsapp != blank
+      assign faq_button = 'sections.dlh-pdp-moment.whatsapp' | t
+    elsif contact != blank
+      assign faq_button = 'sections.dlh-pdp-moment.contact' | t
+    endif
+  -%}
+  {%- capture faq_items -%}
+    {%- for i in (1..5) -%}
+      {%- liquid
+        assign question = copy | append: 'question_' | append: i | t
+        assign answer = copy | append: 'answer_' | append: i | t
+        assign item_id = 'moment-' | append: section.id | append: '-' | append: i
+        render 'dlh-faq-item', question: question, answer: answer, open: forloop.first, id: item_id
+      -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- render 'dlh-faq',
+    heading: faq_heading,
+    heading_accent: faq_accent,
+    subheading: faq_help,
+    button_label: faq_button,
+    button_url: contact,
+    items: faq_items
+  -%}
+</section>
 
 {% schema %}
 {

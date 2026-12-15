@@ -46,8 +46,8 @@ class DlhMoment extends HTMLElement {
     this.setupDate();
     this.setupBar();
     this.listen(this.form.querySelector('[data-terms]'), 'click', (event) => {
-      const details = document.getElementById(event.currentTarget.hash.slice(1));
-      if (details) details.open = true;
+      const question = document.getElementById(event.currentTarget.hash.slice(1));
+      question?.querySelector('[data-dlh-faq-trigger][aria-expanded="false"]')?.click();
     });
     this.listen(window, 'pageshow', () => {
       this.setBusy(false);

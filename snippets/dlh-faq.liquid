@@ -1,0 +1,134 @@
+{%- doc -%}
+  FAQ accordion: introduction and contact button on the left, questions on the right.
+  Shared by the FAQ section and the Desert moments product page. The caller provides
+  the coloured wrapper and the questions.
+
+  @param {string} items - Questions, each rendered with 'dlh-faq-item'
+  @param {string} [eyebrow]
+  @param {string} [heading]
+  @param {string} [heading_accent] - End of the heading, in the accent colour
+  @param {string} [subheading]
+  @param {string} [button_label]
+  @param {string} [button_url]
+
+  @example
+  {% capture items %}
+    {% render 'dlh-faq-item', question: 'What should I wear?', answer: 'Loose, comfortable clothing.', open: true %}
+  {% endcapture %}
+  {% render 'dlh-faq', heading: 'Everything you', heading_accent: 'wanted to ask', items: items %}
+{%- enddoc -%}
+
+{{ 'dlh-faq.css' | asset_url | stylesheet_tag }}
+
+<div class="dlh-faq__inner">
+  <div class="dlh-faq__sticky">
+    {% if eyebrow != blank %}
+      <p class="dlh-faq__eyebrow">{{ eyebrow | escape }}</p>
+    {% endif %}
+    {% if heading != blank or heading_accent != blank %}
+      <h2 class="dlh-faq__heading">
+        {% if heading != blank %}{{ heading | escape }}{% endif %}
+        {% if heading_accent != blank %}
+          <span class="dlh-faq__heading-accent"> {{ heading_accent | escape }}</span>
+        {% endif %}
+      </h2>
+    {% endif %}
+    {% if subheading != blank %}
+      <p class="dlh-faq__sub">{{ subheading | escape }}</p>
+    {% endif %}
+    {% if button_label != blank %}
+      {%- liquid
+        comment
+          The WhatsApp mark shows when the button is a WhatsApp one, going by its link or its label.
+        endcomment
+        assign button_label_lower = button_label | downcase
+        assign opens_whatsapp = false
+        if button_url contains 'wa.me' or button_url contains 'whatsapp'
+          assign opens_whatsapp = true
+        endif
+        assign is_whatsapp = opens_whatsapp
+        if button_label_lower contains 'whatsapp'
+          assign is_whatsapp = true
+        endif
+      -%}
+      <a
+        href="{{ button_url | default: '#' }}"
+        class="dlh-faq__btn"
+        {% if opens_whatsapp %}
+          target="_blank" rel="noopener"
+        {% endif %}
+      >
+        {%- if is_whatsapp -%}
+          <svg
+            class="dlh-faq__btn-icon"
+            width="18"
+            height="18"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            {%- render 'icon', icon: 'whatsapp' -%}
+          </svg>
+        {%- endif -%}
+        {{ button_label | escape }}
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="dlh-faq__list" data-dlh-faq>
+    {{ items }}
+  </div>
+</div>
+
+<script>
+  (() => {
+    const faq = document.querySelector('[data-dlh-faq]');
+    if (!faq) return;
+
+    const close = (trigger) => {
+      const answer = trigger.closest('[data-dlh-faq-item]').querySelector('[data-dlh-faq-answer]');
+      answer.style.height = answer.scrollHeight + 'px';
+      requestAnimationFrame(() => {
+        answer.style.height = '0px';
+      });
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    const open = (trigger) => {
+      const answer = trigger.closest('[data-dlh-faq-item]').querySelector('[data-dlh-faq-answer]');
+      trigger.setAttribute('aria-expanded', 'true');
+      answer.style.height = answer.scrollHeight + 'px';
+      const onEnd = () => {
+        answer.style.height = 'auto';
+        answer.removeEventListener('transitionend', onEnd);
+      };
+      answer.addEventListener('transitionend', onEnd);
+    };
+
+    faq.querySelectorAll('[data-dlh-faq-answer]').forEach((a) => {
+      if (a.classList.contains('dlh-faq__answer--open')) {
+        a.style.height = 'auto';
+      } else {
+        a.style.height = '0px';
+      }
+      a.classList.remove('dlh-faq__answer--open');
+    });
+
+    faq.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-dlh-faq-trigger]');
+      if (!trigger) return;
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+
+      faq.querySelectorAll('[data-dlh-faq-trigger][aria-expanded="true"]').forEach((t) => {
+        if (t !== trigger) close(t);
+      });
+
+      if (isOpen) {
+        close(trigger);
+      } else {
+        open(trigger);
+      }
+    });
+  })();
+</script>

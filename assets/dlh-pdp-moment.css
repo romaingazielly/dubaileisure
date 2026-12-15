@@ -491,8 +491,7 @@
   max-width: 760px;
 }
 
-.dlh-moment__scene h2,
-.dlh-moment__faq h2 {
+.dlh-moment__scene h2 {
   font-size: clamp(2rem, 3.75vw, 3.6rem);
 }
 
@@ -557,40 +556,6 @@
   line-height: 1.65;
   color: rgb(var(--color-foreground-rgb) / 0.84);
   max-width: 54ch;
-}
-
-.dlh-moment__faq h2 {
-  margin-bottom: 20px;
-}
-
-.dlh-moment__faq details {
-  scroll-margin-top: calc(var(--header-height, 0px) + 18px);
-}
-
-.dlh-moment__faq summary {
-  list-style: none;
-}
-
-.dlh-moment__faq details[open] .dlh-faq__icon {
-  background: var(--color-primary-hover);
-  color: var(--color-background);
-}
-
-.dlh-moment__faq .dlh-faq__icon svg {
-  width: 14px;
-  height: 14px;
-}
-
-.dlh-moment__faq details[open] .dlh-faq__icon svg {
-  transform: rotate(45deg);
-}
-
-.dlh-moment__faq .dlh-faq__answer-text {
-  padding-right: 24px;
-}
-
-.dlh-moment__faq .dlh-faq__sub {
-  color: var(--color-foreground);
 }
 
 /* Keep purchase and support reachable, including at the very end of the page. */
@@ -764,8 +729,7 @@ html:has(.dlh-moment__viewer[open]) {
 
 @media (max-width: 899px) {
   .dlh-moment__hero,
-  .dlh-moment__scene,
-  .dlh-moment__faq .dlh-faq__inner {
+  .dlh-moment__scene {
     grid-template-columns: minmax(0, 1fr);
     max-width: 720px;
     gap: 32px;
@@ -806,14 +770,6 @@ html:has(.dlh-moment__viewer[open]) {
 
   .dlh-moment__steps li {
     padding-inline-start: 38px;
-  }
-
-  .dlh-moment__faq .dlh-faq__sticky {
-    position: static;
-  }
-
-  .dlh-moment__faq .dlh-faq__sub {
-    max-width: 52ch;
   }
 
   .dlh-moment__bar strong {
@@ -874,10 +830,6 @@ html:has(.dlh-moment__viewer[open]) {
   }
 
   .dlh-moment__bar [data-total] {
-    font-size: 1.125rem;
-  }
-
-  .dlh-moment__faq .dlh-faq__question {
     font-size: 1.125rem;
   }
 }

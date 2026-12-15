@@ -1,0 +1,39 @@
+{%- doc -%}
+  One question of the FAQ accordion. Render it inside the `items` of 'dlh-faq'.
+
+  @param {string} question
+  @param {string} answer
+  @param {boolean} [open] - Start expanded, as the first question does
+  @param {string} [id] - Anchor, for links that jump to this question
+  @param {string} [attributes] - Theme editor attributes of the block
+
+  @example
+  {% render 'dlh-faq-item', question: question, answer: answer, open: forloop.first %}
+{%- enddoc -%}
+
+<div
+  class="dlh-faq__item"
+  data-dlh-faq-item
+  {% if id != blank %}
+    id="{{ id | escape }}"
+  {% endif %}
+  {{ attributes }}
+>
+  <button
+    type="button"
+    class="dlh-faq__question"
+    aria-expanded="{% if open %}true{% else %}false{% endif %}"
+    data-dlh-faq-trigger
+  >
+    <span>{{ question | escape }}</span>
+    <span class="dlh-faq__icon" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <line x1="7" y1="1" x2="7" y2="13"/>
+        <line x1="1" y1="7" x2="13" y2="7"/>
+      </svg>
+    </span>
+  </button>
+  <div class="dlh-faq__answer{% if open %} dlh-faq__answer--open{% endif %}" data-dlh-faq-answer>
+    <p class="dlh-faq__answer-text">{{ answer | escape }}</p>
+  </div>
+</div>
