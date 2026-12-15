@@ -2,6 +2,8 @@
   Shared by the floating button and the booking links in the footer.
   Returns an empty string when there is no WhatsApp number.
 
+  @param {string} [message] - A question about a specific experience, instead of the shop greeting
+
   @example
   {% capture whatsapp_url %}{% render 'dlh-whatsapp-url' %}{% endcapture %}
 {%- enddoc -%}
@@ -9,7 +11,7 @@
   assign phone = settings.whatsapp_button_phone | remove: '+' | remove: ' ' | remove: '-' | remove: '.' | remove: '(' | remove: ')' | strip
   if phone != blank
     echo 'https://api.whatsapp.com/send/?phone=' | append: phone
-    assign message = settings.whatsapp_button_text | strip
+    assign message = message | default: settings.whatsapp_button_text | strip
     if message != blank
       # WhatsApp reads encoded spaces more reliably than plus signs.
       assign encoded_message = message | url_encode | replace: '+', '%20'

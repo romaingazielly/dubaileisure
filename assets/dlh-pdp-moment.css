@@ -1,0 +1,917 @@
+/* The product title sits in the clear sky of the two supplied portraits. */
+.dlh-moment {
+  --moment-radius: var(--style-border-radius-buttons-primary, 14px);
+  --moment-line: rgb(var(--color-foreground-heading-rgb) / 0.24);
+  --moment-gap: clamp(36px, 5.5vw, 88px);
+  display: block;
+  font-family: var(--font-body--family);
+  line-height: 1.55;
+}
+
+.dlh-moment [hidden] {
+  display: none;
+}
+
+.dlh-moment :is(h1, h2, h3) {
+  color: var(--color-foreground-heading);
+  font: italic 600 1rem/1.08 var(--font-heading--family);
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.dlh-moment__rail {
+  width: 100%;
+  max-width: var(--dlh-content-rail-max);
+  padding-inline: var(--dlh-content-rail-pad);
+  margin-inline: auto;
+}
+
+/* Keep the transparent product header against sand, clear of the portrait. */
+.content-for-layout > .dlh-section-moment:first-child {
+  padding-block-start: calc(var(--header-height) * var(--transparent-header-offset-boolean));
+}
+
+.dlh-moment__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(390px, 1fr);
+  gap: var(--moment-gap);
+  padding-block: clamp(20px, 2.2vw, 40px) clamp(48px, 5vw, 84px);
+}
+
+.dlh-moment__cover {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  min-height: clamp(590px, 49vw, 740px);
+  overflow: hidden;
+  border-radius: clamp(18px, 2vw, 28px);
+  background: var(--color-input-background);
+}
+
+.dlh-moment__cover img,
+.dlh-moment__cover::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 54%;
+}
+
+.dlh-moment--dress .dlh-moment__cover img {
+  object-position: 51% 62%;
+}
+
+.dlh-moment__cover::before {
+  content: '';
+  z-index: 0;
+  background: linear-gradient(to bottom, rgb(252 250 247 / 0.48), transparent 36%);
+  pointer-events: none;
+}
+
+.dlh-moment h1 {
+  position: relative;
+  padding: 6.4cqw;
+  font-size: 10.45cqw;
+  line-height: 1;
+  text-wrap: unset;
+}
+
+.dlh-moment h1 span {
+  display: block;
+  color: var(--color-primary-hover);
+}
+
+.dlh-moment__photos {
+  position: absolute;
+  bottom: clamp(16px, 4cqw, 32px);
+  left: clamp(16px, 4cqw, 32px);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--moment-radius);
+  background: #fcfaf7;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-foreground-heading);
+}
+
+.dlh-moment__photos:hover {
+  color: var(--color-primary-hover);
+}
+
+.dlh-moment :focus-visible {
+  outline: 3px solid var(--color-primary-hover);
+  outline-offset: 4px;
+}
+
+.dlh-moment__booking {
+  align-self: center;
+  padding-block: 14px;
+  max-width: 620px;
+  scroll-margin-top: calc(var(--header-height, 0px) + 20px);
+}
+
+.dlh-moment__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9375rem;
+  margin-block-end: 22px;
+}
+
+.dlh-moment__booking h2 {
+  font-size: clamp(2rem, 3.25vw, 3.25rem);
+  line-height: 1.09;
+  text-wrap: pretty;
+}
+
+.dlh-moment__intro {
+  max-width: 56ch;
+  margin: 14px 0 0;
+  font-size: clamp(1rem, 1.22vw, 1.125rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.dlh-moment__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px clamp(14px, 1.5vw, 26px);
+  margin: 22px 0;
+  padding: 0 0 24px;
+  border-bottom: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.dlh-moment__facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-foreground-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dlh-moment__facts svg {
+  flex: none;
+  color: var(--color-primary-hover);
+}
+
+/* The selected package is a real Shopify variant. Sessions share the same controls. */
+.dlh-moment__form {
+  color: var(--color-foreground-heading);
+}
+
+.dlh-moment__options {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dlh-moment__options legend,
+.dlh-moment__fields label {
+  display: block;
+  padding: 0;
+  margin-bottom: 9px;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.dlh-moment__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dlh-moment__choices label,
+.dlh-moment__control,
+.dlh-moment__actions [data-cart-button] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: 1px solid var(--moment-line);
+  border-radius: var(--moment-radius);
+  background: var(--color-input-background);
+  color: var(--color-foreground-heading);
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.dlh-moment__choices label {
+  flex: 1 0 auto;
+  cursor: pointer;
+  gap: 9px;
+  padding: 12px 16px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.35;
+  transition-property: border-color;
+}
+
+/* The shared radio draws the dot. Match its colour to the label on both backgrounds. */
+.dlh-moment__choices input[type='radio'] {
+  --checkbox-size: 18px;
+  margin: 0;
+  flex: none;
+  color: inherit;
+  border: 2px solid currentColor;
+  transition: none;
+}
+
+.dlh-moment__choices label:has(input:checked) {
+  background: var(--color-selected-variant-background, #0a1c3a);
+  color: var(--color-selected-variant-text, #fcfaf7);
+  border-color: transparent;
+}
+
+.dlh-moment__choices label span {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-left: auto;
+}
+
+.dlh-moment__choices label:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* WebKit can move focus between radios with the arrow keys without setting :focus-visible. */
+.dlh-moment__choices label:focus-within,
+.dlh-moment__control:focus-within {
+  outline: 2px solid var(--color-primary-hover);
+  outline-offset: 3px;
+}
+
+.dlh-moment__choices input:focus-visible,
+.dlh-moment__control input:focus-visible {
+  outline: none;
+}
+
+.dlh-moment__control:hover,
+.dlh-moment__choices label:has(input:enabled):hover,
+.dlh-moment__actions [data-cart-button]:hover {
+  border-color: var(--color-foreground-heading);
+}
+
+.dlh-moment__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 0.84375rem;
+  color: var(--color-foreground);
+}
+
+.dlh-moment__hint svg {
+  flex: none;
+}
+
+.dlh-moment__form a:not(.button) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.dlh-moment__form a:not(.button):hover {
+  color: var(--color-primary-hover);
+}
+
+.dlh-moment__fields {
+  display: flex;
+  gap: 16px;
+  margin-block: 20px 24px;
+}
+
+.dlh-moment__date {
+  flex: 1;
+  min-width: 0;
+}
+
+.dlh-moment__control {
+  position: relative;
+}
+
+.dlh-moment__date .dlh-moment__control {
+  justify-content: flex-start;
+  padding-inline: 16px;
+  gap: 12px;
+}
+
+.dlh-moment__control svg {
+  flex: none;
+  pointer-events: none;
+}
+
+.dlh-moment__control input {
+  color: inherit;
+  min-width: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  line-height: 1.3;
+}
+
+.dlh-moment__date input {
+  flex: 1;
+  cursor: pointer;
+  width: 100%;
+  min-height: 48px;
+}
+
+.dlh-moment__control [data-date-label] {
+  flex: 1;
+  font-size: 0.9375rem;
+  pointer-events: none;
+}
+
+.dlh-moment__control :invalid ~ [data-date-label] {
+  color: var(--color-foreground);
+}
+
+.dlh-moment__control [data-date-label][hidden] + svg {
+  display: none;
+}
+
+/* On pointer input the whole field opens the system picker. Expose native segments on keyboard focus. */
+.dlh-moment__date:has([data-date-label]:not([hidden])) input:not(:focus-visible) {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+}
+
+.dlh-moment__date input:focus-visible ~ * {
+  display: none;
+}
+
+.dlh-moment__quantity input {
+  text-align: center;
+  width: 3.25em;
+  font-weight: 700;
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+}
+
+.dlh-moment__quantity input::-webkit-inner-spin-button,
+.dlh-moment__quantity input::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.dlh-moment__quantity button,
+.dlh-moment__viewer button {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  padding: 0;
+  width: 46px;
+  height: 46px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.dlh-moment__quantity button:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.dlh-moment__quantity button:hover:enabled {
+  color: var(--color-primary-hover);
+}
+
+.dlh-moment__actions {
+  display: flex;
+  gap: 10px;
+  scroll-margin-top: calc(var(--header-height, 0px) + 16px);
+}
+
+.dlh-moment .button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  font-size: 1rem;
+  line-height: 1.3;
+  font-weight: 700;
+  padding: 14px 22px;
+}
+
+.dlh-moment__actions .button {
+  flex: 1;
+}
+
+.dlh-moment__actions [data-cart-button] {
+  flex: 0 0 56px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.dlh-moment__submit [data-total]:not(:empty) {
+  border-inline-start: 1px solid rgb(255 255 255 / 0.48);
+  padding-inline-start: 12px;
+}
+
+.dlh-moment [data-total] {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dlh-moment__terms {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--color-foreground);
+  margin-top: 16px;
+}
+
+.dlh-moment__terms a {
+  margin-left: 10px;
+  color: var(--color-foreground-heading);
+  font-weight: 600;
+}
+
+.dlh-moment__error {
+  margin: 12px 0 0;
+  color: var(--color-primary-hover);
+  font-size: 0.875rem;
+}
+
+.dlh-moment .dlh-moment__quote,
+.dlh-moment__form:has([data-quote]:checked) .dlh-moment__actions > button {
+  display: none;
+}
+
+.dlh-moment__form:has([data-quote]:checked) .dlh-moment__quote {
+  display: inline-flex;
+}
+
+.dlh-moment__sold {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.dlh-moment__form[aria-busy="true"] {
+  cursor: progress;
+}
+
+.dlh-moment__form[aria-busy="true"] .dlh-moment__actions {
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+/* The shop's wide product image accompanies the itinerary. */
+.dlh-moment__story,
+.dlh-moment__faq {
+  padding-block: clamp(52px, 6vw, 96px);
+}
+
+.dlh-moment__scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--moment-gap);
+  align-items: center;
+}
+
+.dlh-moment__scene--text {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+}
+
+.dlh-moment__scene h2,
+.dlh-moment__faq h2 {
+  font-size: clamp(2rem, 3.75vw, 3.6rem);
+}
+
+.dlh-moment__scene h2 span {
+  display: block;
+  color: var(--brand-gold);
+}
+
+.dlh-moment__landscape {
+  display: block;
+  overflow: hidden;
+  border-radius: clamp(18px, 2vw, 28px);
+  cursor: zoom-in;
+}
+
+.dlh-moment__landscape img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.35;
+  object-fit: cover;
+}
+
+.dlh-moment__steps {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  counter-reset: moment;
+}
+
+.dlh-moment__steps li {
+  position: relative;
+  counter-increment: moment;
+  padding-inline-start: 50px;
+}
+
+.dlh-moment__steps li:not(:last-child) {
+  padding-bottom: 24px;
+}
+
+.dlh-moment__steps li::before {
+  content: counter(moment, decimal-leading-zero);
+  position: absolute;
+  inset: 0 auto auto 0;
+  color: var(--brand-gold);
+  font: italic 600 1.25rem/1.25 var(--font-heading--family);
+}
+
+.dlh-moment__steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: 30px auto 8px 12px;
+  border-left: 1px dashed var(--color-border);
+}
+
+.dlh-moment__steps h3 {
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+}
+
+.dlh-moment__steps p {
+  margin: 8px 0 0;
+  line-height: 1.65;
+  color: rgb(var(--color-foreground-rgb) / 0.84);
+  max-width: 54ch;
+}
+
+.dlh-moment__faq h2 {
+  margin-bottom: 20px;
+}
+
+.dlh-moment__faq details {
+  scroll-margin-top: calc(var(--header-height, 0px) + 18px);
+}
+
+.dlh-moment__faq summary {
+  list-style: none;
+}
+
+.dlh-moment__faq details[open] .dlh-faq__icon {
+  background: var(--color-primary-hover);
+  color: var(--color-background);
+}
+
+.dlh-moment__faq .dlh-faq__icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dlh-moment__faq details[open] .dlh-faq__icon svg {
+  transform: rotate(45deg);
+}
+
+.dlh-moment__faq .dlh-faq__answer-text {
+  padding-right: 24px;
+}
+
+.dlh-moment__faq .dlh-faq__sub {
+  color: var(--color-foreground);
+}
+
+/* Keep purchase and support reachable, including at the very end of the page. */
+.dlh-moment__bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: calc(var(--layer-sticky) - 1);
+  background: var(--color-background);
+  box-shadow: 0 -4px 24px rgb(var(--color-shadow-rgb) / 0.1);
+  padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.dlh-moment__bar .dlh-moment__rail {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--color-foreground-heading);
+}
+
+.dlh-moment__bar strong {
+  font: italic 600 1.375rem/1.2 var(--font-heading--family);
+  margin-right: auto;
+}
+
+.dlh-moment__bar [data-total] {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.dlh-moment__bar .button {
+  min-height: 48px;
+}
+
+body:has(.dlh-moment__bar:not([hidden])) .dlh-footer {
+  --bottom-bar: var(--dlh-booking-bar-height, 5rem);
+}
+
+/* Let the page's WhatsApp control sit alongside the bar, not over a booking control. */
+body:has(.dlh-moment__bar:not([hidden])) .dlh-wa {
+  z-index: calc(var(--layer-sticky) - 1);
+  bottom: calc((var(--dlh-booking-bar-height, 72px) - 56px + env(safe-area-inset-bottom, 0px)) / 2);
+}
+
+body:has(.dlh-wa--bottom-right) .dlh-moment__bar .dlh-moment__rail {
+  padding-right: max(var(--dlh-content-rail-pad), calc(var(--moment-chat-space) + env(safe-area-inset-right, 0px)));
+}
+
+body:has(.dlh-wa--bottom-left) .dlh-moment__bar .dlh-moment__rail {
+  padding-left: max(var(--dlh-content-rail-pad), calc(var(--moment-chat-space) + env(safe-area-inset-left, 0px)));
+}
+
+@media (max-width: 749px) {
+  body:has(.dlh-wa--hide-mobile) .dlh-moment__bar .dlh-moment__rail {
+    padding-inline: var(--dlh-content-rail-pad);
+  }
+}
+
+@media (min-width: 750px) {
+  body:has(.dlh-wa--hide-desktop) .dlh-moment__bar .dlh-moment__rail {
+    padding-inline: var(--dlh-content-rail-pad);
+  }
+}
+
+body:has(.dlh-moment__bar[hidden][data-chat-overlap]) .dlh-wa {
+  visibility: hidden;
+}
+
+/* Full-frame, swipeable photos, with native dialog focus handling. */
+html:has(.dlh-moment__viewer[open]) {
+  overflow: hidden;
+}
+
+.dlh-moment__viewer {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  background: #0a1c3a;
+  color: #fcfaf7;
+}
+
+.dlh-moment__viewer[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-block: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+}
+
+.dlh-moment__viewer [data-close] {
+  position: absolute;
+  z-index: 1;
+  inset: max(16px, env(safe-area-inset-top)) 16px auto auto;
+  background: #0a1c3a;
+  border-radius: 50%;
+}
+
+.dlh-moment__viewer :focus-visible,
+.dlh-moment__story :focus-visible {
+  outline-color: var(--brand-gold);
+}
+
+.dlh-moment__slides {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.dlh-moment__slides:focus-visible {
+  outline-offset: -3px;
+}
+
+.dlh-moment__slides img {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  scroll-snap-align: start;
+}
+
+.dlh-moment__viewer-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-variant-numeric: tabular-nums;
+  padding-top: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dlh-moment__viewer[open] {
+    animation: moment-focus 230ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes moment-focus {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1100px) {
+  .dlh-moment--balloon h1 {
+    font-size: 9.5cqw;
+  }
+}
+
+@media (max-width: 1100px) {
+  .dlh-moment__hero {
+    grid-template-columns: minmax(0, 1fr) minmax(390px, 1.05fr);
+    column-gap: 36px;
+  }
+
+  .dlh-moment__choices label {
+    padding-inline: 10px;
+    font-size: 0.875rem;
+  }
+
+  .dlh-moment__quantity button {
+    width: 42px;
+  }
+
+  .dlh-moment__scene .dlh-moment__landscape img {
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 899px) {
+  .dlh-moment__hero,
+  .dlh-moment__scene,
+  .dlh-moment__faq .dlh-faq__inner {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 720px;
+    gap: 32px;
+    padding-inline: var(--dlh-content-rail-pad);
+  }
+
+  .dlh-moment__hero {
+    padding-top: 14px;
+    gap: 24px;
+  }
+
+  .dlh-moment__cover {
+    min-height: 0;
+    aspect-ratio: 1 / 1.1;
+  }
+
+  .dlh-moment__booking {
+    padding: 0;
+    max-width: none;
+  }
+
+  .dlh-moment__booking h2 {
+    font-size: clamp(1.75rem, 7.5vw, 2.625rem);
+  }
+
+  .dlh-moment__price {
+    margin-bottom: 16px;
+  }
+
+  .dlh-moment__facts {
+    margin-block: 18px;
+    padding-bottom: 20px;
+  }
+
+  .dlh-moment__scene .dlh-moment__landscape img {
+    aspect-ratio: 1.48;
+  }
+
+  .dlh-moment__steps li {
+    padding-inline-start: 38px;
+  }
+
+  .dlh-moment__faq .dlh-faq__sticky {
+    position: static;
+  }
+
+  .dlh-moment__faq .dlh-faq__sub {
+    max-width: 52ch;
+  }
+
+  .dlh-moment__bar strong {
+    display: none;
+  }
+
+  .dlh-moment__bar .dlh-moment__rail {
+    gap: 16px;
+  }
+
+  .dlh-moment__bar .button {
+    flex: 1;
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dlh-moment__cover {
+    aspect-ratio: 1 / 1.14;
+  }
+
+  .dlh-moment__choices label {
+    padding-inline: 10px;
+    gap: 7px;
+  }
+
+  .dlh-moment__choices input[type='radio'] {
+    --checkbox-size: 16px;
+  }
+
+  .dlh-moment__fields {
+    gap: 10px;
+    margin-block: 18px 20px;
+  }
+
+  .dlh-moment__date .dlh-moment__control {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .dlh-moment__control [data-date-label] {
+    font-size: 0.875rem;
+  }
+
+  .dlh-moment__date .dlh-moment__control svg:last-child {
+    display: none;
+  }
+
+  .dlh-moment__quantity input {
+    width: 2.25em;
+  }
+
+  .dlh-moment__actions .button,
+  .dlh-moment__bar .button {
+    font-size: 0.9375rem;
+    gap: 9px;
+    padding-inline: 12px;
+  }
+
+  .dlh-moment__bar [data-total] {
+    font-size: 1.125rem;
+  }
+
+  .dlh-moment__faq .dlh-faq__question {
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-width: 374px) {
+  .dlh-moment__bar .dlh-moment__rail {
+    gap: 10px;
+  }
+
+  .dlh-moment--balloon .dlh-moment__choices label {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    padding-inline: 16px;
+  }
+
+  .dlh-moment--dress .dlh-moment__choices {
+    gap: 6px;
+  }
+
+  .dlh-moment--dress .dlh-moment__choices label {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+
+  .dlh-moment__fields {
+    flex-wrap: wrap;
+  }
+
+  .dlh-moment__date {
+    flex-basis: 100%;
+  }
+
+  .dlh-moment__bar .svg-wrapper,
+  .dlh-moment__actions .svg-wrapper {
+    display: none;
+  }
+}

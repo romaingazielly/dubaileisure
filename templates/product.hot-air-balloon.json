@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "dlh-pdp-moment",
+      "settings": {
+        "experience": "balloon"
+      }
+    }
+  },
+  "order": ["main"]
+}

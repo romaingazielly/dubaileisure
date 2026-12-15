@@ -1,0 +1,176 @@
+{%- doc -%}
+  Date and options for the balloon flight and the portrait session.
+  @param {object} product
+  @param {object} variant - Initially available variant
+  @param {string} experience - balloon or dress
+  @param {string} copy - Section translation prefix
+  @param {string} contact - Experience-specific support link
+  @param {string} whatsapp - Empty when chat is not configured
+{%- enddoc -%}
+
+{%- liquid
+  assign common = 'sections.dlh-pdp-moment.'
+  assign form_id = 'MomentForm-' | append: section.id
+  assign min_quantity = variant.quantity_rule.min | default: 1
+  assign total = variant.price | times: min_quantity
+  assign lead_time = section.settings.lead_days | default: 1 | times: 86400
+  assign first_day = 'now' | date: '%s' | plus: lead_time | date: '%Y-%m-%d'
+  assign checkout_url = routes.root_url | append: '/checkout' | replace: '//', '/'
+  assign book_label = copy | append: 'book' | t
+  assign date_label = copy | append: 'date' | t
+  assign question = copy | append: 'question_link' | t
+-%}
+
+{%- if product.available -%}
+  {% form 'product', product, id: form_id, class: 'dlh-moment__form' %}
+    {%- unless product.has_only_default_variant -%}
+      <fieldset class="dlh-moment__options">
+        <legend>{{ copy | append: 'choose' | t | escape }}</legend>
+        <div class="dlh-moment__choices">
+          {%- for option in product.variants -%}
+            <label>
+              <input
+                type="radio"
+                name="id"
+                value="{{ option.id }}"
+                data-price="{{ option.price }}"
+                data-min="{{ option.quantity_rule.min | default: 1 }}"
+                data-step="{{ option.quantity_rule.increment | default: 1 }}"
+                data-max="{{ option.quantity_rule.max }}"
+                {% if option.id == variant.id %}checked{% endif %}
+                {% unless option.available %}disabled{% endunless %}
+              >
+              {{ option.title | remove: ' – Adulto' | remove: ' – Adulte' | remove: ' – Adult' | escape }}
+              <span>
+                {% if option.available %}
+                  {%- render 'dlh-money', amount: option.price -%}
+                {% else %}
+                  {{- 'products.product.sold_out' | t -}}
+                {% endif %}
+              </span>
+            </label>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+      {%- if experience == 'balloon' and product.variants.size > 1 -%}
+        {%- if section.settings.deluxe_details != blank -%}
+          <p class="dlh-moment__hint">{{ section.settings.deluxe_details | escape }}</p>
+        {%- elsif contact != blank -%}
+          {%- assign compare_message = copy | append: 'compare_message' | t -%}
+          {%- capture compare_url -%}{%- render 'dlh-whatsapp-url', message: compare_message -%}{%- endcapture -%}
+          <a href="{{ compare_url | default: contact | escape }}" class="dlh-moment__hint"{% if whatsapp != blank %} target="_blank" rel="noopener"{% endif %}>
+            {%- if whatsapp != blank -%}
+              <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-wa"/></svg>
+            {%- endif -%}
+            {{ copy | append: 'compare' | t | escape }}
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+    {%- else -%}
+      <input type="hidden" name="id" value="{{ variant.id }}" data-price="{{ variant.price }}"
+        data-min="{{ min_quantity }}" data-step="{{ variant.quantity_rule.increment | default: 1 }}" data-max="{{ variant.quantity_rule.max }}">
+    {%- endunless -%}
+
+    {%- if experience == 'dress' and product.has_only_default_variant and contact != blank -%}
+      {%- comment -%}Duo and group rates have no Shopify variant. Ask for a quote instead of charging the solo rate.{%- endcomment -%}
+      <fieldset class="dlh-moment__options">
+        <legend>{{ copy | append: 'choose' | t }}</legend>
+        <div class="dlh-moment__choices">
+          {%- assign sessions = 'solo,duo,group' | split: ',' -%}
+          {%- for session_type in sessions -%}
+            <label>
+              <input type="radio" name="properties[Session]" value="{{ session_type | capitalize }}"
+                {% if forloop.first %}checked{% else %}data-quote="{{ copy | append: session_type | append: '_message' | t | escape }}"{% endif %}>
+              {{ copy | append: session_type | t | escape }}
+            </label>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+      <p class="dlh-moment__hint dlh-moment__quote">{{ copy | append: 'quote_hint' | t }}</p>
+    {%- endif -%}
+
+    <div class="dlh-moment__fields">
+      <div class="dlh-moment__date">
+        <label for="{{ form_id }}-date">{{ date_label | escape }}</label>
+        <div class="dlh-moment__control">
+          <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-cal"/></svg>
+          <input
+            id="{{ form_id }}-date" name="properties[Date]" type="date" required
+            min="{{ first_day }}"
+            aria-describedby="{{ form_id }}-error"
+          >
+          <span data-date-label hidden>{{ common | append: 'select_date' | t }}</span>
+          <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
+        </div>
+      </div>
+      {%- if experience == 'balloon' -%}
+        <div class="dlh-moment__quantity">
+          <label for="{{ form_id }}-quantity">{{ copy | append: 'adults' | t }}</label>
+          <div class="dlh-moment__control">
+            <button type="button" data-step-down aria-label="{{ 'accessibility.decrease_quantity' | t | escape }}" disabled>
+              <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
+            </button>
+            <input id="{{ form_id }}-quantity" type="number" name="quantity" required inputmode="numeric"
+              value="{{ min_quantity }}" min="{{ min_quantity }}" step="{{ variant.quantity_rule.increment | default: 1 }}"
+              {% if variant.quantity_rule.max %}max="{{ variant.quantity_rule.max }}"{% endif %}>
+            <button type="button" data-step-up aria-label="{{ 'accessibility.increase_quantity' | t | escape }}">
+              <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
+            </button>
+          </div>
+        </div>
+      {%- else -%}
+        <input type="hidden" name="quantity" value="{{ min_quantity }}">
+      {%- endif -%}
+    </div>
+
+    <div class="dlh-moment__actions"
+      data-currency="{{ cart.currency.iso_code | escape }}"
+      data-format="{% render 'dlh-money', format_only: true %}"
+      data-product-id="{{ product.id }}"
+      data-checkout="{{ checkout_url }}"
+      data-cart="{{ routes.cart_url }}"
+      data-error="{{ common | append: 'error' | t | escape }}"
+      data-missing="{{ common | append: 'missing_date' | t | escape }}"
+    >
+      <button type="submit" class="button dlh-moment__submit" data-buy>
+        {{ book_label | escape }}
+        <span aria-live="polite" data-total>{% render 'dlh-money', amount: total %}</span>
+        <span class="svg-wrapper">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+      </button>
+      <button type="submit" data-cart-button aria-label="{{ 'products.product.add_to_cart' | t | escape }}" title="{{ 'products.product.add_to_cart' | t | escape }}">
+        <svg width="22" height="22" aria-hidden="true"><use href="#dlh-ico-cart"/></svg>
+      </button>
+      {%- if experience == 'dress' and contact != blank -%}
+        <a class="button dlh-moment__quote" href="{{ contact | escape }}" data-quote-link{% if whatsapp != blank %} target="_blank" rel="noopener"{% endif %}>
+          {%- if whatsapp != blank -%}
+            <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-wa"/></svg>
+          {%- endif -%}
+          {{ copy | append: 'quote' | t }}
+          <span class="svg-wrapper">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+    <p class="dlh-moment__error" id="{{ form_id }}-error" role="alert" hidden></p>
+    <div class="dlh-moment__terms">
+      <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-shield"/></svg>
+      {{ copy | append: 'note' | t | escape }}
+      <a href="#moment-{{ section.id }}-1" data-terms>{{ question | escape }}</a>
+    </div>
+  {% endform %}
+
+  <div class="dlh-moment__bar" style="--moment-chat-space: {{ settings.whatsapp_button_offset_side | default: 20 | plus: 72 }}px" hidden>
+    <div class="dlh-moment__rail">
+      <strong>{{ product.title | escape }}</strong>
+      <span data-total>{% render 'dlh-money', amount: total %}</span>
+      <a class="button" href="#booking-{{ section.id }}" data-booking-link>
+        <span data-bar-label>{{ book_label | escape }}</span>
+        <span class="svg-wrapper">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+      </a>
+    </div>
+  </div>
+{%- else -%}
+  <p class="dlh-moment__sold">{{ 'products.product.sold_out' | t }}</p>
+  {%- if contact != blank -%}
+    <a class="button dlh-moment__contact" href="{{ contact | escape }}">{{ common | append: 'contact' | t }}</a>
+  {%- endif -%}
+{%- endif -%}

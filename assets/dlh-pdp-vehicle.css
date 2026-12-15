@@ -1007,39 +1007,17 @@
   background: #fff;
 }
 
-.dlh-pv__addon input[type="checkbox"] {
-  display: none;
+.dlh-pv__addon:has(input:focus-visible) {
+  outline: 2px solid var(--brand-red, #b11c3d);
+  outline-offset: 3px;
 }
 
-.dlh-pv__addon-check {
+.dlh-pv__addon input[type='checkbox'] {
+  --checkbox-size: 20px;
   align-self: flex-start;
-  width: 20px;
-  height: 20px;
   margin-right: calc(20px * 2 / 3 * 4 / 5);
   border-radius: 6px;
-  border: 1.5px solid var(--border-strong, rgba(10,28,58,.30));
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all .15s;
-}
-
-.dlh-pv__addon.is-active .dlh-pv__addon-check {
-  background: var(--brand-navy, #0a1c3a);
-  border-color: var(--brand-navy, #0a1c3a);
-  color: #fff;
-}
-
-.dlh-pv__addon-check svg {
-  width: 12px;
-  height: 12px;
-  opacity: 0;
-  transition: opacity .15s;
-}
-
-.dlh-pv__addon.is-active .dlh-pv__addon-check svg {
-  opacity: 1;
 }
 
 .dlh-pv__addon-body {

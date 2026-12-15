@@ -443,14 +443,9 @@
     transition: border-color 0.2s ease, background-color 0.2s ease;
   }
 
-  .facets .checkbox:not(.checkbox--disabled):hover .icon-checkmark {
+  .facets .checkbox:hover .checkbox__input:enabled:not(:checked) + .checkbox__label .icon-checkmark {
     border-color: rgb(var(--color-foreground-rgb) / var(--opacity-40-60));
     background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
-  }
-
-  /* Hover state for checked checkboxes - targeting via adjacent sibling */
-  .facets .checkbox:not(.checkbox--disabled):hover .checkbox__input:checked + .checkbox__label .icon-checkmark {
-    background-color: rgb(var(--color-foreground-rgb) / var(--opacity-85));
   }
 
   .facets .checkbox:not(.checkbox--disabled):hover .checkbox__label-text {

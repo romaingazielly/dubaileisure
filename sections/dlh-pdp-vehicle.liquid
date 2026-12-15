@@ -329,9 +329,6 @@
             {%- for block in addon_blocks -%}
               <label class="dlh-pv__addon" data-addon {{ block.shopify_attributes }}>
                 <input type="checkbox" name="properties[{{ block.settings.name }}]" value="Yes">
-                <span class="dlh-pv__addon-check">
-                  <svg width="12" height="12"><use href="#dlh-ico-check"/></svg>
-                </span>
                 <span class="dlh-pv__addon-body">
                   <span class="dlh-pv__addon-title">
                     <b>{{ block.settings.name }}</b>

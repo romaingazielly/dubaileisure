@@ -57,7 +57,7 @@ select {
   border-radius: var(--style-border-radius-inputs);
 }
 
-input:hover,
+input:not(:where([type='radio'], [type='checkbox'])):hover,
 textarea:hover {
   background-color: var(--color-input-hover-background);
 }
@@ -2796,14 +2796,13 @@ form.payment-terms {
     outline-offset: var(--focus-outline-offset);
   }
 
-  &:checked + .checkbox__label .icon-checkmark {
-    background-color: var(--color-foreground);
-    border-color: var(--color-foreground);
-  }
-
   &:disabled + .checkbox__label .icon-checkmark {
     background-color: var(--input-disabled-background-color);
     border-color: var(--input-disabled-border-color);
+  }
+
+  &:disabled + .checkbox__label .icon-checkmark path {
+    stroke: var(--input-disabled-text-color);
   }
 }
 
@@ -2832,7 +2831,8 @@ form.payment-terms {
 }
 
 .checkbox .icon-checkmark path {
-  stroke: var(--color-background);
+  stroke: var(--color-selected-variant-text);
+  stroke-width: 2.5;
   opacity: var(--checkbox-path-opacity);
   transition: opacity var(--animation-speed) var(--animation-easing);
 }
@@ -2861,13 +2861,13 @@ form.payment-terms {
 /* Radio buttons */
 input[type='radio'] {
   border-radius: var(--style-border-radius-50);
+  color: var(--color-foreground-heading);
   background: transparent;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 :where(input[type='radio']):checked {
-  border-color: var(--color-foreground);
-  background: var(--color-background);
+  border-color: currentColor;
 }
 
 :where(input[type='radio']):checked::after {
@@ -2878,9 +2878,8 @@ input[type='radio'] {
   transform: translate(-50%, -50%);
   width: calc(var(--checkbox-size) / 2);
   height: calc(var(--checkbox-size) / 2);
-  background: var(--color-foreground);
+  background: currentColor;
   border-radius: var(--style-border-radius-50);
-  transition: background 0.2s ease;
 }
 
 :where(input[type='radio']):disabled {
@@ -2890,21 +2889,12 @@ input[type='radio'] {
 }
 
 :where(input[type='radio']):disabled:checked::after {
-  background: var(--input-disabled-background-color);
+  background: var(--input-disabled-text-color);
 }
 
-:where(input[type='radio']):not(:disabled):hover {
+:where(input[type='radio'], input[type='checkbox']):not(:disabled, :checked):hover {
   border-color: rgb(var(--color-foreground-rgb) / var(--opacity-40-60));
   background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
-}
-
-:where(input[type='radio']):not(:disabled):hover:checked {
-  border-color: var(--color-foreground);
-  background-color: var(--color-background);
-}
-
-:where(input[type='radio']):not(:disabled):hover:checked::after {
-  background: rgb(var(--color-foreground-rgb) / var(--opacity-85));
 }
 
 /* Checkboxes */
@@ -2914,9 +2904,11 @@ input[type='radio'] {
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-:where(input[type='checkbox']):checked {
-  background-color: var(--color-foreground);
-  border-color: var(--color-foreground);
+/* Use the same opaque fill and tick for the native and SVG versions. */
+:where(input[type='checkbox']):checked,
+.checkbox__input:enabled:checked + .checkbox__label .icon-checkmark {
+  background-color: var(--color-selected-variant-background);
+  border-color: var(--color-foreground-heading);
 }
 
 :where(input[type='checkbox']):checked::after {
@@ -2927,21 +2919,11 @@ input[type='radio'] {
   transform: translate(-50%, -50%);
   width: var(--checkbox-size);
   height: var(--checkbox-size);
-  background-color: var(--color-background);
-  mask-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.75439 10.7485L7.68601 14.5888C7.79288 14.7288 7.84632 14.7988 7.91174 14.8242C7.96907 14.8466 8.03262 14.8469 8.09022 14.8253C8.15596 14.8007 8.21026 14.7314 8.31886 14.5927L15.2475 5.74658' stroke='black' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-color: var(--color-selected-variant-text);
+  mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 10.5 8 14.5 15.5 5.5' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   mask-size: contain;
   mask-repeat: no-repeat;
   mask-position: center;
-}
-
-:where(input[type='checkbox']):not(:disabled):hover {
-  border-color: rgb(var(--color-foreground-rgb) / var(--opacity-40-60));
-  background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
-}
-
-:where(input[type='checkbox']):not(:disabled):hover:checked {
-  border-color: var(--color-foreground);
-  background-color: rgb(var(--color-foreground-rgb) / var(--opacity-85));
 }
 
 :where(input[type='checkbox']):disabled {
@@ -2952,6 +2934,22 @@ input[type='radio'] {
 
 :where(input[type='checkbox']):disabled:checked::after {
   background-color: var(--input-disabled-text-color);
+}
+
+/* System colours can erase background-painted dots and ticks. */
+@media (forced-colors: active) {
+  input[type='radio'],
+  input[type='checkbox'] {
+    appearance: auto;
+  }
+
+  :where(input[type='radio'], input[type='checkbox']):checked::after {
+    content: none;
+  }
+
+  .checkbox .icon-checkmark path {
+    stroke: CanvasText;
+  }
 }
 
 /* Shared styles for radio buttons and checkboxes */

@@ -30,9 +30,11 @@
   U+0100-0151, U+0154-0177, U+0179-200F, U+2070-20AB, U+20AD-20C2, U+20C4-2121, U+2123-218F, U+2194-2211, U+2216-FFFF
 {%- endcapture -%}
 
+/* Keep the versioned font files relative to this stylesheet. This also reuses
+   the same-origin preloads on Shopify's HTTP development server. */
 @font-face {
   font-family: 'Kufam';
-  src: url('{{ "Kufam-latin.woff2" | asset_url }}') format('woff2');
+  src: url('{{ "Kufam-latin.woff2" | asset_url | split: "/" | last }}') format('woff2');
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
@@ -41,7 +43,7 @@
 
 @font-face {
   font-family: 'Kufam';
-  src: url('{{ "Kufam-Italic-latin.woff2" | asset_url }}') format('woff2');
+  src: url('{{ "Kufam-Italic-latin.woff2" | asset_url | split: "/" | last }}') format('woff2');
   font-weight: 400 900;
   font-style: italic;
   font-display: swap;
@@ -50,7 +52,7 @@
 
 @font-face {
   font-family: 'Kufam';
-  src: url('{{ "Kufam.woff2" | asset_url }}') format('woff2');
+  src: url('{{ "Kufam.woff2" | asset_url | split: "/" | last }}') format('woff2');
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
@@ -59,7 +61,7 @@
 
 @font-face {
   font-family: 'Kufam';
-  src: url('{{ "Kufam-Italic.woff2" | asset_url }}') format('woff2');
+  src: url('{{ "Kufam-Italic.woff2" | asset_url | split: "/" | last }}') format('woff2');
   font-weight: 400 900;
   font-style: italic;
   font-display: swap;

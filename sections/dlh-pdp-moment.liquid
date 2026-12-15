@@ -1,0 +1,564 @@
+{%- liquid
+  assign experience = section.settings.experience
+  if experience == 'auto'
+    if product.handle == 'hot-air-balloon-dubai'
+      assign experience = 'balloon'
+    else
+      assign experience = 'dress'
+    endif
+  endif
+  assign copy = 'sections.dlh-pdp-moment.' | append: experience | append: '_'
+  assign photo_setting = experience | append: '_photo'
+  assign intro_setting = experience | append: '_intro'
+  assign cover = section.settings[photo_setting]
+  assign cover_alt = copy | append: 'cover_alt' | t
+  assign intro = copy | append: 'intro' | t
+  assign variant = product.selected_or_first_available_variant
+  if variant.available == false and product.available
+    assign variant = product.first_available_variant
+  endif
+  assign from_price = product.variants | where: 'available' | map: 'price' | sort | first | default: product.price_min
+  assign from_label = 'sections.dlh-pdp-moment.from' | t
+  assign contact_message = copy | append: 'message' | t
+  capture whatsapp
+    render 'dlh-whatsapp-url', message: contact_message
+  endcapture
+  assign contact = whatsapp | default: pages.contact.url
+  assign photos = product.images
+  if experience == 'balloon'
+    assign cover_url = 'dlh-balloon-sunrise.webp' | asset_url
+    assign cover_width = 1000
+    assign cover_height = 1500
+    assign icons = 'clock,pickup,award' | split: ','
+  else
+    assign cover_url = 'dlh-flying-dress.webp' | asset_url
+    assign cover_width = 1024
+    assign cover_height = 1280
+    assign icons = 'dress,camera,cancel' | split: ','
+  endif
+  if cover != blank
+    assign cover_url = cover | image_url: width: 1800
+    assign cover_alt = cover.alt | default: cover_alt
+    assign cover_width = cover.width
+    assign cover_height = cover.height
+  endif
+-%}
+
+{{ 'dlh-pdp-moment.css' | asset_url | stylesheet_tag }}
+{{ 'dlh-faq.css' | asset_url | stylesheet_tag }}
+<script type="module" src="{{ 'dlh-pdp-moment.js' | asset_url }}"></script>
+<script type="application/ld+json">{{ product | structured_data }}</script>
+{% render 'dlh-pdp-icons' %}
+
+<dlh-moment class="dlh-moment dlh-moment--{{ experience }} color-scheme-1">
+  <div class="dlh-moment__rail dlh-moment__hero">
+    <header class="dlh-moment__cover">
+      {%- if cover != blank -%}
+        {{
+          cover | image_url: width: 1800 | image_tag:
+            widths: '480, 720, 960, 1200, 1500, 1800',
+            sizes: '(max-width: 899px) 100vw, (max-width: 1520px) 52vw, 740px',
+            loading: 'eager', fetchpriority: 'high', alt: cover_alt
+        }}
+      {%- else -%}
+        <img src="{{ cover_url }}" width="{{ cover_width }}" height="{{ cover_height }}" alt="{{ cover_alt | escape }}" fetchpriority="high">
+      {%- endif -%}
+      <h1>
+        {{ copy | append: 'title' | t | escape }}
+        <span>{{ copy | append: 'accent' | t | escape }}</span>
+      </h1>
+      <a href="{{ cover_url }}" class="dlh-moment__photos" data-view-photo="0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="3" width="15" height="15" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12M6 15l4-4 3 3 4-5 4 4"/><circle cx="10.5" cy="7.5" r="1"/>
+        </svg>
+        {{ 'sections.dlh-pdp-moment.photos' | t | escape }}
+      </a>
+    </header>
+
+    <div class="dlh-moment__booking" id="booking-{{ section.id }}">
+      <div class="dlh-moment__price">
+        {%- render 'dlh-price-pill', amount: from_price, label: from_label -%}
+        <span>{{ copy | append: 'unit' | t | escape }}</span>
+      </div>
+      <h2>{{ copy | append: 'promise' | t | escape }}</h2>
+      <p class="dlh-moment__intro">{{ section.settings[intro_setting] | default: intro | escape }}</p>
+
+      <ul class="dlh-moment__facts" role="list">
+        {%- for icon in icons -%}
+          <li>
+            <svg width="22" height="22" aria-hidden="true"><use href="#dlh-ico-{{ icon }}"/></svg>
+            {{ copy | append: 'fact_' | append: forloop.index | t | escape }}
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {% render 'dlh-moment-booking',
+        product: product, variant: variant, experience: experience, copy: copy,
+        contact: contact, whatsapp: whatsapp
+      %}
+    </div>
+  </div>
+
+  <section class="dlh-moment__story color-scheme-5">
+    <div class="dlh-moment__rail dlh-moment__scene{% if photos == blank %} dlh-moment__scene--text{% endif %}">
+      <div>
+        <h2>
+          {{ copy | append: 'story' | t | escape }}
+          <span>{{ copy | append: 'story_accent' | t | escape }}</span>
+        </h2>
+        <ol class="dlh-moment__steps">
+          {%- for i in (1..3) -%}
+            <li>
+              <h3>{{ copy | append: 'step_' | append: i | t | escape }}</h3>
+              <p>{{ copy | append: 'detail_' | append: i | t | escape }}</p>
+            </li>
+          {%- endfor -%}
+        </ol>
+      </div>
+      {%- if photos != blank -%}
+        {%- assign landscape_alt = copy | append: 'landscape_alt' | t -%}
+        {%- assign landscape_alt = photos.first.alt | default: landscape_alt -%}
+        <a class="dlh-moment__landscape" data-view-photo="1" href="{{ photos.first | image_url: width: 2000 }}">
+          {{
+            photos.first | image_url: width: 1500 | image_tag:
+              widths: '400, 600, 800, 1080, 1500',
+              sizes: '(max-width: 899px) 100vw, (max-width: 1520px) 52vw, 740px',
+              loading: 'lazy', alt: landscape_alt
+          }}
+        </a>
+      {%- endif -%}
+    </div>
+  </section>
+
+  <section class="dlh-moment__faq color-scheme-2">
+    <div class="dlh-faq__inner">
+      <div class="dlh-faq__sticky">
+        <h2 class="dlh-faq__heading">
+          {{ copy | append: 'faq' | t | escape }}
+          <span class="dlh-faq__heading-accent">{{ copy | append: 'faq_accent' | t | escape }}</span>
+        </h2>
+        <p class="dlh-faq__sub">{{ copy | append: 'help' | t | escape }}</p>
+        {%- if contact != blank -%}
+          <a class="button dlh-moment__contact" href="{{ contact | escape }}"{% if whatsapp != blank %} target="_blank" rel="noopener"{% endif %}>
+            {%- if whatsapp != blank -%}
+              <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-wa"/></svg>
+              {{ 'sections.dlh-pdp-moment.whatsapp' | t }}
+            {%- else -%}
+              {{ 'sections.dlh-pdp-moment.contact' | t }}
+            {%- endif -%}
+          </a>
+        {%- endif -%}
+      </div>
+      <div class="dlh-faq__list">
+        {%- for i in (1..5) -%}
+          <details
+            class="dlh-faq__item{% if forloop.first %} dlh-faq__item--first{% endif %}"
+            id="moment-{{ section.id }}-{{ i }}"
+          >
+            <summary class="dlh-faq__question">
+              {{ copy | append: 'question_' | append: i | t | escape }}
+              <span class="dlh-faq__icon" aria-hidden="true">{{ 'icon-plus.svg' | inline_asset_content }}</span>
+            </summary>
+            <p class="dlh-faq__answer-text">{{ copy | append: 'answer_' | append: i | t | escape }}</p>
+          </details>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+
+  <dialog class="dlh-moment__viewer" aria-label="{{ product.title | escape }}">
+    <button type="button" data-close aria-label="{{ 'accessibility.close_dialog' | t | escape }}" autofocus>
+      <svg width="24" height="24" aria-hidden="true"><use href="#dlh-ico-x"/></svg>
+    </button>
+    <div class="dlh-moment__slides" tabindex="0" role="group" aria-label="{{ 'sections.dlh-pdp-moment.photos' | t | escape }}">
+      <img src="{{ cover_url }}" width="{{ cover_width }}" height="{{ cover_height }}" alt="{{ cover_alt | escape }}" loading="lazy">
+      {%- for image in photos -%}
+        {%- assign alt = image.alt | default: product.title -%}
+        {%- if forloop.first -%}{%- assign alt = landscape_alt -%}{%- endif -%}
+        {{ image | image_url: width: 2000 | image_tag: loading: 'lazy', alt: alt }}
+      {%- endfor -%}
+    </div>
+    {%- if photos != blank -%}
+      <div class="dlh-moment__viewer-nav">
+        <button type="button" data-prev aria-label="{{ 'sections.dlh-pdp-moment.previous' | t | escape }}">
+          <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-chevl"/></svg>
+        </button>
+        <span aria-live="polite"><span data-index>1</span> / {{ photos.size | plus: 1 }}</span>
+        <button type="button" data-next aria-label="{{ 'sections.dlh-pdp-moment.next' | t | escape }}">
+          <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-chevr"/></svg>
+        </button>
+      </div>
+    {%- endif -%}
+  </dialog>
+</dlh-moment>
+
+{% schema %}
+{
+  "name": "Desert moments",
+  "tag": "div",
+  "class": "dlh-section-moment",
+  "enabled_on": {
+    "templates": [
+      "product"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "experience",
+      "label": "Experience",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Match the current product"
+        },
+        {
+          "value": "balloon",
+          "label": "Hot Air Balloon Dubai"
+        },
+        {
+          "value": "dress",
+          "label": "Flying Dress Photoshoot"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "paragraph",
+      "content": "Leave the images and introductions blank to use the original portraits and translated copy."
+    },
+    {
+      "type": "range",
+      "id": "lead_days",
+      "label": "Days before the first selectable date",
+      "min": 0,
+      "max": 14,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Hot Air Balloon Dubai"
+    },
+    {
+      "type": "image_picker",
+      "id": "balloon_photo",
+      "label": "Balloon portrait",
+      "info": "Use a photo with clear sky above the balloons."
+    },
+    {
+      "type": "textarea",
+      "id": "balloon_intro",
+      "label": "Flight introduction"
+    },
+    {
+      "type": "text",
+      "id": "deluxe_details",
+      "label": "What does Deluxe include?",
+      "info": "Leave blank to show a link to ask the team."
+    },
+    {
+      "type": "header",
+      "content": "Flying Dress Photoshoot"
+    },
+    {
+      "type": "image_picker",
+      "id": "dress_photo",
+      "label": "Flying Dress portrait",
+      "info": "Use a photo with clear sky above the dress."
+    },
+    {
+      "type": "textarea",
+      "id": "dress_intro",
+      "label": "Shoot introduction"
+    }
+  ],
+  "locales": {
+    "en": {
+      "from": "From",
+      "photos": "View photos",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "select_date": "Select a date",
+      "missing_date": "Choose a date to continue.",
+      "error": "We couldn’t confirm that the item was added. Check your cart before trying again.",
+      "whatsapp": "Chat on WhatsApp",
+      "contact": "Contact our team",
+      "balloon_title": "Hot Air Balloon",
+      "balloon_accent": "Dubai",
+      "balloon_cover_alt": "A couple looking out from a balloon basket over the Dubai desert at sunrise",
+      "balloon_landscape_alt": "Hot air balloons drifting over sunlit sand dunes",
+      "balloon_unit": "per adult",
+      "balloon_promise": "Sunrise above the dunes",
+      "balloon_intro": "The burner falls silent. Below you, the dunes turn from pink to gold and the shadow of your balloon slips across the sand.",
+      "balloon_fact_1": "40–70 min in the air",
+      "balloon_fact_2": "Hotel pickup",
+      "balloon_fact_3": "Flight certificate",
+      "balloon_choose": "Choose your flight",
+      "balloon_compare": "Ask what Deluxe includes",
+      "balloon_compare_message": "Hello! What does the Deluxe sunrise balloon flight include compared with Standard?",
+      "balloon_message": "Hello! I have a question about the sunrise balloon flight in Dubai.",
+      "balloon_date": "Preferred flight date",
+      "balloon_adults": "Adults",
+      "balloon_book": "Book your flight",
+      "balloon_note": "Secure checkout",
+      "balloon_question_link": "Who can fly?",
+      "balloon_story": "From hotel pickup",
+      "balloon_story_accent": "to sunrise.",
+      "balloon_step_1": "Before dawn",
+      "balloon_detail_1": "We pick you up at your Dubai hotel. Have tea, coffee or water as the crew prepares the balloon.",
+      "balloon_step_2": "At first light",
+      "balloon_detail_2": "Drift 2,000 to 4,000 feet above the desert. Watch for wildlife in the folds of the dunes as the light changes.",
+      "balloon_step_3": "Back on the sand",
+      "balloon_detail_3": "Take home a flight certificate and a camera roll full of desert views you can only get from above.",
+      "balloon_faq": "Before",
+      "balloon_faq_accent": "you fly",
+      "balloon_help": "Flying with a child or staying outside central Dubai? Our local team can check the details before you book.",
+      "balloon_question_1": "Who can take part in the flight?",
+      "balloon_answer_1": "Guests under 5 or over 80 cannot fly. The flight is unsuitable after the third month of pregnancy. Restrictions also apply to heart, back or neck conditions and recent surgery. Check with our team before booking if any of these apply.",
+      "balloon_question_2": "Is the hotel transfer part of the 40–70 minutes?",
+      "balloon_answer_2": "The 40–70 minutes are time in the air. Allow extra time for hotel pickup, refreshments and preparations before takeoff.",
+      "balloon_question_3": "Where will you pick me up?",
+      "balloon_answer_3": "Pickup from hotels within Dubai city is included. Share your hotel name with our team to check the pickup time for your date.",
+      "balloon_question_4": "Can I book a flight for my child?",
+      "balloon_answer_4": "The fares shown here are for adults. For a child aged 5 or above, ask our team to confirm eligibility and the fare before you book.",
+      "balloon_question_5": "What if my plans change?",
+      "balloon_answer_5": "If you may need to change or cancel a flight, check the terms for your date with our team before you pay.",
+      "dress_title": "Flying Dress",
+      "dress_accent": "Photoshoot",
+      "dress_cover_alt": "A long red gown caught in the breeze on a Dubai dune",
+      "dress_landscape_alt": "The train of a red flying dress against the sand and a clear blue sky",
+      "dress_unit": "for a solo shoot",
+      "dress_promise": "Your portrait in the Red Dunes",
+      "dress_intro": "You turn. The wind lifts the train into a wave of colour over the sand.",
+      "dress_fact_1": "Dress provided",
+      "dress_fact_2": "Photos and videos in 48h",
+      "dress_fact_3": "Free cancellation up to 24h before",
+      "dress_choose": "Who’s in the shoot?",
+      "dress_solo": "Solo",
+      "dress_duo": "Duo",
+      "dress_group": "Group",
+      "dress_quote": "Get a quote",
+      "dress_quote_hint": "We’ll confirm the price for your party before you pay.",
+      "dress_message": "Hello! I’d like to plan a Flying Dress Photoshoot in the Red Dunes. Could you help me with the details?",
+      "dress_duo_message": "Hello! Could you confirm the price and availability for a Flying Dress Photoshoot for two?",
+      "dress_group_message": "Hello! Could you confirm the price and availability for a group Flying Dress Photoshoot?",
+      "dress_date": "Preferred shoot date",
+      "dress_book": "Book your shoot",
+      "dress_note": "Full payment at booking",
+      "dress_question_link": "Booking terms",
+      "dress_story": "One dress,",
+      "dress_story_accent": "two ways to remember it.",
+      "dress_step_1": "Find your angle",
+      "dress_detail_1": "Meet your photographer in the Red Dunes. Slip into the flowing gown and take a few steps along the ridge.",
+      "dress_step_2": "Follow the fabric",
+      "dress_detail_2": "A still catches the sweep of the train at its highest point. Video captures the whole movement, from the first ripple to the moment the fabric settles.",
+      "dress_step_3": "See the results",
+      "dress_detail_3": "Your photos and videos arrive within 48 hours. Pick a portrait to frame and a clip to share with friends.",
+      "dress_faq": "Before",
+      "dress_faq_accent": "your shoot",
+      "dress_help": "Have a colour or a group portrait in mind? Ask our Dubai team about dress options and planning your session.",
+      "dress_question_1": "How do payment and cancellation work?",
+      "dress_answer_1": "Full payment confirms your booking. Cancel at least 24 hours before the shoot for a full refund. A 50% charge applies to later cancellations. If bad weather interrupts the shoot after both you and the team have left for the location, there is no refund.",
+      "dress_question_2": "Is the dress provided? What shoes should I wear?",
+      "dress_answer_2": "A flying dress is provided for your shoot. Bring flat shoes. High heels aren’t allowed because they can catch in the train. The charge for damage to the dress is AED 1,500.",
+      "dress_question_3": "Can I bring a partner or friends?",
+      "dress_answer_3": "Yes. Choose Duo or Group and tell us how many people will be in the pictures. Our team will confirm the price and the dress options for your party.",
+      "dress_question_4": "Where do we meet and what if I’m late?",
+      "dress_answer_4": "The photography team meets you at the shoot location. Confirm the meeting point and any transport needs with us in advance. Late arrivals incur a charge of AED 750 per hour.",
+      "dress_question_5": "When will I get my pictures?",
+      "dress_answer_5": "You’ll receive both photos and videos within 48 hours of your session."
+    },
+    "fr": {
+      "from": "Dès",
+      "photos": "Voir les photos",
+      "previous": "Photo précédente",
+      "next": "Photo suivante",
+      "select_date": "Choisir une date",
+      "missing_date": "Choisissez une date pour continuer.",
+      "error": "L’ajout au panier n’a pas pu être confirmé. Vérifiez votre panier avant de réessayer.",
+      "whatsapp": "Écrire sur WhatsApp",
+      "contact": "Contacter l’équipe",
+      "balloon_title": "Montgolfière",
+      "balloon_accent": "à Dubaï",
+      "balloon_cover_alt": "Un couple admire le désert de Dubaï depuis la nacelle d’une montgolfière au lever du soleil",
+      "balloon_landscape_alt": "Des montgolfières survolent les dunes éclairées par le soleil",
+      "balloon_unit": "par adulte",
+      "balloon_promise": "L’aube au-dessus des dunes",
+      "balloon_intro": "L’ombre de la montgolfière glisse sur les dunes qui passent du rose à l’or.",
+      "balloon_fact_1": "40 à 70 min de vol",
+      "balloon_fact_2": "Départ de l’hôtel",
+      "balloon_fact_3": "Certificat de vol",
+      "balloon_choose": "Choisissez votre vol",
+      "balloon_compare": "Demander ce qu’inclut la formule Luxe",
+      "balloon_compare_message": "Bonjour ! Pour le vol en montgolfière à Dubaï, quelle est la différence entre les formules Standard et Luxe ?",
+      "balloon_message": "Bonjour ! J’ai une question sur le vol en montgolfière à Dubaï au lever du soleil.",
+      "balloon_date": "Date souhaitée",
+      "balloon_adults": "Adultes",
+      "balloon_book": "Réserver le vol",
+      "balloon_note": "Paiement sécurisé",
+      "balloon_question_link": "Qui peut voler ?",
+      "balloon_story": "De votre hôtel",
+      "balloon_story_accent": "au lever du soleil.",
+      "balloon_step_1": "Avant l’aube",
+      "balloon_detail_1": "Nous venons vous chercher à votre hôtel à Dubaï. Profitez d’un thé, d’un café ou d’un verre d’eau pendant que l’équipe prépare la montgolfière.",
+      "balloon_step_2": "Aux premières lueurs",
+      "balloon_detail_2": "Vous survolez le désert entre 600 et 1 200 mètres d’altitude. À mesure que la lumière gagne les dunes, guettez les animaux au creux du sable.",
+      "balloon_step_3": "De retour sur le sable",
+      "balloon_detail_3": "Vous repartez avec votre certificat de vol et des images du désert que seule la vue depuis la nacelle permet de saisir.",
+      "balloon_faq": "Avant",
+      "balloon_faq_accent": "le décollage",
+      "balloon_help": "Vous voyagez avec un enfant ou séjournez en dehors du centre de Dubaï ? Notre équipe sur place vous renseigne avant la réservation.",
+      "balloon_question_1": "Qui peut monter à bord ?",
+      "balloon_answer_1": "Le vol est interdit aux moins de 5 ans et aux plus de 80 ans. Il ne convient pas aux femmes enceintes au-delà du troisième mois. Des restrictions s’appliquent aussi en cas de problèmes cardiaques, de dos, de cervicales ou d’opération récente. Contactez-nous avant de réserver si vous êtes concerné.",
+      "balloon_question_2": "Les 40 à 70 minutes comprennent-elles le trajet ?",
+      "balloon_answer_2": "Ces 40 à 70 minutes correspondent au temps passé en vol. Prévoyez aussi le trajet depuis l’hôtel, la pause boissons et les préparatifs avant le décollage.",
+      "balloon_question_3": "Où venez-vous me chercher ?",
+      "balloon_answer_3": "La prise en charge à l’hôtel dans la ville de Dubaï est incluse. Indiquez-nous le nom de votre hôtel pour vérifier l’horaire de départ à la date souhaitée.",
+      "balloon_question_4": "Comment réserver pour un enfant ?",
+      "balloon_answer_4": "Les tarifs affichés sont les tarifs adultes. Pour un enfant à partir de 5 ans, contactez-nous afin de vérifier les conditions d’accès et le prix avant de réserver.",
+      "balloon_question_5": "Et si mes projets changent ?",
+      "balloon_answer_5": "Si vous pensez devoir modifier ou annuler votre vol, vérifiez auprès de notre équipe les conditions applicables à votre date avant de payer.",
+      "dress_title": "Shooting photo",
+      "dress_accent": "Flying Dress",
+      "dress_cover_alt": "Une longue robe rouge portée par le vent au sommet d’une dune de Dubaï",
+      "dress_landscape_alt": "La traîne d’une robe rouge se détache sur le sable et le ciel bleu",
+      "dress_unit": "la séance solo",
+      "dress_promise": "Votre portrait dans les dunes rouges",
+      "dress_intro": "Un tour sur vous-même et la traîne dessine une vague sur le sable.",
+      "dress_fact_1": "Robe fournie",
+      "dress_fact_2": "Photos et vidéos sous 48 h",
+      "dress_fact_3": "Annulation gratuite jusqu’à 24 h avant",
+      "dress_choose": "Qui sera sur les photos ?",
+      "dress_solo": "Solo",
+      "dress_duo": "Duo",
+      "dress_group": "Groupe",
+      "dress_quote": "Demander un tarif",
+      "dress_quote_hint": "Notre équipe vous confirmera le tarif de votre séance avant le paiement.",
+      "dress_message": "Bonjour ! J’aimerais préparer une séance photo Flying Dress dans les dunes rouges. Pourriez-vous me renseigner ?",
+      "dress_duo_message": "Bonjour ! Quels sont vos tarifs et disponibilités pour une séance Flying Dress en duo ?",
+      "dress_group_message": "Bonjour ! Quels sont vos tarifs et disponibilités pour une séance Flying Dress en groupe ?",
+      "dress_date": "Date souhaitée",
+      "dress_book": "Réserver la séance",
+      "dress_note": "Paiement intégral à la réservation",
+      "dress_question_link": "Conditions",
+      "dress_story": "Une robe,",
+      "dress_story_accent": "deux souvenirs.",
+      "dress_step_1": "Trouver son angle",
+      "dress_detail_1": "Retrouvez votre photographe dans les dunes rouges de Dubaï. Enfilez la robe et faites quelques pas sur la crête.",
+      "dress_step_2": "Suivre le tissu",
+      "dress_detail_2": "Une photo fige la traîne au sommet de sa course. La vidéo suit le tissu, du premier frémissement jusqu’au moment où il retrouve le sable.",
+      "dress_step_3": "Découvrir ses images",
+      "dress_detail_3": "Vous recevez vos photos et vidéos sous 48 heures. À vous de choisir le portrait à encadrer et la vidéo à partager avec vos proches.",
+      "dress_faq": "Avant",
+      "dress_faq_accent": "la séance",
+      "dress_help": "Une couleur ou un portrait de groupe en tête ? Notre équipe à Dubaï vous renseigne sur les robes et l’organisation de la séance.",
+      "dress_question_1": "Quelles sont les conditions de paiement et d’annulation ?",
+      "dress_answer_1": "Le paiement intégral confirme la réservation. L’annulation est gratuite au moins 24 h avant la séance. Passé ce délai, 50 % du montant reste dû. En cas d’intempéries, aucun remboursement n’est possible une fois que vous et l’équipe êtes partis vers le lieu de la séance.",
+      "dress_question_2": "La robe est-elle fournie ? Quelles chaussures prévoir ?",
+      "dress_answer_2": "La robe est fournie. Prévoyez des chaussures plates. Les talons hauts sont interdits car ils risquent d’accrocher la traîne. Tout dommage à la robe est facturé 1 500 AED.",
+      "dress_question_3": "Peut-on venir à deux ou entre amis ?",
+      "dress_answer_3": "Oui. Choisissez Duo ou Groupe et précisez le nombre de personnes à photographier. Notre équipe vous confirmera le tarif et les robes disponibles.",
+      "dress_question_4": "Où se retrouve-t-on ? Que se passe-t-il en cas de retard ?",
+      "dress_answer_4": "L’équipe photo vous retrouve sur le lieu de la séance. Confirmez avec nous le point de rendez-vous et vos besoins de transport en amont. Chaque heure de retard est facturée 750 AED.",
+      "dress_question_5": "Quand recevrai-je mes photos ?",
+      "dress_answer_5": "Vous recevez vos photos et vos vidéos dans les 48 heures qui suivent la séance."
+    },
+    "es": {
+      "from": "Desde",
+      "photos": "Ver fotos",
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
+      "select_date": "Elige una fecha",
+      "missing_date": "Elige una fecha para continuar.",
+      "error": "No pudimos confirmar si se añadió a la cesta. Revisa tu cesta antes de volver a intentarlo.",
+      "whatsapp": "Hablar por WhatsApp",
+      "contact": "Contactar con el equipo",
+      "balloon_title": "Vuelo en globo",
+      "balloon_accent": "en Dubái",
+      "balloon_cover_alt": "Una pareja contempla el desierto de Dubái desde la cesta de un globo al amanecer",
+      "balloon_landscape_alt": "Globos aerostáticos sobre las dunas iluminadas por el sol",
+      "balloon_unit": "por adulto",
+      "balloon_promise": "Amanecer sobre las dunas",
+      "balloon_intro": "La sombra del globo cruza las dunas mientras el rosa da paso al dorado.",
+      "balloon_fact_1": "40–70 min de vuelo",
+      "balloon_fact_2": "Recogida en el hotel",
+      "balloon_fact_3": "Certificado de vuelo",
+      "balloon_choose": "Elige tu vuelo",
+      "balloon_compare": "Pregunta qué incluye la opción Deluxe",
+      "balloon_compare_message": "¡Hola! Me interesa el vuelo en globo al amanecer en Dubái. ¿En qué se diferencian las opciones Standard y Deluxe?",
+      "balloon_message": "¡Hola! Tengo una pregunta sobre el vuelo en globo al amanecer en Dubái.",
+      "balloon_date": "Fecha preferida",
+      "balloon_adults": "Adultos",
+      "balloon_book": "Reservar vuelo",
+      "balloon_note": "Pago seguro",
+      "balloon_question_link": "¿Quién puede volar?",
+      "balloon_story": "Desde tu hotel",
+      "balloon_story_accent": "hasta el amanecer.",
+      "balloon_step_1": "Antes del alba",
+      "balloon_detail_1": "Te recogemos en tu hotel de Dubái. Disfruta de un té, un café o un vaso de agua mientras el equipo prepara el globo.",
+      "balloon_step_2": "Con la primera luz",
+      "balloon_detail_2": "Flota a una altura de entre 600 y 1.200 metros. Con la llegada del sol, quizá veas algún animal entre las dunas.",
+      "balloon_step_3": "De vuelta en la arena",
+      "balloon_detail_3": "Llévate tu certificado de vuelo y las fotos de un paisaje que solo se aprecia desde lo alto.",
+      "balloon_faq": "Antes",
+      "balloon_faq_accent": "de volar",
+      "balloon_help": "¿Viajas con niños o te alojas fuera del centro de Dubái? Nuestro equipo local te ayudará a organizar la visita.",
+      "balloon_question_1": "¿Quién puede volar en globo?",
+      "balloon_answer_1": "No pueden volar los menores de 5 años ni los mayores de 80. El vuelo no es apto a partir del cuarto mes de embarazo. Hay restricciones en caso de problemas cardíacos, de espalda o de cuello y cirugías recientes. Si es tu caso, consúltanos antes de reservar.",
+      "balloon_question_2": "¿Los 40–70 minutos incluyen el traslado?",
+      "balloon_answer_2": "Los 40–70 minutos son de vuelo. Reserva tiempo adicional para el traslado desde el hotel, las bebidas y los preparativos antes del despegue.",
+      "balloon_question_3": "¿Dónde me recogen?",
+      "balloon_answer_3": "La recogida está incluida en los hoteles de la ciudad de Dubái. Indícanos el nombre de tu hotel para comprobar la hora de recogida en la fecha que prefieras.",
+      "balloon_question_4": "¿Cómo reservo para un niño?",
+      "balloon_answer_4": "Los precios que ves son para adultos. Para niños a partir de 5 años, consulta los requisitos y la tarifa con nuestro equipo antes de reservar.",
+      "balloon_question_5": "¿Qué pasa si cambian mis planes?",
+      "balloon_answer_5": "Si es posible que tengas que cambiar o cancelar el vuelo, consulta con el equipo las condiciones para tu fecha antes de pagar.",
+      "dress_title": "Sesión de fotos",
+      "dress_accent": "Flying Dress",
+      "dress_cover_alt": "Un largo vestido rojo ondea con la brisa sobre una duna de Dubái",
+      "dress_landscape_alt": "La cola de un vestido rojo contrasta con la arena y el cielo azul",
+      "dress_unit": "por sesión individual",
+      "dress_promise": "Tu retrato en las dunas rojas",
+      "dress_intro": "Giras y el viento dibuja una ola de color con la cola del vestido.",
+      "dress_fact_1": "Vestido incluido",
+      "dress_fact_2": "Fotos y vídeos en 48 h",
+      "dress_fact_3": "Cancelación gratuita hasta 24 h antes",
+      "dress_choose": "¿Quién sale en las fotos?",
+      "dress_solo": "Individual",
+      "dress_duo": "Dúo",
+      "dress_group": "Grupo",
+      "dress_quote": "Consultar precio",
+      "dress_quote_hint": "Te confirmaremos el precio de la sesión antes de que pagues.",
+      "dress_message": "¡Hola! Me gustaría organizar una sesión de fotos Flying Dress en las dunas rojas. ¿Me podéis ayudar?",
+      "dress_duo_message": "¡Hola! ¿Cuál es el precio y la disponibilidad de una sesión Flying Dress para dos?",
+      "dress_group_message": "¡Hola! ¿Cuál es el precio y la disponibilidad de una sesión Flying Dress en grupo?",
+      "dress_date": "Fecha preferida",
+      "dress_book": "Reservar sesión",
+      "dress_note": "Pago íntegro al reservar",
+      "dress_question_link": "Condiciones",
+      "dress_story": "Un vestido,",
+      "dress_story_accent": "dos recuerdos.",
+      "dress_step_1": "Encuentra tu ángulo",
+      "dress_detail_1": "Te espera tu fotógrafo en las dunas rojas de Dubái. Ponte el vestido y da unos pasos por la cresta de la duna.",
+      "dress_step_2": "Sigue el movimiento",
+      "dress_detail_2": "Una foto congela el instante en el que la cola alcanza su punto más alto. El vídeo sigue cada pliegue hasta que la tela vuelve a caer sobre la arena.",
+      "dress_step_3": "Descubre tus imágenes",
+      "dress_detail_3": "Recibirás tus fotos y vídeos en un plazo de 48 horas. Elige un retrato para enmarcar y un vídeo para compartir con tus amigos.",
+      "dress_faq": "Antes",
+      "dress_faq_accent": "de tu sesión",
+      "dress_help": "¿Tienes en mente un color o un retrato de grupo? Nuestro equipo en Dubái te orientará sobre los vestidos y la sesión.",
+      "dress_question_1": "¿Cómo funcionan el pago y la cancelación?",
+      "dress_answer_1": "El pago completo confirma la reserva. Cancela con al menos 24 horas de antelación para recibir un reembolso íntegro. Después, se cobra el 50 %. En caso de mal tiempo, no habrá reembolso si tanto tú como el equipo ya habéis salido hacia el lugar de la sesión.",
+      "dress_question_2": "¿Se incluye el vestido? ¿Qué calzado debo llevar?",
+      "dress_answer_2": "El vestido está incluido. Trae calzado plano. Los tacones altos no están permitidos porque pueden engancharse en la cola. Se cobran 1.500 AED por daños al vestido.",
+      "dress_question_3": "¿Puedo venir con mi pareja o con amigos?",
+      "dress_answer_3": "Sí. Elige Dúo o Grupo e indica cuántas personas saldrán en las fotos. Te confirmaremos el precio y las opciones de vestidos para vuestro grupo.",
+      "dress_question_4": "¿Dónde nos vemos? ¿Qué pasa si llego tarde?",
+      "dress_answer_4": "El equipo te espera en el lugar de la sesión. Confirma el punto de encuentro y el transporte que necesites con antelación. Se cobran 750 AED por cada hora de retraso.",
+      "dress_question_5": "¿Cuándo recibiré mis fotos?",
+      "dress_answer_5": "Recibirás las fotos y los vídeos en un plazo de 48 horas tras la sesión."
+    }
+  }
+}
+{% endschema %}
