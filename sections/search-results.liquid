@@ -29,8 +29,28 @@
 
     {% paginate search.results by products_per_page %}
       {% if search.results_count > 0 %}
-        {% content_for 'block', type: 'filters', id: 'filters', results: search, results_size: search.results_count %}
-        {% assign products = search.results | where: 'object_type', 'product' %}
+        {% liquid
+          # Archived products can remain in Shopify's search index after they leave the catalog.
+          capture retired
+            render 'dlh-retired-experiences'
+          endcapture
+          assign retired = retired | split: ','
+          assign products = search.results | where: 'object_type', 'product'
+          assign original_count = products.size
+          for handle in retired
+            assign products = products | reject: 'handle', handle
+          endfor
+          # A stale index may contain only the former listing. Keep its replacement discoverable.
+          if products.size < original_count
+            assign morning = products | find: 'handle', 'sunrise-morning-desert-safari'
+            if morning == blank
+              assign replacement = collections.all.products | where: 'handle', 'sunrise-morning-desert-safari'
+              assign products = replacement | concat: products
+            endif
+          endif
+          assign results_count = search.results_count | minus: original_count | plus: products.size
+        %}
+        {% content_for 'block', type: 'filters', id: 'filters', results: search, results_size: results_count %}
       {% else %}
         {% assign collection = settings.empty_state_collection | default: collections.all %}
         {% assign default_title = 'content.search_results_resource_products' | t %}

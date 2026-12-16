@@ -14,7 +14,24 @@
       data-search-results
     >
       {% if predictive_search.performed %}
-        {% assign search_results_count = predictive_search.resources.products.size
+        {% liquid
+          capture retired
+            render 'dlh-retired-experiences'
+          endcapture
+          assign retired = retired | split: ','
+          assign products = predictive_search.resources.products
+          for handle in retired
+            assign products = products | reject: 'handle', handle
+          endfor
+          if products.size < predictive_search.resources.products.size
+            assign morning = products | find: 'handle', 'sunrise-morning-desert-safari'
+            if morning == blank
+              assign replacement = collections.all.products | where: 'handle', 'sunrise-morning-desert-safari'
+              assign products = replacement | concat: products
+            endif
+          endif
+        %}
+        {% assign search_results_count = products.size
           | plus: predictive_search.resources.pages.size
           | plus: predictive_search.resources.articles.size
           | plus: predictive_search.resources.collections.size
@@ -62,10 +79,9 @@
         {% endif %}
 
         {%- if search_results_count > 0 -%}
-          {% if predictive_search.resources.products.size > 0 %}
+          {% if products.size > 0 %}
             {%- liquid
               assign title = 'content.search_results_resource_products' | t
-              assign products = predictive_search.resources.products
               render 'predictive-search-products-list', title: title, products: products
             -%}
           {% endif %}
@@ -122,15 +138,10 @@
 
       {% if predictive_search.performed %}
         {%- if search_results_count > 0 -%}
-          {% assign total_results = predictive_search.resources.products.size
-            | plus: predictive_search.resources.collections.size
-            | plus: predictive_search.resources.pages.size
-            | plus: predictive_search.resources.articles.size
-          %}
           {% assign single_result_url = null %}
-          {% if total_results == 1 %}
-            {% if predictive_search.resources.products.size == 1 %}
-              {% assign single_result_url = predictive_search.resources.products.first.url %}
+          {% if search_results_count == 1 %}
+            {% if products.size == 1 %}
+              {% assign single_result_url = products.first.url %}
             {% elsif predictive_search.resources.collections.size == 1 %}
               {% assign single_result_url = predictive_search.resources.collections.first.url %}
             {% elsif predictive_search.resources.pages.size == 1 %}
