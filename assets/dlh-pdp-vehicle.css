@@ -48,7 +48,6 @@
   }
 
   .dlh-pv__main {
-    border-radius: 0;
     touch-action: pan-y pinch-zoom;
     overscroll-behavior-x: contain;
   }
@@ -181,10 +180,6 @@
   backdrop-filter: blur(6px);
 }
 
-.dlh-pv__tag--oasis {
-  background: var(--brand-oasis, #6b8e5a);
-}
-
 .dlh-pv__arrows {
   position: absolute;
   inset: 0;
@@ -287,7 +282,7 @@
 }
 
 .dlh-pv__title {
-  font-family: var(--font-heading--family, var(--font-heading, 'Kufam', sans-serif));
+  font-family: var(--font-heading--family, 'Kufam', sans-serif);
   font-style: italic;
   font-weight: 600;
   font-size: 40px;
@@ -329,17 +324,8 @@
   font-weight: 700;
 }
 
-.dlh-pv__rating a {
-  text-decoration: underline;
+.dlh-pv__rating-count {
   font-weight: 600;
-  cursor: pointer;
-}
-
-.dlh-pv__rating-dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--fg-subtle, rgba(10,28,58,.45));
 }
 
 
@@ -459,7 +445,7 @@
 }
 
 [data-addon-field][hidden] {
-  display: none !important;
+  display: none;
 }
 
 .dlh-pv__field + .dlh-pv__field {
@@ -550,12 +536,6 @@
   color: var(--brand-cream, #fcfaf7);
 }
 
-.dlh-pv__variant.is-active .dlh-pv__variant-sub,
-.dlh-pv__variant.is-active .dlh-pv__variant-price {
-  color: var(--brand-cream, #fcfaf7);
-  opacity: 0.85;
-}
-
 .dlh-pv__variant-check {
   position: absolute;
   top: 8px;
@@ -583,23 +563,6 @@
   font-size: 13px;
   font-weight: 700;
   color: var(--brand-navy, #0a1c3a);
-}
-
-.dlh-pv__variant-sub {
-  display: block;
-  width: 100%;
-  font-size: 11px;
-  color: var(--fg-muted, rgba(10,28,58,.66));
-  font-weight: 500;
-}
-
-.dlh-pv__variant-price {
-  display: block;
-  width: 100%;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--brand-red, #b11c3d);
-  margin-top: 4px;
 }
 
 
@@ -632,14 +595,6 @@
   background: var(--brand-navy, #0a1c3a);
   color: var(--brand-cream, #fcfaf7);
   border-color: var(--brand-navy, #0a1c3a);
-}
-
-.dlh-pv__pill-sub {
-  display: block;
-  font-size: 10px;
-  font-weight: 500;
-  opacity: .7;
-  margin-top: 1px;
 }
 
 .dlh-pv__date-field {
@@ -1150,8 +1105,7 @@
   color: #3ed660;
 }
 
-body:has(.sticky-add-to-cart__bar[data-stuck="true"]) .dlh-pv__wa,
-.dlh-pv__wa--bar-visible {
+body:has(.sticky-add-to-cart__bar[data-stuck="true"]) .dlh-pv__wa {
   bottom: 88px;
 }
 
@@ -1201,12 +1155,6 @@ body:has(.sticky-add-to-cart__bar[data-stuck="true"]) .dlh-pv__wa,
 }
 
 @media (max-width: 768px) {
-  .dlh-pv__main,
-  .dlh-pv__slide,
-  .dlh-pv__slide img {
-    border-radius: 0 !important;
-  }
-
   .dlh-pv__trust {
     display: grid;
     grid-template-columns: 1fr 1fr;

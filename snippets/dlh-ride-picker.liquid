@@ -1,0 +1,120 @@
+{%- doc -%}
+  Both products contribute their actual variant IDs to a single Shopify form.
+  @param {string[]} handles
+  @param {object} active - The product initially on screen
+  @param {object} variant
+  @param {string} copy
+{%- enddoc -%}
+{%- assign from = copy | append: 'from' | t -%}
+<dlh-vehicle-picker data-lead-days="{{ section.settings.lead_days | default: 0 }}">
+  <script>
+    // Reserve the full form while modules load. Restore native controls if a module fails.
+    if (document.readyState === 'loading') {
+      const picker = document.currentScript.parentElement;
+      picker.inert = true;
+      document.addEventListener('DOMContentLoaded', () => { picker.inert = false; }, { once: true });
+    }
+  </script>
+  <div class="dlh-ride__heading">
+    <h2 id="ride-heading-{{ section.id }}">{{ copy | append: 'choose' | t | escape }}</h2>
+    <a href="#rates-{{ section.id }}">
+      {{ copy | append: 'compare' | t | escape }}
+      <svg width="15" height="15" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
+    </a>
+  </div>
+
+  <select class="dlh-ride__native" name="id" aria-labelledby="ride-heading-{{ section.id }}" required>
+    {%- for handle in handles -%}
+      {%- assign ride = all_products[handle] -%}
+      {%- if ride == blank -%}{%- continue -%}{%- endif -%}
+      {%- assign name = copy | append: handle | t -%}
+      <optgroup label="{{ name | escape }}" data-url="{{ ride.url | escape }}" data-product="{{ ride.id }}">
+        {%- for item in ride.variants -%}
+          {%- capture seats -%}{% render 'dlh-ride-option', value: item.option1 %}{%- endcapture -%}
+          {%- capture duration -%}{% render 'dlh-ride-option', value: item.option2, duration: true %}{%- endcapture -%}
+          <option value="{{ item.id }}" data-ride="{{ handle }}" data-seats="{{ seats | escape }}" data-duration="{{ duration | escape }}"
+            data-price="{{ item.price }}" data-min="{{ item.quantity_rule.min | default: 1 }}"
+            data-step="{{ item.quantity_rule.increment | default: 1 }}" data-max="{{ item.quantity_rule.max }}"
+            {% if variant.id == item.id %}selected{% endif %}{% unless item.available %} disabled{% endunless %}>
+            {{ name | escape }} · {{ seats | escape }} · {{ duration | escape }} · {% render 'dlh-money', amount: item.price %}
+          </option>
+        {%- endfor -%}
+      </optgroup>
+    {%- endfor -%}
+  </select>
+
+  <fieldset class="dlh-moment__options dlh-ride__types" aria-labelledby="ride-heading-{{ section.id }}">
+    <div class="dlh-moment__choices">
+      {%- assign photo_index = 0 -%}
+      {%- for handle in handles -%}
+        {%- liquid
+          assign ride = all_products[handle]
+          if ride == blank
+            continue
+          endif
+          assign name = copy | append: handle | t
+          assign cheapest = ride.variants | where: 'available' | map: 'price' | sort | first
+        -%}
+        <label>
+          <input type="radio" name="ride" value="{{ handle }}" data-name="{{ name | escape }}"
+            data-url="{{ ride.url | escape }}" data-product="{{ ride.id }}" data-photo="{{ photo_index }}"
+            {% if active.id == ride.id %}checked{% endif %}{% unless ride.available %} disabled{% endunless %}>
+          <strong>{{ name | escape }}</strong>
+          {%- if ride.available -%}
+            {% render 'dlh-price-pill', label: from, amount: cheapest, compact: true %}
+          {%- else -%}
+            <span>{{ 'products.product.sold_out' | t }}</span>
+          {%- endif -%}
+        </label>
+        {%- assign photo_index = photo_index | plus: ride.images.size -%}
+      {%- endfor -%}
+    </div>
+  </fieldset>
+
+  <p class="dlh-ride__match" role="status" data-match="{{ copy | append: 'closest' | t | escape }}"></p>
+
+  {%- for handle in handles -%}
+    {%- assign ride = all_products[handle] -%}
+    {%- if ride == blank -%}{%- continue -%}{%- endif -%}
+    <div data-options="{{ handle }}"{% if active.id != ride.id %} hidden{% endif %}>
+      <p class="dlh-ride__intro">{{ copy | append: handle | append: '_intro' | t | escape }}</p>
+      <fieldset class="dlh-moment__options">
+        <legend>{{ copy | append: 'seats' | t | escape }}</legend>
+        <div class="dlh-moment__choices">
+          {%- for value in ride.options_with_values[0].values -%}
+            {%- capture seats -%}{% render 'dlh-ride-option', value: value.name %}{%- endcapture -%}
+            {%- assign choices = ride.variants | where: 'option1', value.name | where: 'available' -%}
+            <label>
+              <input type="radio" name="seats-{{ handle }}" value="{{ seats | escape }}" data-seats
+                {% if active.id == ride.id and value.name == variant.option1 %}checked{% endif %}
+                {% if choices == empty %}disabled{% endif %}>
+              {{ seats | escape }}
+            </label>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+      <fieldset class="dlh-moment__options dlh-ride__duration">
+        <legend>{{ copy | append: 'duration' | t | escape }} <span>{{ copy | append: 'per_vehicle' | t | escape }}</span></legend>
+        <div class="dlh-moment__choices">
+          {%- assign matching_seats = ride.variants | where: 'option1', variant.option1 -%}
+          {%- for value in ride.options_with_values[1].values -%}
+            {%- capture duration -%}{% render 'dlh-ride-option', value: value.name, duration: true %}{%- endcapture -%}
+            {%- assign choice = matching_seats | find: 'option2', value.name -%}
+            <label>
+              <input type="radio" name="duration-{{ handle }}" value="{{ duration | escape }}" data-duration
+                {% if choice.id == variant.id %}checked{% endif %}{% unless choice.available %} disabled{% endunless %}>
+              {{ duration | escape }}
+              <span data-unit-price>
+                {%- if choice.available -%}
+                  {%- render 'dlh-money', amount: choice.price -%}
+                {%- else -%}
+                  {{- 'products.product.sold_out' | t -}}
+                {%- endif -%}
+              </span>
+            </label>
+          {%- endfor -%}
+        </div>
+      </fieldset>
+    </div>
+  {%- endfor -%}
+</dlh-vehicle-picker>

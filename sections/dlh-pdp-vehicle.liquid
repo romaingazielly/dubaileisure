@@ -1,732 +1,517 @@
-{{ 'dlh-pdp-vehicle.css' | asset_url | stylesheet_tag }}
-{{ 'dlh-calendar.css' | asset_url | stylesheet_tag }}
-{{ 'dlh-vehicle-sticky-add-to-cart.css' | asset_url | stylesheet_tag }}
-{% render 'buy-buttons-styles' %}
-
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-  <symbol id="dlh-ico-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol>
-  <symbol id="dlh-ico-chevl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
-  <symbol id="dlh-ico-chevr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></symbol>
-  <symbol id="dlh-ico-chevd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
-  <symbol id="dlh-ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></symbol>
-  <symbol id="dlh-ico-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
-  <symbol id="dlh-ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
-  <symbol id="dlh-ico-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
-  <symbol id="dlh-ico-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
-  <symbol id="dlh-ico-refund" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></symbol>
-  <symbol id="dlh-ico-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
-  <symbol id="dlh-ico-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h2l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></symbol>
-  <symbol id="dlh-ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  <symbol id="dlh-ico-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-1-.3-.1-.4-.1-.6.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.6-1.5-.9-2-.2-.5-.5-.5-.6-.5H7.8c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4 0 1.4 1 2.7 1.2 2.9.1.2 2 3 4.8 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2z"/></symbol>
-  <symbol id="dlh-ico-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></symbol>
-  <symbol id="dlh-ico-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19V8a2 2 0 0 0-2-2h-3.2l-1.8-3h-8l-1.8 3H3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
-  <symbol id="dlh-ico-fire" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2s4 4 4 8a4 4 0 0 1-8 0c0-1 .5-2 1-3-1 0-3 1-3 4a6 6 0 0 0 12 0c0-5-6-9-6-9z"/></symbol>
-</svg>
-
-<div class="dlh-pv__grid" data-section-id="{{ section.id }}">
-
-  <div class="dlh-pv__left">
-  {%- assign dlh_media_count = product.media.size -%}
-  <dlh-pdp-gallery class="dlh-pv__gal">
-    <div class="dlh-pv__main">
-      {%- for media in product.media -%}
-        <div class="dlh-pv__slide {% if forloop.first %}is-active{% endif %}" data-slide>
-          {%- if media.media_type == 'image' -%}
-            {%- liquid
-              comment
-                First gallery image = LCP element: eager, preloaded, high fetch priority.
-                srcset + sizes let phones download a lighter file than the 1200px desktop one.
-                Layout: single column up to 1100px, then the gallery sits beside a 440px column (48px gap).
-              endcomment
-              assign dlh_loading = 'lazy'
-              assign dlh_fetch = 'low'
-              assign dlh_preload = false
-              if forloop.first
-                assign dlh_loading = 'eager'
-                assign dlh_fetch = 'high'
-                assign dlh_preload = true
-              endif
-            -%}
-            {{
-              media
-              | image_url: width: 1600
-              | image_tag:
-                loading: dlh_loading,
-                fetchpriority: dlh_fetch,
-                preload: dlh_preload,
-                widths: '480, 750, 900, 1200, 1600',
-                sizes: '(min-width: 1101px) min(calc(100vw - 488px), 952px), 100vw',
-                alt: media.alt
-            }}
-          {%- elsif media.media_type == 'video' -%}
-            {{ media | video_tag: autoplay: false, loop: true, muted: true, controls: true, class: 'dlh-pv__video' }}
-          {%- elsif media.media_type == 'external_video' -%}
-            {{ media | external_video_tag }}
-          {%- endif -%}
-        </div>
-      {%- endfor -%}
-
-      <div class="dlh-pv__tags">
-        {%- for tag in product.tags -%}
-          {%- if tag contains 'badge:' -%}
-            {%- assign badge_text = tag | remove: 'badge:' | strip -%}
-            <span class="dlh-pv__tag">{{ badge_text }}</span>
-          {%- endif -%}
-        {%- endfor -%}
-        {%- if product.compare_at_price > product.price -%}
-          {%- assign save_pct = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
-          <span class="dlh-pv__tag dlh-pv__tag--dark">-{{ save_pct }}%</span>
-        {%- endif -%}
-      </div>
-
-      {%- if dlh_media_count > 1 -%}
-        <div class="dlh-pv__arrows">
-          <button class="dlh-pv__arrow" data-prev aria-label="Previous">
-            <svg width="18" height="18"><use href="#dlh-ico-chevl"/></svg>
-          </button>
-          <button class="dlh-pv__arrow" data-next aria-label="Next">
-            <svg width="18" height="18"><use href="#dlh-ico-chevr"/></svg>
-          </button>
-        </div>
-      {%- endif -%}
-
-      {%- if dlh_media_count > 1 -%}
-        <div class="dlh-pv__dots">
-          {%- for media in product.media -%}
-            <button class="dlh-pv__dot {% if forloop.first %}is-active{% endif %}" data-dot aria-label="Slide {{ forloop.index }}"></button>
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
-
-      {%- if dlh_media_count > 1 -%}
-        <div class="dlh-pv__thumbs" aria-label="Product images">
-          {%- for media in product.media -%}
-            <button class="dlh-pv__thumb {% if forloop.first %}is-active{% endif %}" data-thumb type="button" aria-label="View media {{ forloop.index }}">
-              {%- if media.media_type == 'image' -%}
-                <img src="{{ media | image_url: width: 200 }}" alt="{{ media.alt | escape }}" loading="lazy" width="72" height="54">
-              {%- elsif media.media_type == 'video' or media.media_type == 'external_video' -%}
-                {%- if media.preview_image -%}
-                  <img src="{{ media.preview_image | image_url: width: 200 }}" alt="{{ media.alt | escape }}" loading="lazy" width="72" height="54">
-                {%- endif -%}
-                <span class="dlh-pv__thumb-play"><svg width="16" height="16"><use href="#dlh-ico-play"/></svg></span>
-              {%- endif -%}
-            </button>
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
-    </div>
-  </dlh-pdp-gallery>
-
-  {%- if section.settings.show_trust_bar -%}
-    <div class="dlh-pv__trust">
-      {%- for block in section.blocks -%}
-        {%- if block.type == 'trust_item' -%}
-          <div class="dlh-pv__trust-item" {{ block.shopify_attributes }}>
-            <svg width="18" height="18"><use href="#dlh-ico-{{ block.settings.icon }}"/></svg>
-            {{ block.settings.label }}
-          </div>
-        {%- endif -%}
-      {%- endfor -%}
-    </div>
-  {%- endif -%}
-  </div>
-
-  <div class="dlh-pv__buy">
-
-    <div class="dlh-pv__head">
-      {%- if section.settings.category_text != blank -%}
-        <p class="dlh-pv__cat">{{ section.settings.category_text }}</p>
-      {%- endif -%}
-
-      <h1 class="dlh-pv__title">
-        {{ product.title }}
-        {%- if section.settings.title_accent != blank -%}
-          <span class="dlh-pv__title-accent">{{ section.settings.title_accent }}</span>
-        {%- endif -%}
-      </h1>
-
-      {%- if section.settings.rating != blank -%}
-        <div class="dlh-pv__rating">
-          <span class="dlh-pv__stars">
-            {%- for i in (1..5) -%}
-              <svg width="14" height="14" fill="#f2a104"><use href="#dlh-ico-star"/></svg>
-            {%- endfor -%}
-          </span>
-          <b>{{ section.settings.rating }}</b>
-          <a href="#reviews">({{ section.settings.review_count }} reviews)</a>
-        </div>
-      {%- endif -%}
-    </div>
-
-    <div class="dlh-pv__price-wrap">
-      <div class="dlh-pv__price">
-        {%- capture price_hooks -%}
-          data-price-now
-          data-unit-price-cents="{{ product.selected_or_first_available_variant.price }}"
-          data-compare-at-cents="{{ product.selected_or_first_available_variant.compare_at_price | default: 0 }}"
-          data-currency="{{ cart.currency.iso_code }}"
-        {%- endcapture -%}
-        {%- render 'dlh-price-pill',
-          amount: product.selected_or_first_available_variant.price,
-          label: section.settings.price_prefix,
-          amount_attributes: price_hooks
-        -%}
-        {%- if product.compare_at_price > product.price -%}
-          <span class="dlh-pv__price-was" data-price-was>{% render 'dlh-money', amount: product.compare_at_price %}</span>
-          {%- assign save_pct = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
-          <span class="dlh-pv__price-save">Save {{ save_pct }}%</span>
-        {%- endif -%}
-      </div>
-      {%- if section.settings.price_unit != blank -%}
-        <div class="dlh-pv__price-unit">{{ section.settings.price_unit }}</div>
-      {%- endif -%}
-    </div>
-
-    {%- if section.settings.urgency_text != blank -%}
-      <div class="dlh-pv__urgency">
-        <span class="dlh-pv__pulse"></span>
-        <span>{{ section.settings.urgency_text }}</span>
-      </div>
-    {%- endif -%}
-
-    <div class="dlh-pv__buy-form buy-buttons-block">
-    <product-form-component
-      data-section-id="{{ section.id }}"
-      data-product-id="{{ product.id }}"
-      data-product-url="{{ product.url }}"
-      on:submit="/handleSubmit"
-      data-quantity-default="{% if product.selected_or_first_available_variant.quantity_rule.min %}{{ product.selected_or_first_available_variant.quantity_rule.min }}{% else %}1{% endif %}"
-      data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
-    >
-      <div
-        class="visually-hidden"
-        aria-live="assertive"
-        role="status"
-        aria-atomic="true"
-        ref="liveRegion"
-      ></div>
-      {%- form 'product', product, id: 'dlh-pdp-form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
-      <input type="hidden" name="id" ref="variantId" value="{{ product.selected_or_first_available_variant.id }}">
-
-      {%- if product.has_only_default_variant == false -%}
-        <dlh-pdp-variant-picker
-          data-variants='{{ product.variants | json }}'
-          data-currency="{{ cart.currency.iso_code }}"
-        >
-          {%- assign dlh_option1_hint = section.settings.option1_hint | strip -%}
-          {%- for option in product.options_with_values -%}
-            <div class="dlh-pv__field">
-              <div class="dlh-pv__label">
-                <span>{{ option.name }}</span>
-                {%- if forloop.first and dlh_option1_hint != blank -%}
-                  <span class="dlh-pv__hint">{{ dlh_option1_hint }}</span>
-                {%- endif -%}
-              </div>
-
-              {%- if forloop.first -%}
-                <div class="dlh-pv__variants">
-                  {%- for value in option.values -%}
-                    <button
-                      type="button"
-                      class="dlh-pv__variant {% if option.selected_value == value %}is-active{% endif %}"
-                      data-option
-                      data-group="option1"
-                      data-value="{{ value | escape }}"
-                    >
-                      <span class="dlh-pv__variant-check"><svg width="10" height="10"><use href="#dlh-ico-check"/></svg></span>
-                      <span class="dlh-pv__variant-name">{{ value }}</span>
-                    </button>
-                  {%- endfor -%}
-                </div>
-
-              {%- else -%}
-                <div class="dlh-pv__pills">
-                  {%- for value in option.values -%}
-                    <button
-                      type="button"
-                      class="dlh-pv__pill {% if option.selected_value == value %}is-active{% endif %}"
-                      data-option
-                      data-group="option{{ forloop.parentloop.index }}"
-                      data-value="{{ value | escape }}"
-                    >
-                      {{ value }}
-                    </button>
-                  {%- endfor -%}
-                </div>
-              {%- endif -%}
-            </div>
-          {%- endfor -%}
-        </dlh-pdp-variant-picker>
-      {%- endif -%}
-
-      {%- if section.settings.show_date_picker -%}
-        <dlh-calendar class="dlh-pv__field dlh-pv__date-field">
-          <div class="dlh-pv__label">
-            <span>Pick your date & time</span>
-            <span class="dlh-pv__hint">Live availability</span>
-          </div>
-
-          <button type="button" class="dlh-pv__date-trigger" data-cal-trigger>
-            <span class="dlh-pv__date-val">
-              <svg width="18" height="18"><use href="#dlh-ico-cal"/></svg>
-              <span class="dlh-pv__date-txt dlh-pv__date-txt--placeholder" data-date-label>Select a date</span>
-            </span>
-            <svg class="dlh-pv__date-caret" width="14" height="14"><use href="#dlh-ico-chevd"/></svg>
-          </button>
-
-          <input type="hidden" name="properties[Date]" value="">
-
-          {% render 'dlh-calendar' %}
-
-          <dlh-pdp-slots class="dlh-pv__slots" data-slots style="display:none">
-            <input type="hidden" name="properties[Time]" value="">
-            {%- for block in section.blocks -%}
-              {%- if block.type == 'time_slot' -%}
-                <button
-                  type="button"
-                  class="dlh-pv__slot"
-                  data-slot="{{ block.settings.time }}"
-                  {% if block.settings.sold_out %}disabled{% endif %}
-                  {{ block.shopify_attributes }}
-                >
-                  {{ block.settings.time }}
-                  <span class="dlh-pv__slot-left">
-                    {%- if block.settings.sold_out -%}
-                      Sold out
-                    {%- else -%}
-                      {{ block.settings.spots_left }} left
-                    {%- endif -%}
-                  </span>
-                </button>
-              {%- endif -%}
-            {%- endfor -%}
-          </dlh-pdp-slots>
-        </dlh-calendar>
-      {%- endif -%}
-
-      {%- assign addon_blocks = section.blocks | where: 'type', 'addon' -%}
-      {%- if addon_blocks.size > 0 -%}
-        <div class="dlh-pv__field" data-addon-field hidden aria-hidden="true">
-          <div class="dlh-pv__label">
-            <span>{{ section.settings.addons_label | default: 'Add to your experience' }}</span>
-            <span class="dlh-pv__hint">Optional</span>
-          </div>
-          <dlh-pdp-addons class="dlh-pv__addons">
-            {%- for block in addon_blocks -%}
-              <label class="dlh-pv__addon" data-addon {{ block.shopify_attributes }}>
-                <input type="checkbox" name="properties[{{ block.settings.name }}]" value="Yes">
-                <span class="dlh-pv__addon-body">
-                  <span class="dlh-pv__addon-title">
-                    <b>{{ block.settings.name }}</b>
-                    <span class="dlh-pv__addon-price">+{% render 'dlh-money', text: block.settings.price_label %}</span>
-                  </span>
-                  {%- if block.settings.description != blank -%}
-                    <span class="dlh-pv__addon-desc">{{ block.settings.description }}</span>
-                  {%- endif -%}
-                </span>
-              </label>
-            {%- endfor -%}
-          </dlh-pdp-addons>
-        </div>
-      {%- endif -%}
-
-      {%- liquid
-        assign dlh_pfv = product.selected_or_first_available_variant
-        assign dlh_product_variant_media = dlh_pfv.featured_media.preview_image | image_url: width: 100
-        if dlh_pfv.featured_media.preview_image == blank
-          assign dlh_product_variant_media = product.featured_media.preview_image | image_url: width: 100
-        endif
-      -%}
-      <div class="dlh-pv__ctas">
-        <div class="dlh-pv__ctas-primary product-form-buttons" ref="productFormButtons">
-          {%- render 'quantity-selector', product: product -%}
-          <add-to-cart-component
-            class="dlh-pv__add-to-cart"
-            ref="addToCartButtonContainer"
-            data-product-variant-media="{{ dlh_product_variant_media }}"
-            data-add-to-cart-animation="{% if settings.add_to_cart_animation %}true{% else %}false{% endif %}"
-          >
-            <button
-              type="submit"
-              name="add"
-              ref="addToCartButton"
-              on:click="/handleClick"
-              class="dlh-pv__cta dlh-pv__cta--primary"
-              {% unless dlh_pfv.available %}
-                disabled
-              {% endunless %}
-            >
-              <span class="add-to-cart-text">
-                {%- if dlh_pfv.available -%}
-                  <span aria-hidden="true" class="dlh-pv__cta-add-icon">
-                    <svg width="18" height="18"><use href="#dlh-ico-cart"/></svg>
-                  </span>
-                {%- endif -%}
-                <span class="add-to-cart-text__content">
-                  <span>
-                    {%- if dlh_pfv.available -%}
-                      Add to cart
-                    {%- elsif dlh_pfv == blank -%}
-                      {{ 'products.product.unavailable' | t }}
-                    {%- else -%}
-                      {{ 'products.product.sold_out' | t }}
-                    {%- endif -%}
-                  </span>
-                </span>
-              </span>
-              <span class="add-to-cart__added" aria-hidden="true">
-                <span class="svg-wrapper add-to-cart__added-icon">
-                  {{- 'icon-checkmark-burst.svg' | inline_asset_content -}}
-                </span>
-              </span>
-            </button>
-          </add-to-cart-component>
-        </div>
-
-        {%- if section.settings.show_buy_now -%}
-          <button type="submit" name="add" class="dlh-pv__cta dlh-pv__cta--secondary"
-            onclick="this.closest('form').querySelector('[name=return_to]')?.remove(); this.closest('form').insertAdjacentHTML('beforeend','<input type=hidden name=return_to value=/checkout>'); this.closest('form').submit();"
-          >
-            Buy it now
-          </button>
-        {%- endif -%}
-
-        {%- if section.settings.whatsapp_url != blank -%}
-          <a href="{{ section.settings.whatsapp_url }}" class="dlh-pv__cta dlh-pv__cta--ghost" target="_blank" rel="noopener">
-            <svg width="18" height="18"><use href="#dlh-ico-wa"/></svg>
-            Book via WhatsApp instead
-          </a>
-        {%- endif -%}
-      </div>
-    {%- endform -%}
-    </product-form-component>
-    </div>
-
-    {%- if section.settings.show_reassurance -%}
-      <div class="dlh-pv__reass">
-        {%- for block in section.blocks -%}
-          {%- if block.type == 'reassurance' -%}
-            <span class="dlh-pv__reass-item" {{ block.shopify_attributes }}>
-              <svg width="14" height="14"><use href="#dlh-ico-check"/></svg>
-              {{ block.settings.text }}
-            </span>
-          {%- endif -%}
-        {%- endfor -%}
-      </div>
-    {%- endif -%}
-
-    {%- assign ticker_blocks = section.blocks | where: 'type', 'ticker_msg' -%}
-    {%- if ticker_blocks.size > 0 -%}
-      <dlh-pdp-ticker class="dlh-pv__ticker">
-        <span class="dlh-pv__ticker-dot"></span>
-        {%- for block in ticker_blocks -%}
-          <span class="dlh-pv__ticker-text" data-ticker-msg {% if forloop.first == false %}style="display:none"{% endif %} {{ block.shopify_attributes }}>
-            <b>{{ block.settings.name }}</b> {{ block.settings.detail }} · <span style="color:var(--fg-muted)">{{ block.settings.ago }}</span>
-          </span>
-        {%- endfor -%}
-      </dlh-pdp-ticker>
-    {%- endif -%}
-  </div>
-
-</div>
-
-{%- if section.settings.enable_sticky_add_to_cart -%}
-  {%- render 'dlh-vehicle-sticky-add-to-cart', product: product -%}
-{%- endif -%}
-
 {%- liquid
-  # The site-wide WhatsApp button (theme settings) takes over the floating one when it is on.
-  assign show_section_wa = false
-  if section.settings.whatsapp_url != blank
-    assign show_section_wa = true
-    if settings.whatsapp_button_phone != blank
-      if settings.whatsapp_button_desktop or settings.whatsapp_button_mobile
-        assign show_section_wa = false
-      endif
-    endif
+  # Keep native product and variant links valid, including the customer's language and market.
+  assign handles = 'dune-buggy,quad-bike' | split: ','
+  assign copy = 'sections.dlh-pdp-vehicle.'
+  assign active = product
+  assign other = all_products['quad-bike']
+  if product.handle == 'quad-bike'
+    assign other = all_products['dune-buggy']
   endif
+  if product.available == false and other.available
+    assign active = other
+  endif
+  assign variant = active.selected_or_first_available_variant
+  if variant.available == false and active.available
+    assign variant = active.first_available_variant
+  endif
+  assign min_quantity = variant.quantity_rule.min | default: 1
+  assign total = variant.price | times: min_quantity
+  assign name = copy | append: active.handle | t
+  assign form_id = 'RideForm-' | append: section.id
+  assign checkout_url = routes.root_url | append: '/checkout' | replace: '//', '/'
+  assign lead_time = section.settings.lead_days | times: 86400
+  assign first_day = 'now' | date: '%s' | plus: lead_time | date: '%Y-%m-%d'
+  assign slots = section.blocks | where: 'type', 'time_slot'
+  assign departures = false
+  if slots.size == 0
+    assign departures = true
+  endif
+  for slot in slots
+    if slot.settings.time != blank and slot.settings.sold_out != true
+      assign departures = true
+      break
+    endif
+  endfor
+  assign extras = section.blocks | where: 'type', 'addon'
+  assign date_label = copy | append: 'date' | t
+  assign quantity_label = copy | append: 'quantity' | t
+  assign book_label = copy | append: 'book' | t
+  unless section.settings.show_buy_now
+    assign book_label = 'products.product.add_to_cart' | t
+  endunless
+  assign message = copy | append: 'message' | t
+  capture chat
+    render 'dlh-whatsapp-url', message: message
+  endcapture
+  assign whatsapp = section.settings.whatsapp_url | default: chat
+  assign contact = whatsapp | default: pages.contact.url
 -%}
-{%- if show_section_wa -%}
-  <a href="{{ section.settings.whatsapp_url }}" class="dlh-pv__wa" aria-label="WhatsApp" target="_blank" rel="noopener">
-    <svg width="28" height="28"><use href="#dlh-ico-wa"/></svg>
-  </a>
+
+{{ 'dlh-calendar.css' | asset_url | stylesheet_tag }}
+{{ 'dlh-pdp-moment.css' | asset_url | stylesheet_tag }}
+{{ 'dlh-rides.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'dlh-calendar.js' | asset_url }}" defer></script>
+<script type="module" src="{{ 'dlh-pdp-vehicle.js' | asset_url }}"></script>
+<script type="module" src="{{ 'dlh-pdp-moment.js' | asset_url }}"></script>
+
+<script type="application/ld+json">{{ product | structured_data }}</script>
+{%- if other != blank -%}
+  <script type="application/ld+json">{{ other | structured_data }}</script>
 {%- endif -%}
+{% render 'dlh-pdp-icons' %}
 
-<dlh-pdp-toast class="dlh-pv__toast">
-  <svg width="20" height="20"><use href="#dlh-ico-check"/></svg>
-  <span data-toast-text></span>
-</dlh-pdp-toast>
+<dlh-moment class="dlh-moment dlh-ride color-scheme-1">
+  <div class="dlh-moment__rail dlh-moment__hero">
+    {% render 'dlh-ride-gallery', handles: handles, active: active, copy: copy %}
+    <div class="dlh-moment__booking" id="booking-{{ section.id }}">
+      {%- if active.available and departures -%}
+        {% form 'product', active, id: form_id, class: 'dlh-moment__form' %}
+          {% render 'dlh-ride-picker', handles: handles, active: active, variant: variant, copy: copy %}
 
-<script src="{{ 'dlh-pdp-vehicle.js' | asset_url }}" defer="defer"></script>
-<script src="{{ 'dlh-calendar.js' | asset_url }}" defer="defer"></script>
+          {% render 'dlh-booking-fields', form_id: form_id, date_label: date_label, first_day: first_day,
+            common: copy, variant: variant, quantity_label: quantity_label, native_fallback: true %}
+
+          {%- if slots.size > 0 -%}
+            <fieldset class="dlh-moment__options dlh-ride__times" data-times data-missing="{{ copy | append: 'missing_time' | t | escape }}">
+              <legend>{{ copy | append: 'time' | t | escape }}</legend>
+              <div class="dlh-moment__choices">
+                {%- for block in slots -%}
+                  {%- if block.settings.time == blank -%}{%- continue -%}{%- endif -%}
+                  <label {{ block.shopify_attributes }}>
+                    <input type="radio" name="properties[Time]" value="{{ block.settings.time | escape }}"
+                      {% if block.settings.sold_out %}disabled data-sold-out{% else %}required{% endif %}>
+                    {{ block.settings.time | escape }}
+                  </label>
+                {%- endfor -%}
+              </div>
+              <p data-no-time hidden>{{ copy | append: 'no_time' | t | escape }}</p>
+            </fieldset>
+          {%- endif -%}
+
+          {%- if extras.size > 0 -%}
+            <details class="dlh-ride__extras">
+              <summary>
+                {{ copy | append: 'extras' | t | escape }}
+                <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
+              </summary>
+              <p>{{ copy | append: 'extras_note' | t | escape }}</p>
+              {%- for block in extras -%}
+                {%- liquid
+                  assign extra = block.settings.name
+                  assign price_label = block.settings.price_label | escape
+                  if block.settings.kind != 'custom'
+                    assign extra = copy | append: block.settings.kind | t
+                  endif
+                  if extra == blank or block.settings.name == blank
+                    continue
+                  endif
+                -%}
+                <label {{ block.shopify_attributes }}>
+                  <input type="checkbox" name="properties[{{ block.settings.name | escape }}]" value="Requested (not paid)">
+                  {{ extra | escape }}
+                  {%- if price_label != blank -%}
+                    <strong>{% render 'dlh-money', text: price_label %}</strong>
+                  {%- endif -%}
+                </label>
+              {%- endfor -%}
+            </details>
+          {%- endif -%}
+
+          <div class="dlh-moment__actions"
+            data-currency="{{ cart.currency.iso_code | escape }}"
+            data-format="{% render 'dlh-money', format_only: true %}"
+            data-product-id="{{ active.id }}"
+            data-checkout="{{ checkout_url }}"
+            data-cart="{{ routes.cart_url }}"
+            data-error="{{ copy | append: 'error' | t | escape }}"
+            data-missing="{{ copy | append: 'missing_date' | t | escape }}"
+            data-sold-out="{{ 'products.product.sold_out' | t | escape }}"
+          >
+            <button type="submit" class="button dlh-moment__submit" {% if section.settings.show_buy_now %}data-buy{% else %}data-cart-button{% endif %}>
+              {{ book_label | escape }}
+              <span aria-live="polite" data-total>{% render 'dlh-money', amount: total %}</span>
+              <span class="svg-wrapper">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+            </button>
+            {%- if section.settings.show_buy_now -%}
+              <button type="submit" data-cart-button aria-label="{{ 'products.product.add_to_cart' | t | escape }}" title="{{ 'products.product.add_to_cart' | t | escape }}">
+                <svg width="22" height="22" aria-hidden="true"><use href="#dlh-ico-cart"/></svg>
+              </button>
+            {%- endif -%}
+          </div>
+          <p class="dlh-moment__error" id="{{ form_id }}-error" role="alert" hidden></p>
+          <div class="dlh-moment__terms">
+            <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-clock"/></svg>
+            {{ copy | append: 'confirmation' | t | escape }}
+            <a href="#ride-{{ section.id }}-1" data-terms>{{ copy | append: 'details' | t | escape }}</a>
+          </div>
+        {% endform %}
+        {%- if section.settings.enable_sticky_add_to_cart -%}
+          {% render 'dlh-booking-bar', title: name, total: total, book_label: book_label, show_selection: true %}
+        {%- endif -%}
+      {%- else -%}
+        <p class="dlh-moment__sold">{{ 'products.product.sold_out' | t }}</p>
+        {%- if contact != blank -%}
+          <a class="button" href="{{ contact | escape }}">{{ copy | append: 'contact' | t | escape }}</a>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+  {% render 'dlh-ride-rates', handles: handles, variant: variant, copy: copy, departures: departures %}
+</dlh-moment>
+
+<section class="dlh-moment__faq color-scheme-2">
+  {%- liquid
+    assign faq_heading = copy | append: 'faq' | t
+    assign faq_accent = copy | append: 'faq_accent' | t
+    assign help = copy | append: 'help' | t
+    if whatsapp != blank
+      assign button = copy | append: 'whatsapp' | t
+    elsif contact != blank
+      assign button = copy | append: 'contact' | t
+    endif
+  -%}
+  {%- capture questions -%}
+    {%- for i in (1..5) -%}
+      {%- liquid
+        assign question = copy | append: 'question_' | append: i | t
+        assign answer = copy | append: 'answer_' | append: i | t
+        assign item_id = 'ride-' | append: section.id | append: '-' | append: i
+        render 'dlh-faq-item', question: question, answer: answer, open: forloop.first, id: item_id
+      -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {% render 'dlh-faq', heading: faq_heading, heading_accent: faq_accent, subheading: help,
+    button_label: button, button_url: contact, items: questions %}
+</section>
+
+{%- comment -%}Both products share this page, so neither should be recommended back to the guest.{%- endcomment -%}
+{%- liquid
+  assign related = section.settings.related | reject: 'handle', 'dune-buggy' | reject: 'handle', 'quad-bike'
+  assign from_label = copy | append: 'from' | t
+  assign explore = copy | append: 'explore' | t
+-%}
+{%- if related.size > 0 -%}
+  {{ 'dlh-experience-grid.css' | asset_url | stylesheet_tag }}
+  {{ 'dlh-experience-card.css' | asset_url | stylesheet_tag }}
+  <section class="dlh-exp dlh-ride__related color-scheme-1">
+    <div class="dlh-exp__inner">
+      <h2 class="dlh-exp__heading">{{ copy | append: 'related' | t | escape }}</h2>
+    </div>
+    <div class="dlh-exp__scroll-wrap">
+      <div class="dlh-exp__grid">
+        {%- for experience in related -%}
+          {% render 'dlh-experience-card', product: experience, section_settings: section.settings,
+            price_prefix: from_label, cta_label: explore, cta_style: 'button', compact: true %}
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
 
 {% schema %}
 {
-  "name": "Vehicle PDP",
+  "name": "Buggy & quad rentals",
   "tag": "section",
   "class": "dlh-section-pdp-vehicle",
+  "enabled_on": { "templates": ["product"] },
   "settings": [
     {
-      "type": "header",
-      "content": "Product header"
+      "type": "paragraph",
+      "content": "Use this template for Dune Buggy and Quad Bike. Photos, seat counts, durations, prices and stock come from the two Shopify products. Each unit is one vehicle."
     },
     {
-      "type": "text",
-      "id": "category_text",
-      "label": "Category & location eyebrow",
-      "default": "Desert Adventure · Al Badayer"
-    },
-    {
-      "type": "text",
-      "id": "title_accent",
-      "label": "Title accent line",
-      "default": "Self-drive rush.",
-      "info": "Italic red line below the product title."
-    },
-    {
-      "type": "text",
-      "id": "rating",
-      "label": "Rating score",
-      "default": "4.9"
-    },
-    {
-      "type": "text",
-      "id": "review_count",
-      "label": "Review count",
-      "default": "1,247"
-    },
-    {
-      "type": "header",
-      "content": "Price & urgency"
-    },
-    {
-      "type": "text",
-      "id": "price_prefix",
-      "label": "Price prefix",
-      "default": "From"
-    },
-    {
-      "type": "text",
-      "id": "price_unit",
-      "label": "Price unit note",
-      "default": "Taxes & fees included"
-    },
-    {
-      "type": "text",
-      "id": "urgency_text",
-      "label": "Urgency message",
-      "default": "Only <b>4 slots</b> left for this weekend — 23 people viewing now"
-    },
-    {
-      "type": "header",
-      "content": "Trust bar"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_trust_bar",
-      "label": "Show trust bar",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Variant options"
-    },
-    {
-      "type": "text",
-      "id": "option1_hint",
-      "label": "First option hint text",
-      "info": "Optional. Leave empty to hide."
-    },
-    {
-      "type": "header",
-      "content": "Date & time"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_date_picker",
-      "label": "Show date picker",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Add-ons"
-    },
-    {
-      "type": "text",
-      "id": "addons_label",
-      "label": "Add-ons section label",
-      "default": "Add to your evening"
-    },
-    {
-      "type": "header",
-      "content": "CTAs"
+      "type": "range",
+      "id": "lead_days",
+      "label": "Days before the first selectable date",
+      "min": 0,
+      "max": 14,
+      "step": 1,
+      "default": 0
     },
     {
       "type": "checkbox",
       "id": "show_buy_now",
-      "label": "Show Buy it now button",
+      "label": "Show direct checkout",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "enable_sticky_add_to_cart",
-      "label": "t:settings.enable_sticky_add_to_cart",
+      "label": "Show the booking bar",
       "default": true
     },
     {
       "type": "url",
       "id": "whatsapp_url",
-      "label": "WhatsApp link",
-      "info": "Leave blank to hide the WhatsApp button."
+      "label": "Booking help",
+      "info": "Leave blank for the store WhatsApp number or contact page."
     },
     {
-      "type": "header",
-      "content": "Reassurance"
+      "type": "product_list",
+      "id": "related",
+      "label": "Other experiences",
+      "limit": 4
     },
     {
       "type": "checkbox",
-      "id": "show_reassurance",
-      "label": "Show reassurance line",
-      "default": true
+      "id": "show_rating",
+      "label": "Show ratings on related experiences",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags on related experiences",
+      "default": false
     }
   ],
   "blocks": [
     {
-      "type": "trust_item",
-      "name": "Trust item",
-      "settings": [
-        {
-          "type": "select",
-          "id": "icon",
-          "label": "Icon",
-          "options": [
-            { "value": "shield", "label": "Shield" },
-            { "value": "bolt", "label": "Bolt" },
-            { "value": "refund", "label": "Refund" },
-            { "value": "mobile", "label": "Mobile" },
-            { "value": "check", "label": "Check" },
-            { "value": "truck", "label": "Truck" }
-          ],
-          "default": "shield"
-        },
-        {
-          "type": "text",
-          "id": "label",
-          "label": "Label",
-          "default": "ISO / IATA certified"
-        }
-      ]
-    },
-    {
       "type": "time_slot",
-      "name": "Time slot",
+      "name": "Preferred time",
       "settings": [
         {
           "type": "text",
           "id": "time",
-          "label": "Time",
+          "label": "Time in Dubai (HH:MM)",
           "default": "08:00"
-        },
-        {
-          "type": "text",
-          "id": "spots_left",
-          "label": "Spots left",
-          "default": "3"
         },
         {
           "type": "checkbox",
           "id": "sold_out",
-          "label": "Sold out",
+          "label": "Disable for all dates",
           "default": false
         }
       ]
     },
     {
       "type": "addon",
-      "name": "Add-on",
+      "name": "Optional request",
       "settings": [
+        {
+          "type": "select",
+          "id": "kind",
+          "label": "Storefront label",
+          "options": [
+            { "value": "photos_extra", "label": "Action photos" },
+            { "value": "dinner_extra", "label": "BBQ dinner and shows" },
+            { "value": "custom", "label": "Use order label" }
+          ],
+          "default": "custom"
+        },
         {
           "type": "text",
           "id": "name",
-          "label": "Name",
-          "default": "Hotel pickup & drop-off"
+          "label": "Order label",
+          "info": "This is a request on the order. It does not change the Shopify total."
         },
         {
           "type": "text",
           "id": "price_label",
-          "label": "Price label",
-          "default": "AED 120"
-        },
-        {
-          "type": "textarea",
-          "id": "description",
-          "label": "Description",
-          "default": "Private AC transfer from any Dubai hotel, round trip."
-        }
-      ]
-    },
-    {
-      "type": "reassurance",
-      "name": "Reassurance item",
-      "settings": [
-        {
-          "type": "text",
-          "id": "text",
-          "label": "Text",
-          "default": "No payment today"
-        }
-      ]
-    },
-    {
-      "type": "ticker_msg",
-      "name": "Ticker message",
-      "settings": [
-        {
-          "type": "text",
-          "id": "name",
-          "label": "Name",
-          "default": "Priya"
-        },
-        {
-          "type": "text",
-          "id": "detail",
-          "label": "Detail",
-          "default": "from Mumbai · booked this"
-        },
-        {
-          "type": "text",
-          "id": "ago",
-          "label": "Time ago",
-          "default": "14 min ago"
+          "label": "Separate price including currency"
         }
       ]
     }
   ],
-  "presets": [
-    {
-      "name": "Vehicle PDP",
-      "category": "Product",
-      "blocks": [
-        { "type": "trust_item", "settings": { "icon": "shield", "label": "ISO / IATA certified" } },
-        { "type": "trust_item", "settings": { "icon": "bolt", "label": "Instant confirmation" } },
-        { "type": "trust_item", "settings": { "icon": "refund", "label": "Free cancel · 24h" } },
-        { "type": "trust_item", "settings": { "icon": "mobile", "label": "Mobile voucher" } },
-        { "type": "time_slot", "settings": { "time": "08:00", "spots_left": "3", "sold_out": false } },
-        { "type": "time_slot", "settings": { "time": "11:00", "spots_left": "6", "sold_out": false } },
-        { "type": "time_slot", "settings": { "time": "15:00", "spots_left": "2", "sold_out": false } },
-        { "type": "time_slot", "settings": { "time": "17:00", "spots_left": "0", "sold_out": true } },
-        { "type": "addon", "settings": { "name": "Hotel pickup & drop-off", "price_label": "AED 120", "description": "Private AC transfer from any Dubai hotel, round trip." } },
-        { "type": "addon", "settings": { "name": "Pro action photos (24 shots)", "price_label": "AED 150", "description": "A dedicated photographer captures your run in the dunes." } },
-        { "type": "addon", "settings": { "name": "BBQ dinner & live shows", "price_label": "AED 180", "description": "Tanoura, belly dance, fire show + international buffet at camp." } },
-        { "type": "reassurance", "settings": { "text": "No payment today" } },
-        { "type": "reassurance", "settings": { "text": "Reserve now, pay later" } },
-        { "type": "reassurance", "settings": { "text": "24h free cancel" } },
-        { "type": "ticker_msg", "settings": { "name": "Priya", "detail": "from Mumbai · booked this", "ago": "14 min ago" } },
-        { "type": "ticker_msg", "settings": { "name": "Marco", "detail": "from Milan · booked this", "ago": "32 min ago" } },
-        { "type": "ticker_msg", "settings": { "name": "The Ali family", "detail": "from Riyadh · booked this", "ago": "1 hr ago" } },
-        { "type": "ticker_msg", "settings": { "name": "Emma", "detail": "from London · booked this", "ago": "2 hr ago" } }
-      ]
+  "locales": {
+    "en": {
+      "related": "More desert experiences",
+      "explore": "Explore",
+      "title": "Dune buggy &",
+      "accent": "quad bike in Dubai",
+      "dune-buggy": "Dune buggy",
+      "quad-bike": "Quad bike (ATV)",
+      "dune-buggy_alt": "Polaris dune buggy on the sand at Al Badayer",
+      "quad-bike_alt": "White Yamaha quad bike on red sand at Al Badayer",
+      "photos": "View photos",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "choose": "Choose your ride",
+      "compare": "Compare prices",
+      "closest": "Closest available option",
+      "from": "From",
+      "dune-buggy_intro": "Steer through the red dunes of Al Badayer on your own or with up to three passengers.",
+      "quad-bike_intro": "Follow your instructor over the red dunes of Al Badayer, solo or with a passenger.",
+      "seats": "Seats per vehicle",
+      "seats_short": "Seats",
+      "seat_1": "1 seat",
+      "seat_2": "2 seats",
+      "seat_4": "4 seats",
+      "duration": "Ride time",
+      "per_vehicle": "Price per vehicle",
+      "date": "Preferred date",
+      "quantity": "Vehicles",
+      "select_date": "Select a date",
+      "previous_month": "Previous month",
+      "next_month": "Next month",
+      "missing_date": "Choose a date to continue.",
+      "time": "Preferred start time in Dubai",
+      "missing_time": "Choose a start time to continue.",
+      "no_time": "No start times left for this date. Please choose another day.",
+      "extras": "Optional extras",
+      "extras_note": "We’ll confirm these requests with you separately. They’re not included in your checkout total.",
+      "photos_extra": "24 action photos",
+      "dinner_extra": "BBQ dinner and live shows",
+      "book": "Book now",
+      "error": "We couldn’t confirm the addition. Check your cart before trying again.",
+      "confirmation": "Our team confirms your start time.",
+      "details": "Booking details",
+      "guide_title": "Dune buggy",
+      "guide_accent": "or quad bike?",
+      "location": "Both rides take you into the red dunes of Al Badayer, off the Dubai–Hatta Road. Stop along the way for photos.",
+      "dune-buggy_guide": "Take the wheel of a single-seater or sit side by side in a two-seater. A four-seater fits four people, including the driver.",
+      "quad-bike_guide": "Take the handlebars and follow an instructor. Choose a single-seater to ride on your own or a two-seater for one passenger.",
+      "rates": "Prices per vehicle",
+      "rates_help": "Select a price to book that ride.",
+      "faq": "Before",
+      "faq_accent": "you ride",
+      "help": "Bringing children or arranging a hotel transfer? Tell us your plans and we’ll help you choose a ride.",
+      "whatsapp": "Chat on WhatsApp",
+      "contact": "Contact our team",
+      "message": "Hello, I have a question about a dune buggy or quad bike rental in Al Badayer.",
+      "question_1": "Is the price per person or per vehicle?",
+      "answer_1": "You pay per vehicle. For two people sharing a two-seater, select two seats and one vehicle. The total changes with the vehicle, seating, ride time and number of vehicles.",
+      "question_2": "How long can I rent a buggy or quad bike?",
+      "answer_2": "Buggy rides last 30, 60, 90 or 120 minutes. Quad bike rides last 30 or 60 minutes. Allow extra time for the journey to Al Badayer.",
+      "question_3": "Where do we meet and when is the start time confirmed?",
+      "answer_3": "The rides take place in Al Badayer, off the Dubai–Hatta Road. Choose your preferred date and local time. Our team confirms the meeting point and time with you. Ask about transfers before booking.",
+      "question_4": "Can I book a buggy and a quad together?",
+      "answer_4": "Yes. Add the first ride to your cart, then select the other vehicle and add it too. Check both dates and times in your cart before paying.",
+      "question_5": "Can children ride and do drivers need a licence?",
+      "answer_5": "Please check with our team before booking. Tell us which vehicle you want, who will drive and the ages of the passengers so we can confirm the requirements for your group."
+    },
+    "fr": {
+      "related": "Autres sorties dans le désert",
+      "explore": "Découvrir",
+      "title": "Buggy et quad",
+      "accent": "à Dubaï",
+      "dune-buggy": "Buggy",
+      "quad-bike": "Quad (ATV)",
+      "dune-buggy_alt": "Buggy Polaris sur le sable à Al Badayer",
+      "quad-bike_alt": "Quad Yamaha blanc sur le sable rouge d’Al Badayer",
+      "photos": "Voir les photos",
+      "previous": "Photo précédente",
+      "next": "Photo suivante",
+      "choose": "Votre véhicule",
+      "compare": "Comparer les tarifs",
+      "closest": "Choix disponible le plus proche",
+      "from": "Dès",
+      "dune-buggy_intro": "Explorez les dunes rouges d’Al Badayer au volant d’un buggy de 1, 2 ou 4 places.",
+      "quad-bike_intro": "Suivez votre moniteur à travers les dunes rouges d’Al Badayer, en solo ou avec un passager.",
+      "seats": "Places par véhicule",
+      "seats_short": "Places",
+      "seat_1": "1 place",
+      "seat_2": "2 places",
+      "seat_4": "4 places",
+      "duration": "Durée de conduite",
+      "per_vehicle": "Tarif par véhicule",
+      "date": "Date souhaitée",
+      "quantity": "Véhicules",
+      "select_date": "Choisir une date",
+      "previous_month": "Mois précédent",
+      "next_month": "Mois suivant",
+      "missing_date": "Sélectionnez une date pour continuer.",
+      "time": "Départ souhaité (heure de Dubaï)",
+      "missing_time": "Choisissez une heure de départ pour continuer.",
+      "no_time": "Il ne reste aucun départ à cette date. Choisissez un autre jour.",
+      "extras": "Options sur demande",
+      "extras_note": "Nous vous confirmerons ces options séparément. Leur prix est exclu du total à payer en ligne.",
+      "photos_extra": "24 photos en action",
+      "dinner_extra": "Dîner barbecue et spectacles",
+      "book": "Réserver",
+      "error": "Nous n’avons pas pu confirmer l’ajout. Vérifiez votre panier avant de réessayer.",
+      "confirmation": "Notre équipe vous confirme l’horaire.",
+      "details": "Infos pratiques",
+      "guide_title": "Buggy",
+      "guide_accent": "ou quad ?",
+      "location": "Les deux parcours traversent les dunes rouges d’Al Badayer, le long de la route de Dubaï à Hatta. Des pauses sont prévues pour les photos.",
+      "dune-buggy_guide": "Le buggy se conduit au volant. À deux, vous êtes assis côte à côte. Le modèle quatre places accueille quatre personnes, conducteur compris.",
+      "quad-bike_guide": "Au guidon du quad, vous suivez un moniteur. Choisissez le monoplace pour rouler en solo ou le biplace pour emmener un passager.",
+      "rates": "Tarifs par véhicule",
+      "rates_help": "Sélectionnez un prix pour réserver cette formule.",
+      "faq": "Avant",
+      "faq_accent": "le départ",
+      "help": "Vous venez avec des enfants ou souhaitez un transfert depuis votre hôtel ? Notre équipe vous aide à préparer votre sortie.",
+      "whatsapp": "Écrire sur WhatsApp",
+      "contact": "Contacter l’équipe",
+      "message": "Bonjour, j’ai une question sur la location de buggy ou de quad à Al Badayer.",
+      "question_1": "Le tarif est-il par personne ou par véhicule ?",
+      "answer_1": "Vous payez par véhicule. Pour partager un biplace à deux, choisissez deux places et un seul véhicule. Le total dépend du type de véhicule, du nombre de places, de la durée et de la quantité réservée.",
+      "question_2": "Combien de temps peut-on louer un buggy ou un quad ?",
+      "answer_2": "En buggy, choisissez 30, 60, 90 ou 120 minutes de conduite. En quad, choisissez 30 ou 60 minutes. Prévoyez aussi le temps de trajet jusqu’à Al Badayer.",
+      "question_3": "Où a lieu le rendez-vous et quand l’horaire est-il confirmé ?",
+      "answer_3": "Le départ se fait à Al Badayer, sur la route de Dubaï à Hatta. Indiquez la date et l’heure locale souhaitées. Notre équipe vous confirme l’horaire et le lieu exact. Pour un transfert, contactez-nous avant de réserver.",
+      "question_4": "Puis-je réserver un buggy et un quad ensemble ?",
+      "answer_4": "Oui. Ajoutez le premier véhicule au panier, puis choisissez et ajoutez le second. Vérifiez les dates et les horaires des deux sorties dans votre panier avant de payer.",
+      "question_5": "Faut-il un permis et les enfants sont-ils admis ?",
+      "answer_5": "Avant de réserver, indiquez-nous le véhicule souhaité, qui conduira et l’âge des passagers. Nous vous confirmerons les conditions applicables à votre groupe."
+    },
+    "es": {
+      "related": "Más experiencias en el desierto",
+      "explore": "Explorar",
+      "title": "Buggy y quad",
+      "accent": "en Dubái",
+      "dune-buggy": "Buggy",
+      "quad-bike": "Quad (ATV)",
+      "dune-buggy_alt": "Buggy Polaris sobre la arena en Al Badayer",
+      "quad-bike_alt": "Quad Yamaha blanco sobre la arena roja de Al Badayer",
+      "photos": "Ver fotos",
+      "previous": "Foto anterior",
+      "next": "Foto siguiente",
+      "choose": "Elige tu vehículo",
+      "compare": "Comparar precios",
+      "closest": "Opción disponible más cercana",
+      "from": "Desde",
+      "dune-buggy_intro": "Conduce por las dunas rojas de Al Badayer a solas o con hasta tres pasajeros.",
+      "quad-bike_intro": "Sigue a tu instructor por las dunas rojas de Al Badayer a solas o con un pasajero.",
+      "seats": "Plazas por vehículo",
+      "seats_short": "Plazas",
+      "seat_1": "1 plaza",
+      "seat_2": "2 plazas",
+      "seat_4": "4 plazas",
+      "duration": "Duración del recorrido",
+      "per_vehicle": "Precio por vehículo",
+      "date": "Fecha deseada",
+      "quantity": "Vehículos",
+      "select_date": "Elegir una fecha",
+      "previous_month": "Mes anterior",
+      "next_month": "Mes siguiente",
+      "missing_date": "Elige una fecha para continuar.",
+      "time": "Hora de salida deseada (hora de Dubái)",
+      "missing_time": "Elige una hora de salida para continuar.",
+      "no_time": "No quedan salidas para esta fecha. Elige otro día.",
+      "extras": "Extras a petición",
+      "extras_note": "Confirmaremos los extras por separado. Su precio no está incluido en el total que pagas en línea.",
+      "photos_extra": "24 fotos en acción",
+      "dinner_extra": "Cena barbacoa y espectáculos",
+      "book": "Reservar",
+      "error": "No hemos podido confirmar que se haya añadido. Revisa tu carrito antes de volver a intentarlo.",
+      "confirmation": "Nuestro equipo confirmará la hora.",
+      "details": "Información práctica",
+      "guide_title": "¿Buggy",
+      "guide_accent": "o quad?",
+      "location": "Ambos recorridos atraviesan las dunas rojas de Al Badayer, junto a la carretera de Dubái a Hatta. Hay paradas para hacer fotos.",
+      "dune-buggy_guide": "El buggy se conduce con volante. En el biplaza, el acompañante se sienta a tu lado. En el de cuatro plazas caben cuatro personas, incluido el conductor.",
+      "quad-bike_guide": "Toma el manillar del quad y sigue a tu instructor. Elige el monoplaza para ir a solas o el biplaza para llevar a un acompañante.",
+      "rates": "Precios por vehículo",
+      "rates_help": "Selecciona un precio para reservar esa opción.",
+      "faq": "Antes",
+      "faq_accent": "de salir",
+      "help": "¿Viajas con niños o necesitas traslado desde el hotel? Cuéntanos tus planes y te ayudaremos a elegir.",
+      "whatsapp": "Escríbenos por WhatsApp",
+      "contact": "Contactar con el equipo",
+      "message": "Hola, tengo una pregunta sobre el alquiler de buggies o quads en Al Badayer.",
+      "question_1": "¿El precio es por persona o por vehículo?",
+      "answer_1": "Pagas por vehículo. Para ir dos personas en un biplaza, elige dos plazas y un solo vehículo. El total depende del tipo de vehículo, las plazas, la duración y la cantidad que reserves.",
+      "question_2": "¿Cuánto dura el alquiler de buggy o quad?",
+      "answer_2": "Los recorridos en buggy duran 30, 60, 90 o 120 minutos. En quad puedes elegir entre 30 y 60 minutos. Calcula también el tiempo de viaje hasta Al Badayer.",
+      "question_3": "¿Dónde nos encontramos y cuándo se confirma la hora?",
+      "answer_3": "La salida es en Al Badayer, junto a la carretera de Dubái a Hatta. Elige la fecha y la hora local que prefieras. Nuestro equipo confirmará la hora y el punto exacto de encuentro. Consulta los traslados antes de reservar.",
+      "question_4": "¿Puedo reservar un buggy y un quad juntos?",
+      "answer_4": "Sí. Añade el primer vehículo al carrito, elige el otro y añádelo también. Comprueba las fechas y las horas de ambos en el carrito antes de pagar.",
+      "question_5": "¿Hace falta permiso de conducir y pueden ir niños?",
+      "answer_5": "Antes de reservar, indícanos qué vehículo quieres, quién va a conducir y las edades de los pasajeros. Te confirmaremos los requisitos para tu grupo."
     }
-  ]
+  }
 }
 {% endschema %}

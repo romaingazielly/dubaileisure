@@ -1,0 +1,554 @@
+/* Extend the Desert moments rail, booking controls, gallery and fixed booking shortcut. */
+.content-for-layout > .dlh-section-pdp-vehicle:first-child {
+  padding-block-start: calc(var(--header-height) * var(--transparent-header-offset-boolean));
+}
+
+.dlh-ride {
+  --moment-gap: clamp(36px, 4.5vw, 76px);
+}
+
+.dlh-ride .dlh-moment__hero {
+  padding-block-start: 20px;
+}
+
+.dlh-ride .dlh-moment__cover {
+  min-height: 0;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--header-height, 60px) + 16px);
+  aspect-ratio: 1.02;
+}
+
+.dlh-ride .dlh-ride__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.dlh-ride .dlh-ride__photo img {
+  object-position: 56% 56%;
+}
+
+.dlh-ride .dlh-moment__cover::before {
+  background: linear-gradient(to bottom, rgb(252 250 247 / 0.86), rgb(252 250 247 / 0.45) 22%, transparent 43%);
+}
+
+.dlh-ride h1 {
+  font-size: 9.5cqw;
+  padding: 5.6cqw;
+}
+
+.dlh-ride:lang(en) h1 {
+  font-size: 8.45cqw;
+}
+
+.dlh-ride .dlh-moment__booking {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  scroll-margin-top: calc(var(--header-height, 0px) + 16px);
+}
+
+.dlh-ride__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 16px;
+}
+
+.dlh-ride__heading h2 {
+  font-size: clamp(1.875rem, 2.65vw, 2.625rem);
+}
+
+.dlh-ride__heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  flex-shrink: 0;
+  color: var(--color-foreground-heading);
+}
+
+.dlh-ride__heading svg {
+  flex: none;
+  color: var(--color-primary-hover);
+}
+
+dlh-vehicle-picker {
+  display: block;
+}
+
+.dlh-ride__native,
+.dlh-ride input[type='date'] {
+  width: 100%;
+  min-height: 52px;
+  padding-inline: 12px;
+  background-color: var(--color-input-background);
+  border: 1px solid var(--moment-line);
+  border-radius: var(--moment-radius);
+  font: inherit;
+}
+
+/* Reserve the rendered layout during load. The native controls are the default on failure. */
+dlh-vehicle-picker:is([data-ready], [inert]) .dlh-ride__native,
+dlh-vehicle-picker:not([data-ready], [inert]) :is(.dlh-ride__types, [data-options], [data-match]),
+dlh-vehicle-picker[inert] ~ .dlh-ride__times,
+.dlh-ride dlh-calendar:not(:defined) [data-cal-trigger],
+.dlh-ride:not(:defined) :is([data-total], [data-cart-button]:not(.dlh-moment__submit), .dlh-moment__quantity button) {
+  display: none;
+}
+
+.dlh-ride .dlh-moment__choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.dlh-ride .dlh-moment__choices label {
+  padding: 10px 6px;
+  min-height: 46px;
+}
+
+.dlh-ride .dlh-ride__types label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  justify-items: start;
+  align-content: center;
+  padding: 15px 18px;
+  gap: 9px 12px;
+}
+
+.dlh-ride__types strong {
+  font-size: 1.125rem;
+  letter-spacing: -0.015em;
+}
+
+.dlh-ride .dlh-ride__types .dlh-price-pill {
+  grid-column: 2;
+  padding-inline: 12px;
+  margin: 0;
+}
+
+.dlh-ride .dlh-ride__types .dlh-price-pill__label {
+  font-size: 0.625rem;
+  margin: 0;
+}
+
+.dlh-ride .dlh-ride__types .dlh-price-pill__amount {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.dlh-ride .dlh-ride__intro {
+  margin: 14px 0 20px;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--color-foreground);
+  text-wrap: pretty;
+}
+
+.dlh-ride .dlh-ride__match {
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 14px 0 0;
+}
+
+.dlh-ride__match:empty {
+  display: none;
+}
+
+.dlh-ride__duration {
+  margin-top: 18px;
+}
+
+.dlh-ride__duration legend {
+  width: 100%;
+}
+
+.dlh-ride__duration legend span {
+  float: inline-end;
+  font-size: 0.8125rem;
+  color: var(--color-foreground);
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.dlh-ride .dlh-ride__duration label {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  position: relative;
+}
+
+.dlh-ride .dlh-ride__duration [data-unit-price] {
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary-hover);
+}
+
+.dlh-ride__duration label:has(:checked) [data-unit-price] {
+  color: var(--brand-gold);
+}
+
+.dlh-ride :is(.dlh-ride__times, .dlh-ride__duration) input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.dlh-ride .dlh-moment__fields {
+  margin-block: 18px;
+}
+
+.dlh-ride :is(.dlh-pv__cal, .dlh-ride__times) {
+  scroll-margin-bottom: 64px;
+}
+
+.dlh-ride .dlh-ride__times .dlh-moment__choices {
+  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  grid-auto-flow: row;
+}
+
+.dlh-ride__times {
+  margin-bottom: 16px;
+}
+
+.dlh-ride__times label:has(:disabled) {
+  text-decoration: line-through;
+}
+
+.dlh-ride__extras {
+  margin-block: -4px 14px;
+  border-block: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+
+.dlh-ride__extras summary,
+.dlh-ride__extras label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  cursor: pointer;
+}
+
+.dlh-ride__extras summary {
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.dlh-ride__extras summary::-webkit-details-marker {
+  display: none;
+}
+
+.dlh-ride__extras[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.dlh-ride__extras input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--color-primary);
+}
+
+.dlh-ride__extras strong {
+  margin-left: auto;
+  padding-left: 6px;
+  white-space: nowrap;
+}
+
+.dlh-ride__extras p,
+.dlh-ride__times p {
+  margin: 0 0 8px;
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+}
+
+.dlh-ride .dlh-moment__actions .dlh-moment__submit {
+  flex: 1;
+  padding: 14px;
+}
+
+.dlh-ride__matrix {
+  scroll-margin-top: calc(var(--header-height, 0px) + clamp(52px, 6vw, 96px));
+}
+
+.dlh-ride__rates h3 {
+  margin-top: 1.5rem;
+  font-size: 1.4rem;
+}
+
+.dlh-ride__rates p {
+  margin: 8px 0 0;
+  max-width: 52ch;
+  line-height: 1.65;
+  color: rgb(var(--color-foreground-rgb) / 0.9);
+}
+
+.dlh-ride__rates h2 + p {
+  margin-top: 1.25rem;
+}
+
+.dlh-ride__matrix {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.dlh-ride__matrix table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  color: var(--color-foreground);
+}
+
+.dlh-ride__matrix caption {
+  text-align: start;
+  font-size: 0.9375rem;
+  margin-bottom: 14px;
+}
+
+.dlh-ride__matrix caption strong {
+  display: block;
+  margin-bottom: 6px;
+  font: italic 600 1.5rem/1.2 var(--font-heading--family);
+}
+
+.dlh-ride__matrix :is(th,td) {
+  border: 0;
+  padding: 3px 1px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dlh-ride__matrix th:first-child {
+  text-align: start;
+}
+
+.dlh-ride__matrix th[scope='rowgroup'] {
+  padding-top: 18px;
+  color: var(--brand-gold);
+  font-weight: 700;
+}
+
+.dlh-ride__matrix th[scope='col'] {
+  padding-block: 6px 12px;
+  font-size: 0.875rem;
+}
+
+.dlh-ride__matrix tr {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dlh-ride__matrix th[scope='row'] {
+  font-weight: 500;
+}
+
+.dlh-ride__matrix a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgb(var(--color-foreground-rgb) / 0.4);
+  font-weight: 600;
+}
+
+.dlh-ride__matrix a:hover {
+  background-color: rgb(var(--color-foreground-rgb) / 0.14);
+}
+
+.dlh-ride__matrix a[aria-current] {
+  background-color: var(--brand-gold);
+  color: var(--color-background);
+  text-decoration: none;
+}
+
+.dlh-ride__matrix a:focus-visible {
+  outline-offset: -2px;
+}
+
+.dlh-ride__related {
+  padding-top: clamp(36px, 4vw, 64px);
+  --dlh-heading-size: clamp(1.75rem, 3.25vw, 3rem);
+}
+
+@media (min-width: 1101px) {
+  .dlh-ride__related .dlh-exp__grid {
+    width: 100%;
+  }
+
+  .dlh-ride__related .dlh-exp-card {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 400px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .dlh-ride .dlh-ride__types label {
+    padding: 12px;
+    column-gap: 9px;
+  }
+
+  .dlh-ride__types strong {
+    font-size: 1rem;
+  }
+
+  .dlh-ride__matrix table {
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .dlh-ride__matrix {
+    scroll-margin-top: calc(var(--header-height, 0px) + 20px);
+  }
+
+  .dlh-ride .dlh-moment__bar .dlh-moment__rail {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 14px;
+  }
+
+  .dlh-ride .dlh-moment__bar strong {
+    display: block;
+    font: 600 0.8125rem/1.3 var(--font-body--family);
+  }
+
+  .dlh-ride .dlh-moment__bar [data-bar-details] {
+    display: none;
+  }
+
+  .dlh-ride .dlh-moment__bar .button {
+    grid-area: 1 / 2 / span 2;
+    width: 100%;
+  }
+
+  .dlh-ride .dlh-moment__hero {
+    padding-top: 12px;
+    gap: 18px;
+  }
+
+  .dlh-ride .dlh-moment__cover {
+    position: relative;
+    top: auto;
+    aspect-ratio: 1.5;
+  }
+
+  .dlh-ride h1 {
+    font-size: 8.75cqw;
+    padding: 4.5cqw;
+  }
+
+  .dlh-ride .dlh-moment__photos {
+    padding: 9px 12px;
+    gap: 6px;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .dlh-ride .dlh-moment__cover {
+    aspect-ratio: 1.34;
+  }
+
+  .dlh-ride__heading {
+    margin-bottom: 10px;
+  }
+
+  .dlh-ride__heading h2 {
+    font-size: 1.625rem;
+  }
+
+  .dlh-ride__heading a {
+    font-size: 0.8125rem;
+    flex-shrink: 1;
+  }
+
+  .dlh-ride .dlh-moment__choices {
+    gap: 6px;
+  }
+
+  .dlh-ride .dlh-ride__types label {
+    padding-inline: 9px;
+    gap: 8px 6px;
+  }
+
+  .dlh-ride .dlh-ride__types .dlh-price-pill {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .dlh-ride__types strong {
+    font-size: 0.9375rem;
+  }
+
+  .dlh-ride .dlh-ride__intro {
+    margin: 12px 0 16px;
+    font-size: 0.9375rem;
+  }
+
+  .dlh-ride__matrix table,
+  .dlh-ride__matrix th[scope='col'] {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 374px) {
+  .dlh-ride .dlh-moment__bar .dlh-moment__rail {
+    column-gap: 9px;
+  }
+
+  .dlh-ride .dlh-moment__bar strong {
+    font-size: 0.75rem;
+    max-width: 94px;
+  }
+
+  .dlh-ride :is(.dlh-moment__choices label, .dlh-ride__duration [data-unit-price]) {
+    font-size: 0.8125rem;
+    padding-inline: 2px;
+  }
+
+  .dlh-ride__matrix table,
+  .dlh-ride__matrix th[scope='col'] {
+    font-size: 0.75rem;
+  }
+
+  .dlh-ride__duration legend span {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dlh-ride[data-switched] .dlh-ride__photo:not([hidden]) {
+    animation: dlh-ride-arrive 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes dlh-ride-arrive {
+    from { opacity: 0.42; transform: translateX(2%) scale(1.06); }
+  }
+
+  @supports (animation-timeline: view()) {
+    .dlh-ride .dlh-ride__photo img {
+      animation: dlh-ride-depth linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    @keyframes dlh-ride-depth {
+      to { transform: translateY(4%) scale(1.09); }
+    }
+  }
+}

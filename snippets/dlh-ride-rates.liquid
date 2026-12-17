@@ -1,0 +1,87 @@
+{%- doc -%}
+  A server-rendered price guide and shortcuts back to the corresponding Shopify variants.
+  @param {string[]} handles
+  @param {object} variant
+  @param {string} copy
+  @param {boolean} departures - At least one time is enabled, or the booking is date-only
+{%- enddoc -%}
+
+{%- liquid
+  assign durations = '' | split: ','
+  for handle in handles
+    assign ride = all_products[handle]
+    if ride != blank
+      assign times = ride.options_with_values[1].values | map: 'name'
+      assign durations = durations | concat: times | uniq
+    endif
+  endfor
+-%}
+<section class="dlh-moment__story dlh-ride__rates color-scheme-5">
+  <div class="dlh-moment__rail dlh-moment__scene">
+    <div>
+      <h2>{{ copy | append: 'guide_title' | t | escape }} <span>{{ copy | append: 'guide_accent' | t | escape }}</span></h2>
+      <p>{{ copy | append: 'location' | t | escape }}</p>
+      {%- for handle in handles -%}
+        {%- if all_products[handle] == blank -%}{%- continue -%}{%- endif -%}
+        <h3>{{ copy | append: handle | t | escape }}</h3>
+        <p>{{ copy | append: handle | append: '_guide' | t | escape }}</p>
+      {%- endfor -%}
+    </div>
+    <div class="dlh-ride__matrix" id="rates-{{ section.id }}">
+      <table>
+        <caption>
+          <strong>{{ copy | append: 'rates' | t | escape }} ({{ cart.currency.iso_code | escape }})</strong>
+          {%- if departures and variant.available -%}
+            {{ copy | append: 'rates_help' | t | escape }}
+          {%- endif -%}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ copy | append: 'seats_short' | t | escape }}</th>
+            {%- for time in durations -%}
+              {%- capture duration -%}{% render 'dlh-ride-option', value: time, duration: true %}{%- endcapture -%}
+              <th scope="col">{{ duration | escape }}</th>
+            {%- endfor -%}
+          </tr>
+        </thead>
+        {%- for handle in handles -%}
+          {%- liquid
+            assign ride = all_products[handle]
+            if ride == blank
+              continue
+            endif
+            assign name = copy | append: handle | t
+          -%}
+          <tbody>
+            <tr>
+              <th scope="rowgroup" colspan="{{ durations.size | plus: 1 }}">{{ name | escape }}</th>
+            </tr>
+            {%- for value in ride.options_with_values[0].values -%}
+              {%- assign choices = ride.variants | where: 'option1', value.name -%}
+              {%- capture seats -%}{% render 'dlh-ride-option', value: value.name %}{%- endcapture -%}
+              <tr>
+                <th scope="row">{{ seats | escape }}</th>
+                {%- for time in durations -%}
+                  {%- assign choice = choices | find: 'option2', time -%}
+                  <td>
+                    {%- if choice.available and departures -%}
+                      {%- capture duration -%}{% render 'dlh-ride-option', value: time, duration: true %}{%- endcapture -%}
+                      <a href="{{ choice.url | escape }}#booking-{{ section.id }}" data-rate="{{ choice.id }}"
+                        {% if choice.id == variant.id %}aria-current="true"{% endif %}>
+                        <span class="visually-hidden">{{ name | escape }}, {{ seats | escape }}, {{ duration | escape }}, </span>
+                        {%- render 'dlh-money', amount: choice.price -%}
+                      </a>
+                    {%- else -%}
+                      <span aria-hidden="true">–</span>
+                      <span class="visually-hidden">{{ 'products.product.unavailable' | t }}</span>
+                    {%- endif -%}
+                  </td>
+                {%- endfor -%}
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        {%- endfor -%}
+      </table>
+    </div>
+  </div>
+</section>

@@ -10,8 +10,9 @@ class DlhMoment extends HTMLElement {
 
     this.actions = this.form.querySelector('.dlh-moment__actions');
     this.bar = this.querySelector('.dlh-moment__bar');
-    this.barLabel = this.bar.querySelector('[data-bar-label]');
-    this.bookLabel = this.barLabel.textContent;
+    this.barLabel = this.bar?.querySelector('[data-bar-label]');
+    this.barQuantity = this.bar?.querySelector('[data-bar-quantity]');
+    this.bookLabel = this.barLabel?.textContent;
     this.date = this.form.elements.namedItem('properties[Date]');
     this.dateTrigger = this.form.querySelector('[data-cal-trigger]');
     this.quantity = this.form.elements.namedItem('quantity');
@@ -26,6 +27,16 @@ class DlhMoment extends HTMLElement {
     this.listen(this.form, 'change', (event) => {
       if (event.target.name === 'id') {
         const url = new URL(location.href);
+        const group = event.target.selectedOptions?.[0]?.parentElement;
+        if (group?.dataset.url) {
+          url.pathname = new URL(group.dataset.url, location.href).pathname;
+          url.searchParams.delete('option_values');
+          this.actions.dataset.productId = group.dataset.product;
+          const product = this.form.elements.namedItem('product-id');
+          if (product) product.value = group.dataset.product;
+          const barName = this.bar?.querySelector('[data-bar-name]');
+          if (barName) barName.textContent = group.label;
+        }
         url.searchParams.set('variant', event.target.value);
         history.replaceState(history.state, '', url);
       }
@@ -44,7 +55,7 @@ class DlhMoment extends HTMLElement {
       this.error.hidden = true;
       this.update();
     });
-    this.setupBar();
+    if (this.bar) this.setupBar();
     this.listen(this.form.querySelector('[data-terms]'), 'click', (event) => {
       const question = document.getElementById(event.currentTarget.hash.slice(1));
       question?.querySelector('[data-dlh-faq-trigger][aria-expanded="false"]')?.click();
@@ -69,7 +80,7 @@ class DlhMoment extends HTMLElement {
   }
 
   get selectedVariant() {
-    return this.form.querySelector('input[name="id"]:checked, input[name="id"][type="hidden"]');
+    return this.form.querySelector('input[name="id"]:checked, input[name="id"][type="hidden"], select[name="id"] option:checked');
   }
 
   get quote() {
@@ -95,11 +106,14 @@ class DlhMoment extends HTMLElement {
     const amount = Number(option.dataset.price) * Number(quantity.value);
     const total = quantity.validity.valid ? formatMoney(amount, format, currency).replace(/[.,]00(?=\D*$)/, '') : '';
     this.querySelectorAll('[data-total]').forEach((el) => (el.textContent = total));
+    if (this.barQuantity) this.barQuantity.textContent = quantity.value > 1 ? `${quantity.value} × ` : '';
 
     // Never imply a bookable group price when only one session variant exists.
     const quote = this.quote;
-    this.bar.querySelector('[data-total]').hidden = !!quote;
-    this.barLabel.textContent = quote ? this.quoteLink.textContent.trim() : this.bookLabel;
+    if (this.bar) {
+      this.bar.querySelector('[data-total]').hidden = !!quote;
+      this.barLabel.textContent = quote ? this.quoteLink.textContent.trim() : this.bookLabel;
+    }
     if (quote && this.quoteLink.hostname === 'api.whatsapp.com') {
       const url = new URL(this.quoteLink.href);
       url.searchParams.set('text', [quote.dataset.quote, this.date.value].filter(Boolean).join(' '));
@@ -130,7 +144,8 @@ class DlhMoment extends HTMLElement {
     this.resize.observe(this.bar);
     this.listen(this.bar.querySelector('a'), 'click', (event) => {
       event.preventDefault();
-      const field = this.form.querySelector('input:checked') || this.dateTrigger;
+      const select = this.form.querySelector('select[name="id"]');
+      const field = select?.offsetWidth ? select : this.form.querySelector('input:checked') || this.dateTrigger;
       field.focus({ preventScroll: true });
       this.form.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     });
@@ -152,6 +167,7 @@ class DlhMoment extends HTMLElement {
       this.error.textContent = this.actions.dataset.missing;
       this.error.hidden = false;
       this.dateTrigger.focus();
+      this.dateTrigger.closest('dlh-calendar')?.toggle?.(true);
       return;
     }
 
@@ -160,7 +176,10 @@ class DlhMoment extends HTMLElement {
     const { cart, checkout, productId, error } = this.actions.dataset;
     const drawer = document.querySelector('cart-drawer-component');
     const sectionId = drawer?.querySelector('cart-items-component')?.dataset.sectionId;
-    if (!goToCheckout && sectionId) body.set('sections', sectionId);
+    if (!goToCheckout && sectionId) {
+      body.set('sections', sectionId);
+      body.set('sections_url', location.pathname + location.search);
+    }
 
     this.error.hidden = true;
     this.setBusy(true);
@@ -194,6 +213,7 @@ class DlhMoment extends HTMLElement {
 
   setupGallery() {
     const viewer = this.querySelector('dialog');
+    if (!viewer) return;
     const slides = viewer.querySelector('.dlh-moment__slides');
     const position = viewer.querySelector('[data-index]');
     const count = slides.children.length;

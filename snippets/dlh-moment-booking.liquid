@@ -80,45 +80,12 @@
       <p class="dlh-moment__hint dlh-moment__quote">{{ copy | append: 'quote_hint' | t }}</p>
     {%- endif -%}
 
-    <div class="dlh-moment__fields">
-      <dlh-calendar class="dlh-moment__date" data-min="{{ first_day }}" data-locale="{{ request.locale.iso_code }}">
-        <label for="{{ form_id }}-date" id="{{ form_id }}-date-name">{{ date_label | escape }}</label>
-        <button
-          type="button" class="dlh-moment__control" id="{{ form_id }}-date" data-cal-trigger
-          aria-expanded="false"
-          aria-labelledby="{{ form_id }}-date-name {{ form_id }}-date-value"
-          aria-describedby="{{ form_id }}-error"
-        >
-          <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-cal"/></svg>
-          <span id="{{ form_id }}-date-value" data-date-label>{{ common | append: 'select_date' | t }}</span>
-          <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
-        </button>
-        <input type="hidden" name="properties[Date]" value="">
-        {%- liquid
-          assign previous_month = common | append: 'previous_month' | t
-          assign next_month = common | append: 'next_month' | t
-          render 'dlh-calendar', previous: previous_month, next: next_month
-        -%}
-      </dlh-calendar>
-      {%- if experience == 'balloon' -%}
-        <div class="dlh-moment__quantity">
-          <label for="{{ form_id }}-quantity">{{ copy | append: 'adults' | t }}</label>
-          <div class="dlh-moment__control">
-            <button type="button" data-step-down aria-label="{{ 'accessibility.decrease_quantity' | t | escape }}" disabled>
-              <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
-            </button>
-            <input id="{{ form_id }}-quantity" type="number" name="quantity" required inputmode="numeric"
-              value="{{ min_quantity }}" min="{{ min_quantity }}" step="{{ variant.quantity_rule.increment | default: 1 }}"
-              {% if variant.quantity_rule.max %}max="{{ variant.quantity_rule.max }}"{% endif %}>
-            <button type="button" data-step-up aria-label="{{ 'accessibility.increase_quantity' | t | escape }}">
-              <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
-            </button>
-          </div>
-        </div>
-      {%- else -%}
-        <input type="hidden" name="quantity" value="{{ min_quantity }}">
-      {%- endif -%}
-    </div>
+    {%- liquid
+      if experience == 'balloon'
+        assign quantity_label = copy | append: 'adults' | t
+      endif
+      render 'dlh-booking-fields', form_id: form_id, date_label: date_label, first_day: first_day, common: common, variant: variant, quantity_label: quantity_label
+    -%}
 
     <div class="dlh-moment__actions"
       data-currency="{{ cart.currency.iso_code | escape }}"
@@ -155,16 +122,7 @@
     </div>
   {% endform %}
 
-  <div class="dlh-moment__bar" style="--moment-chat-space: {{ settings.whatsapp_button_offset_side | default: 20 | plus: 72 }}px" hidden>
-    <div class="dlh-moment__rail">
-      <strong>{{ product.title | escape }}</strong>
-      <span data-total>{% render 'dlh-money', amount: total %}</span>
-      <a class="button" href="#booking-{{ section.id }}" data-booking-link>
-        <span data-bar-label>{{ book_label | escape }}</span>
-        <span class="svg-wrapper">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
-      </a>
-    </div>
-  </div>
+  {% render 'dlh-booking-bar', title: product.title, total: total, book_label: book_label %}
 {%- else -%}
   <p class="dlh-moment__sold">{{ 'products.product.sold_out' | t }}</p>
   {%- if contact != blank -%}

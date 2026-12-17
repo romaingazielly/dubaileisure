@@ -9,7 +9,6 @@
   @param {string} [text] - Price typed as text ("AED 250"), used instead of amount
   @param {string} [label] - Small label before the price ("From")
   @param {boolean} [compact] - Smaller size, for cards
-  @param {string} [amount_attributes] - Extra HTML attributes for the price element (hooks for JavaScript)
 
   @example
   {% render 'dlh-price-pill', amount: product.price_min, label: 'From' %}
@@ -19,7 +18,7 @@
   {%- if label != blank %}
     <span class="dlh-price-pill__label">{{ label | escape }}</span>
   {% endif -%}
-  <span class="dlh-price-pill__amount" {{ amount_attributes }}>
+  <span class="dlh-price-pill__amount">
     {%- if text != blank -%}
       {%- render 'dlh-money', text: text -%}
     {%- else -%}

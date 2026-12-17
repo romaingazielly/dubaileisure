@@ -54,10 +54,31 @@
       const BARS = '.dlh-ps__bar, .sticky-add-to-cart__bar';
       const SHOWN = '.dlh-ps__bar:not([hidden]), .sticky-add-to-cart__bar[data-stuck="true"]';
       let frame = 0;
+      let controls;
+      let overlap;
+
+      /* Keep the corner clear for the safari form and the cart's payment buttons.
+         Watch only the button's footprint, including when the cart replaces its summary. */
+      function watchControls(own) {
+        const target = own.width ? document.querySelector('dlh-safari-booking, .cart-page__summary .cart__ctas') : null;
+        if (target === controls) return;
+        controls = target;
+        overlap?.disconnect();
+        button.style.removeProperty('visibility');
+        if (!controls) return;
+
+        const bottom = parseFloat(getComputedStyle(button).getPropertyValue('--dlh-wa-bottom')) || 0;
+        const top = Math.max(0, window.innerHeight - bottom - own.height - 12);
+        overlap = new IntersectionObserver(([entry]) => {
+          button.style.visibility = entry.isIntersecting ? 'hidden' : '';
+        }, { rootMargin: `-${top}px ${own.right - window.innerWidth}px -${bottom}px -${own.left}px` });
+        overlap.observe(controls);
+      }
 
       function update() {
         frame = 0;
         const own = button.getBoundingClientRect();
+        watchControls(own);
         let lift = 0;
 
         if (own.width > 0) {
@@ -84,7 +105,10 @@
         attributes: true,
         attributeFilter: ['hidden', 'data-stuck'],
       });
-      window.addEventListener('resize', schedule);
+      window.addEventListener('resize', () => {
+        controls = undefined;
+        schedule();
+      });
       schedule();
     })();
   </script>

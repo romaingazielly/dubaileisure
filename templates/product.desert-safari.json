@@ -72,6 +72,22 @@
             "label": "Free cancel · 24h"
           }
         },
+        "upsell_quad": {
+          "type": "upsell",
+          "settings": {
+            "kind": "quad-bike",
+            "max_quantity": 10,
+            "show_image": true
+          }
+        },
+        "upsell_buggy": {
+          "type": "upsell",
+          "settings": {
+            "kind": "dune-buggy",
+            "max_quantity": 10,
+            "show_image": true
+          }
+        },
         "upsell_henna": {
           "type": "upsell",
           "settings": {
@@ -122,6 +138,8 @@
         "trust_2",
         "trust_3",
         "trust_4",
+        "upsell_quad",
+        "upsell_buggy",
         "upsell_henna",
         "upsell_falcon",
         "reass_1",
@@ -230,7 +248,7 @@
           "type": "step",
           "settings": {
             "title": "Desert Activities",
-            "description": "Quadbike & Dune Buggy, falcon photo",
+            "description": "Optional 15-minute quad bike or dune buggy ride, falcon photo",
             "illustration": "quad"
           }
         },
@@ -368,7 +386,7 @@
         "excluded_1": {
           "type": "excluded",
           "settings": {
-            "text": "Quad bike and dune buggy rides (optional extras)"
+            "text": "15-minute quad bike or dune buggy rides (optional extras)"
           }
         },
         "excluded_2": {

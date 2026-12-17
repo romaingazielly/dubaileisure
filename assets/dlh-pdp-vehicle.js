@@ -1,489 +1,202 @@
-/**
- * DLH PDP Vehicle — interactive behaviours
- * Gallery slideshow, calendar, add-ons, ticker, toast.
- */
+import { formatMoney } from '@theme/money-formatting';
 
-/* ============================================================
-   Gallery
-   ============================================================ */
-class DlhPdpGallery extends HTMLElement {
-  #index = 0;
-  #slides = [];
-  #thumbs = [];
-  #dots = [];
-  #mainEl = null;
-  #swipePointerId = null;
-  #swipeStartX = 0;
-  #swipeStartY = 0;
-
-  connectedCallback() {
-    this.#slides = [...this.querySelectorAll('[data-slide]')];
-    this.#thumbs = [...this.querySelectorAll('[data-thumb]')];
-    this.#dots = [...this.querySelectorAll('[data-dot]')];
-    this.#mainEl = this.querySelector('.dlh-pv__main');
-
-    this.querySelector('[data-prev]')?.addEventListener('click', () => this.#go(this.#index - 1));
-    this.querySelector('[data-next]')?.addEventListener('click', () => this.#go(this.#index + 1));
-
-    this.#thumbs.forEach((t, i) => t.addEventListener('click', () => this.#go(i)));
-    this.#dots.forEach((d, i) => d.addEventListener('click', () => this.#go(i)));
-
-    this.#mainEl?.addEventListener('pointerdown', this.#onSwipePointerDown, { passive: true });
-
-    this.#show(0);
-  }
-
-  disconnectedCallback() {
-    this.#detachSwipeEnd();
-    this.#mainEl?.removeEventListener('pointerdown', this.#onSwipePointerDown);
-  }
-
-  #isSwipeViewport() {
-    return typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches;
-  }
-
-  #onSwipePointerDown = (e) => {
-    if (this.#slides.length < 2 || !this.#isSwipeViewport()) return;
-    if (e.button != null && e.button !== 0) return;
-    this.#swipePointerId = e.pointerId;
-    this.#swipeStartX = e.clientX;
-    this.#swipeStartY = e.clientY;
-    window.addEventListener('pointerup', this.#onSwipePointerEnd);
-    window.addEventListener('pointercancel', this.#onSwipePointerEnd);
-  };
-
-  #onSwipePointerEnd = (e) => {
-    if (e.pointerId !== this.#swipePointerId) return;
-    this.#detachSwipeEnd();
-    if (!this.#isSwipeViewport() || this.#slides.length < 2) return;
-    const dx = e.clientX - this.#swipeStartX;
-    const dy = e.clientY - this.#swipeStartY;
-    const min = 40;
-    if (Math.abs(dx) < min) return;
-    if (Math.abs(dx) < Math.abs(dy) * 1.15) return;
-    if (dx < 0) this.#go(this.#index + 1);
-    else this.#go(this.#index - 1);
-  };
-
-  #detachSwipeEnd = () => {
-    if (this.#swipePointerId == null) return;
-    this.#swipePointerId = null;
-    window.removeEventListener('pointerup', this.#onSwipePointerEnd);
-    window.removeEventListener('pointercancel', this.#onSwipePointerEnd);
-  };
-
-  #go(n) {
-    const len = this.#slides.length;
-    this.#show(((n % len) + len) % len);
-  }
-
-  #show(i) {
-    this.#index = i;
-    this.#slides.forEach((s, j) => s.classList.toggle('is-active', j === i));
-    this.#thumbs.forEach((t, j) => t.classList.toggle('is-active', j === i));
-    this.#dots.forEach((d, j) => d.classList.toggle('is-active', j === i));
-  }
-}
-
-if (!customElements.get('dlh-pdp-gallery')) {
-  customElements.define('dlh-pdp-gallery', DlhPdpGallery);
-}
-
-/* ============================================================
-   Time slots
-   ============================================================ */
-class DlhPdpSlots extends HTMLElement {
-  connectedCallback() {
-    // The date comes from the shared calendar (dlh-calendar.js). Slots appear once a day is picked.
-    document.addEventListener('dlh:date-select', () => {
-      this.style.display = 'grid';
-      document.dispatchEvent(new CustomEvent('dlh:pdp-selection-update', { bubbles: true }));
-    });
-    this.querySelectorAll('[data-slot]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn.disabled) return;
-        this.querySelectorAll('[data-slot]').forEach(s => s.classList.remove('is-active'));
-        btn.classList.add('is-active');
-
-        const input = this.closest('form')?.querySelector('input[name="properties[Time]"]');
-        if (input) {
-          input.value = btn.dataset.slot;
-          document.dispatchEvent(new CustomEvent('dlh:pdp-selection-update', { bubbles: true }));
-        }
-      });
-    });
-  }
-}
-
-if (!customElements.get('dlh-pdp-slots')) {
-  customElements.define('dlh-pdp-slots', DlhPdpSlots);
-}
-
-/* ============================================================
-   Vehicle PDP — headline + sticky from quantity (theme quantity-selector)
-   ============================================================ */
-/**
- * @param {HTMLFormElement | null} form
- * @param {number} [quantityOverride] – from theme QuantitySelectorUpdateEvent (guaranteed in sync)
- */
-function dlhPdpSyncLineTotalsForVehicleForm(form, quantityOverride) {
-  if (!form || form.id !== 'dlh-pdp-form') return;
-  // Prices live in .dlh-pv__buy (sibling of form ancestors); avoid relying only on .shopify-section
-  const scope = form.closest('.dlh-pv__buy') || form.closest('.shopify-section') || form.closest('section');
-  if (!scope) return;
-  const nowEl = scope.querySelector('[data-price-now]');
-  const wasEl = scope.querySelector('[data-price-was]');
-  const qtyInput = form.querySelector('input[name="quantity"]');
-  let qty;
-  if (typeof quantityOverride === 'number' && !Number.isNaN(quantityOverride) && quantityOverride > 0) {
-    qty = Math.floor(quantityOverride);
-  } else {
-    qty = Math.max(1, parseInt(String(qtyInput?.value || '1').trim() || '1', 10) || 1);
-  }
-  const currency = nowEl?.dataset?.currency || 'AED';
-
-  const unit = parseInt(
-    nowEl?.getAttribute('data-unit-price-cents') || nowEl?.dataset?.unitPriceCents || '0',
-    10
-  );
-  const compareCents = parseInt(
-    nowEl?.getAttribute('data-compare-at-cents') ||
-      nowEl?.dataset?.compareAtCents ||
-      nowEl?.dataset?.comparePriceCents ||
-      '0',
-    10
-  );
-
-  const fmt = (cents) => (cents / 100).toLocaleString();
-  // Like snippets/dlh-money.liquid: dirham prices carry the UAE dirham sign (U+20C3), other currencies their code.
-  const label = (code, amount) => (code === 'AED' ? `\u20C3${amount}` : `${code} ${amount}`);
-
-  if (unit > 0 && nowEl) {
-    nowEl.textContent = label(currency, fmt(unit * qty));
-  }
-
-  if (wasEl && compareCents > 0) {
-    wasEl.textContent = label(currency, fmt(compareCents * qty));
-  }
-
-  const priceWrap = scope.querySelector('[data-vehicle-sticky-price]');
-  if (priceWrap) {
-    const u = parseInt(priceWrap.dataset.unitPriceCents || '0', 10);
-    const c = parseInt(priceWrap.dataset.comparePriceCents || '0', 10);
-    const cur = priceWrap.dataset.currency || currency;
-    if (u > 0) {
-      const t = (u * qty) / 100;
-      const ct = (c * qty) / 100;
-      if (c > 0) {
-        priceWrap.textContent = `${label(cur, t.toLocaleString())} — ${label(cur, ct.toLocaleString())}`;
-      } else {
-        priceWrap.textContent = label(cur, t.toLocaleString());
-      }
-    }
-  }
-}
-
-function dlhPdpQuantityDetail(e) {
-  if (e && 'detail' in e && e.detail && typeof (/** @type {any} */(e).detail).quantity === 'number') {
-    return (/** @type {any} */(e).detail).quantity;
-  }
-  return undefined;
-}
-
-document.addEventListener('quantity-selector:update', (e) => {
-  const form = document.getElementById('dlh-pdp-form');
-  if (!form) return;
-  const t = e.target;
-  if (!t || (typeof t !== 'object')) return;
-  if (!form.contains(/** @type {Node} */(t)) && !e.composedPath?.().includes(form)) {
-    return;
-  }
-  const fromDetail = dlhPdpQuantityDetail(e);
-  dlhPdpSyncLineTotalsForVehicleForm(
-    /** @type {HTMLFormElement} */(form),
-    fromDetail
-  );
+const dubaiClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
 
-function dlhPdpOnQuantityFieldInput(/** @type {Event} */ e) {
-  const t = /** @type {HTMLElement | null} */ (e.target);
-  if (!t?.matches?.('input[name="quantity"]')) return;
-  const form = t.closest('form#dlh-pdp-form');
-  if (form) dlhPdpSyncLineTotalsForVehicleForm(/** @type {HTMLFormElement} */(form));
-}
-
-document.addEventListener('input', dlhPdpOnQuantityFieldInput, true);
-document.addEventListener('change', dlhPdpOnQuantityFieldInput, true);
-
-/* ============================================================
-   Add-on toggles
-   ============================================================ */
-class DlhPdpAddons extends HTMLElement {
+/**
+ * A single Shopify variant select is the source of truth for both rides.
+ * The shared dlh-moment component handles quantity, totals, gallery and cart.
+ */
+class DlhVehiclePicker extends HTMLElement {
   connectedCallback() {
-    const form = this.closest('form');
-    const addonField = this.closest('[data-addon-field]') || this.closest('.dlh-pv__field');
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    this.booking = this.closest('dlh-moment');
+    this.form = this.closest('form');
+    this.actions = this.form.querySelector('.dlh-moment__actions');
+    this.select = this.querySelector('select[name="id"]');
+    this.options = [...this.select.options].filter((option) => !option.disabled);
+    this.times = this.form.querySelector('[data-times]');
+    this.calendar = this.form.querySelector('dlh-calendar');
+    this.error = this.form.querySelector('[role="alert"]');
+    if (!this.calendar.setMinimum) return;
+    this.slots = [...(this.times?.querySelectorAll('input') || [])];
 
-    const syncVisibility = () => {
-      if (!form || !addonField) return;
-
-      const groups = [...new Set(
-        [...form.querySelectorAll('[data-option][data-group]')]
-          .map((el) => el.dataset.group)
-          .filter(Boolean)
-      )];
-
-      const optionsReady =
-        groups.length === 0
-          || groups.every((group) => form.querySelector(`[data-option][data-group="${group}"].is-active`));
-
-      const qtyInput = form.querySelector('input[name="quantity"]');
-      const qtyReady = !qtyInput || (parseInt(qtyInput.value || '0', 10) > 0);
-
-      const dateInput = form.querySelector('input[name="properties[Date]"]');
-      const timeInput = form.querySelector('input[name="properties[Time]"]');
-      const dateReady = !dateInput || dateInput.value.trim() !== '';
-      const timeReady = !timeInput || timeInput.value.trim() !== '';
-
-      const ready = optionsReady && qtyReady && dateReady && timeReady;
-      addonField.hidden = !ready;
-      addonField.setAttribute('aria-hidden', ready ? 'false' : 'true');
-      addonField.style.display = ready ? '' : 'none';
-
-      this.querySelectorAll('input, button, select, textarea').forEach((control) => {
-        control.disabled = !ready;
+    this.addEventListener('input', (event) => {
+      if (event.target.matches('input[type="radio"]')) this.choose(event.target);
+    }, { signal });
+    this.booking.querySelector('.dlh-ride__rates').addEventListener('click', (event) => {
+      const link = event.target.closest('[data-rate]');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const option = this.options.find((item) => item.value === link.dataset.rate);
+      if (!option) return;
+      event.preventDefault();
+      this.preferred = { ...option.dataset };
+      this.apply(option, true);
+      const target = this.calendar.querySelector('[data-cal-trigger]');
+      target.focus({ preventScroll: true });
+      this.form.scrollIntoView({
+        block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       });
+    }, { signal });
+
+    document.addEventListener('dlh:date-select', (event) => {
+      if (event.detail.source === this.calendar) this.syncTimes();
+    }, { signal });
+    this.calendar.querySelector('[data-cal-trigger]').addEventListener('click', () => this.syncTimes(), {
+      signal, capture: true,
+    });
+    this.form.addEventListener('submit', (event) => this.validate(event), { signal, capture: true });
+    // The helper radios are not Shopify line properties.
+    this.form.addEventListener('formdata', ({ formData }) => {
+      this.querySelectorAll('input[type="radio"]').forEach(({ name }) => formData.delete(name));
+    }, { signal });
+
+    const restore = () => {
+      this.preferred = { ...this.select.selectedOptions[0].dataset };
+      this.apply(this.select.selectedOptions[0]);
+      this.syncTimes();
     };
-
-    this.querySelectorAll('[data-addon]').forEach(label => {
-      const cb = label.querySelector('input[type="checkbox"]');
-      if (!cb) return;
-
-      const sync = () => label.classList.toggle('is-active', cb.checked);
-      cb.addEventListener('change', sync);
-      sync();
-    });
-
-    form?.addEventListener('change', syncVisibility);
-    form?.addEventListener('input', syncVisibility);
-    document.addEventListener('quantity-selector:update', syncVisibility);
-    document.addEventListener('dlh:pdp-selection-update', syncVisibility);
-    syncVisibility();
-  }
-}
-
-if (!customElements.get('dlh-pdp-addons')) {
-  customElements.define('dlh-pdp-addons', DlhPdpAddons);
-}
-
-/* ============================================================
-   Variant picker (seating cards + duration pills)
-   ============================================================ */
-class DlhPdpVariantPicker extends HTMLElement {
-  connectedCallback() {
-    const form = this.closest('form');
-    const variantInput = form?.querySelector('input[name="id"]');
-    const variantData = this.dataset.variants ? JSON.parse(this.dataset.variants) : [];
-
-    this.querySelectorAll('[data-option]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const group = btn.dataset.group;
-        this.querySelectorAll(`[data-group="${group}"]`).forEach(s => s.classList.remove('is-active'));
-        btn.classList.add('is-active');
-
-        this.#updateVariant(variantInput, variantData);
-      });
-    });
-  }
-
-  #updateVariant(input, variants) {
-    if (!input || !variants.length) return;
-
-    const active = [...this.querySelectorAll('[data-option].is-active')];
-    const selected = {};
-    active.forEach(btn => {
-      selected[btn.dataset.group] = btn.dataset.value;
-    });
-
-    const match = variants.find(v => {
-      return v.options.every((opt, i) => {
-        const groupName = `option${i + 1}`;
-        return !selected[groupName] || selected[groupName] === opt;
-      });
-    });
-
-    if (match) {
-      input.value = match.id;
-      this.#updatePrice(match);
-      document.dispatchEvent(new CustomEvent('dlh:pdp-selection-update', { bubbles: true }));
-
-      const productForm = this.closest('product-form-component');
-      const productId = productForm?.dataset.productId;
-      if (productForm && productId) {
-        const emptyDoc = new DOMParser().parseFromString(
-          '<!DOCTYPE html><html><body></body></html>',
-          'text/html'
-        );
-        this.dispatchEvent(
-          new CustomEvent('variant:update', {
-            bubbles: true,
-            detail: {
-              resource: match,
-              sourceId: 'dlh-pdp-variant-picker',
-              data: {
-                html: emptyDoc,
-                productId: String(productId),
-              },
-            },
-          })
-        );
-      }
-    }
-  }
-
-  #updatePrice(variant) {
-    const section =
-      this.closest('.dlh-pv__buy') ||
-      this.closest('.shopify-section') ||
-      this.closest('[data-section-id]') ||
-      this.closest('section');
-    if (!section) return;
-
-    const nowEl = section.querySelector('[data-price-now]');
-
-    const currency = this.dataset.currency || 'AED';
-    if (nowEl) {
-      nowEl.setAttribute('data-unit-price-cents', String(variant.price));
-      nowEl.setAttribute('data-compare-at-cents', String(variant.compare_at_price || 0));
-      nowEl.dataset.currency = currency;
-    }
-
-    const sticky = section.querySelector('sticky-add-to-cart');
-    if (sticky) {
-      sticky.setAttribute('data-current-variant-id', String(variant.id));
-      sticky.setAttribute('data-variant-available', variant.available ? 'true' : 'false');
-
-      const priceWrap = section.querySelector('[data-vehicle-sticky-price]');
-      if (priceWrap) {
-        priceWrap.dataset.unitPriceCents = String(variant.price || 0);
-        priceWrap.dataset.comparePriceCents = String(variant.compare_at_price || 0);
-        priceWrap.dataset.currency = currency;
-      }
-
-      const vLabel = sticky.querySelector('.sticky-add-to-cart__variant');
-      if (vLabel) {
-        if (variant.title) {
-          vLabel.style.display = '';
-          vLabel.textContent = variant.title;
-        } else {
-          vLabel.style.display = 'none';
-        }
-      }
-
-      const stickyBtn = sticky.querySelector('[ref="addToCartButton"]');
-      if (stickyBtn) {
-        stickyBtn.disabled = !variant.available;
-      }
-    }
-
-    const form = this.closest('form#dlh-pdp-form');
-    if (form) {
-      dlhPdpSyncLineTotalsForVehicleForm(/** @type {HTMLFormElement} */ (form));
-    }
-  }
-}
-
-if (!customElements.get('dlh-pdp-variant-picker')) {
-  customElements.define('dlh-pdp-variant-picker', DlhPdpVariantPicker);
-}
-
-/* ============================================================
-   Booking ticker
-   ============================================================ */
-class DlhPdpTicker extends HTMLElement {
-  #index = 0;
-  #interval = null;
-
-  connectedCallback() {
-    const msgs = [...this.querySelectorAll('[data-ticker-msg]')];
-    if (msgs.length < 2) return;
-
-    this.#show(0, msgs);
-    this.#interval = setInterval(() => {
-      this.#index = (this.#index + 1) % msgs.length;
-      this.#show(this.#index, msgs);
-    }, 4200);
+    restore();
+    window.addEventListener('pageshow', restore, { signal });
+    for (const slot of this.slots) slot.required = false; // Use the translated error in the enhanced form.
+    this.setAttribute('data-ready', '');
+    this.inert = false;
   }
 
   disconnectedCallback() {
-    if (this.#interval) clearInterval(this.#interval);
+    this.controller.abort();
+    this.removeAttribute('data-ready');
   }
 
-  #show(i, msgs) {
-    msgs.forEach((m, j) => {
-      m.style.display = j === i ? '' : 'none';
+  choose(field) {
+    const current = this.select.selectedOptions[0].dataset;
+    const ride = field.name === 'ride' ? field.value : current.ride;
+    // Remember the guest's choices if they compare a 4-seat buggy with a smaller quad and back.
+    if (field.hasAttribute('data-seats')) this.preferred.seats = field.value;
+    if (field.hasAttribute('data-duration')) this.preferred.duration = field.value;
+    const options = this.options.filter((option) => option.dataset.ride === ride);
+    // Compare capacity first, then length. Never synthesize a variant that Shopify does not sell.
+    const distance = (option, key) => {
+      if (option.dataset[key] === this.preferred[key]) return 0;
+      return Math.abs(parseInt(option.dataset[key], 10) - parseInt(this.preferred[key], 10)) || Infinity;
+    };
+    options.sort((a, b) => distance(a, 'seats') - distance(b, 'seats')
+      || distance(a, 'duration') - distance(b, 'duration')
+      || a.dataset.price - b.dataset.price);
+    this.apply(options[0], true);
+  }
+
+  apply(option, updateUrl = false) {
+    if (!option || option.disabled) return;
+    const { ride, seats, duration } = option.dataset;
+    const radio = this.querySelector(`input[name="ride"][value="${ride}"]`);
+    const changed = this.select.value !== option.value;
+    this.select.value = option.value;
+    radio.checked = true;
+    this.actions.dataset.productId = radio.dataset.product;
+    const productId = this.form.elements.namedItem('product-id');
+    if (productId) productId.value = radio.dataset.product;
+    const match = this.querySelector('[data-match]');
+    match.textContent = this.preferred.seats === seats && this.preferred.duration === duration
+      ? '' : [match.dataset.match, seats, duration].join(' · ');
+
+    this.querySelectorAll('[data-options]').forEach((panel) => {
+      panel.hidden = panel.dataset.options !== ride;
+      panel.querySelectorAll('fieldset').forEach((group) => (group.disabled = panel.hidden));
+      if (panel.hidden) return;
+      panel.querySelectorAll('input[data-seats]').forEach((input) => (input.checked = input.value === seats));
+      const variants = this.options.filter((opt) => opt.dataset.ride === ride && opt.dataset.seats === seats);
+      const { currency, format, soldOut } = this.actions.dataset;
+      panel.querySelectorAll('input[data-duration]').forEach((input) => {
+        const choice = variants.find((opt) => opt.dataset.duration === input.value);
+        input.disabled = !choice;
+        input.checked = choice === option;
+        input.parentElement.querySelector('[data-unit-price]').textContent = choice
+          ? formatMoney(Number(choice.dataset.price), format, currency).replace(/[.,]00(?=\D*$)/, '')
+          : soldOut;
+      });
     });
-  }
-}
 
-if (!customElements.get('dlh-pdp-ticker')) {
-  customElements.define('dlh-pdp-ticker', DlhPdpTicker);
-}
-
-class DlhPdpTrustPlacement {
-  constructor() {
-    this.mediaQuery = window.matchMedia('(max-width: 768px)');
-    this.syncAll = this.syncAll.bind(this);
-    this.mediaQuery.addEventListener('change', this.syncAll);
-    this.syncAll();
-  }
-
-  syncAll() {
-    document.querySelectorAll('.dlh-pv__grid').forEach((grid) => {
-      const trust = grid.querySelector('.dlh-pv__trust');
-      const gallery = grid.querySelector('.dlh-pv__gal');
-      const left = grid.querySelector('.dlh-pv__left');
-      const buy = grid.querySelector('.dlh-pv__buy');
-      const head = buy?.querySelector('.dlh-pv__head');
-      if (!trust || !gallery || !left || !buy || !head) return;
-
-      if (this.mediaQuery.matches) {
-        if (trust.parentElement !== buy) {
-          head.insertAdjacentElement('afterend', trust);
-        }
-      } else if (trust.parentElement !== left) {
-        gallery.insertAdjacentElement('afterend', trust);
+    const nextCover = this.booking.querySelector(`[data-cover="${ride}"]`);
+    if (nextCover.hidden) this.switchPhoto(nextCover);
+    const photos = this.booking.querySelector('[data-view-photo]');
+    if (photos) {
+      const image = this.booking.querySelector(`[data-ride-image="${ride}"]`);
+      photos.hidden = !image;
+      if (image) {
+        photos.dataset.viewPhoto = radio.dataset.photo;
+        photos.href = image.src;
       }
-    });
+    }
+    const barTitle = this.booking.querySelector('[data-bar-name]');
+    if (barTitle) {
+      barTitle.textContent = radio.dataset.name;
+      this.booking.querySelector('[data-bar-details]').textContent = ` · ${seats} · ${option.dataset.duration}`;
+    }
+    this.booking.querySelector('[data-rate][aria-current]')?.removeAttribute('aria-current');
+    this.booking.querySelector(`[data-rate="${option.value}"]`)?.setAttribute('aria-current', 'true');
+
+    if (updateUrl && !window.Shopify?.designMode) {
+      // Use each product's own localized variant URL so even a shared link works without JavaScript.
+      const url = new URL(location.href);
+      url.pathname = new URL(radio.dataset.url, location.href).pathname;
+      url.searchParams.set('variant', option.value);
+      url.searchParams.delete('option_values');
+      if (url.hash.startsWith('#rates-')) url.hash = '';
+      history.replaceState(history.state, '', url);
+    }
+    if (changed) this.select.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  async switchPhoto(cover) {
+    // Keep the previous photograph visible while the on-demand one decodes.
+    const image = cover.querySelector('img');
+    if (image) {
+      image.loading = 'eager';
+      image.fetchPriority = 'high';
+      await image.decode().catch(() => {});
+    }
+    if (!this.isConnected || this.select.selectedOptions[0].dataset.ride !== cover.dataset.cover) return;
+    this.booking.setAttribute('data-switched', '');
+    this.booking.querySelectorAll('[data-cover]').forEach((item) => (item.hidden = item !== cover));
+  }
+
+  syncTimes() {
+    const parts = Object.fromEntries(dubaiClock.formatToParts().map(({ type, value }) => [type, value]));
+    const today = new Date(parts.year, parts.month - 1, parts.day);
+    const time = `${parts.hour}:${parts.minute}`;
+    const upcoming = (slot) => !slot.hasAttribute('data-sold-out') && slot.value > time;
+    const firstDay = new Date(today);
+    const noTimesLeft = this.times && !this.slots.some(upcoming);
+    firstDay.setDate(today.getDate() + Math.max(Number(this.dataset.leadDays), noTimesLeft ? 1 : 0));
+    this.calendar.setMinimum(firstDay, today);
+
+    if (!this.times) return;
+    const date = this.calendar.selectedDate;
+    this.times.hidden = this.times.disabled = !date;
+    if (!date) return;
+
+    for (const slot of this.slots) {
+      slot.disabled = slot.hasAttribute('data-sold-out') || date < firstDay || (date <= today && !upcoming(slot));
+      if (slot.disabled) slot.checked = false;
+    }
+    this.times.querySelector('[data-no-time]').hidden = !!this.times.querySelector('input:enabled');
+  }
+
+  validate(event) {
+    this.syncTimes();
+    if (!this.times || !this.form.elements.namedItem('properties[Date]').value) return;
+    if (this.times.querySelector('input:enabled:checked')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const slot = this.times.querySelector('input:enabled');
+    this.error.textContent = slot ? this.times.dataset.missing : this.times.querySelector('[data-no-time]').textContent;
+    this.error.hidden = false;
+    (slot || this.calendar.querySelector('[data-cal-trigger]')).focus();
   }
 }
 
-if (!window.__dlhTrustPlacement) {
-  window.__dlhTrustPlacement = new DlhPdpTrustPlacement();
-}
-
-/* ============================================================
-   Toast
-   ============================================================ */
-class DlhPdpToast extends HTMLElement {
-  show(msg) {
-    const text = this.querySelector('[data-toast-text]');
-    if (text) text.textContent = msg;
-    this.classList.add('is-visible');
-    setTimeout(() => this.classList.remove('is-visible'), 2600);
-  }
-}
-
-if (!customElements.get('dlh-pdp-toast')) {
-  customElements.define('dlh-pdp-toast', DlhPdpToast);
-}
-
-/* Sync headline prices on load (quantity may be 1) */
-function dlhPdpInitVehicleFormTotals() {
-  const form = document.getElementById('dlh-pdp-form');
-  if (form) dlhPdpSyncLineTotalsForVehicleForm(/** @type {HTMLFormElement} */(form));
-}
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', dlhPdpInitVehicleFormTotals);
-} else {
-  dlhPdpInitVehicleFormTotals();
-}
+if (!customElements.get('dlh-vehicle-picker')) customElements.define('dlh-vehicle-picker', DlhVehiclePicker);

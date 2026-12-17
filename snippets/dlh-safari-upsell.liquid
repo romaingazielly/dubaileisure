@@ -1,0 +1,74 @@
+{%- doc -%}
+  Optional safari extra. A short ride without a dedicated product is a request.
+  The standalone rental products supply photos only, never a substitute fare.
+  @param {object} block - Upsell block from the safari section
+  @param {string} copy - Prefix for section translations
+{%- enddoc -%}
+{%- liquid
+  assign kind = block.settings.kind
+  assign extra = block.settings.product
+  assign variant = extra.selected_or_first_available_variant
+  assign photo = extra.featured_image
+  assign title = block.settings.title | default: extra.title
+  assign short_ride = false
+  assign on_request = false
+  if kind == 'quad-bike' or kind == 'dune-buggy'
+    assign short_ride = true
+    assign photo = photo | default: all_products[kind].featured_image
+    assign title = copy | append: kind | t
+    if extra == blank
+      assign on_request = true
+    elsif extra.variants.size != 1 or extra.handle == 'quad-bike' or extra.handle == 'dune-buggy'
+      assign variant = nil
+    endif
+  endif
+-%}
+{%- if on_request or variant.available -%}
+  <div
+    class="dlh-ps__upsell"
+    data-upsell
+    {% if short_ride %}data-short-ride="{{ kind }}"{% endif %}
+    {% if on_request %}
+      data-request="{{ title | escape }}"
+    {% else %}
+      data-variant-id="{{ variant.id }}"
+      data-price="{{ variant.price }}"
+    {% endif %}
+    data-max="{{ block.settings.max_quantity }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block.settings.show_image and photo != blank -%}
+      {{ photo | image_url: width: 144, height: 144, crop: 'center' | image_tag: class: 'dlh-ps__upsell-img', width: 56, height: 56, loading: 'lazy', alt: '' }}
+    {%- endif -%}
+    <div class="dlh-ps__upsell-info">
+      <b>{{ title | escape }}</b>
+      {%- if short_ride -%}
+        <small class="dlh-ps__upsell-desc">15 min{% if on_request %}<span>{{ copy | append: 'on_request' | t }}</span>{% endif %}</small>
+      {%- endif -%}
+      {%- unless on_request -%}
+        <span class="dlh-ps__upsell-price">
+          +{% render 'dlh-money', amount: variant.price %}
+          {%- if short_ride %} <small>{{ copy | append: 'per_vehicle' | t }}</small>
+          {%- elsif block.settings.price_suffix != blank %} <small>{{ block.settings.price_suffix | escape }}</small>{% endif -%}
+        </span>
+      {%- endunless -%}
+      {%- if block.settings.description != blank -%}
+        <small class="dlh-ps__upsell-desc">{{ block.settings.description | escape }}</small>
+      {%- endif -%}
+    </div>
+    <div class="dlh-ps__stepper dlh-ps__stepper--sm">
+      <button type="button" data-step="-1" aria-label="{{ 'accessibility.decrease_quantity' | t | escape }} · {{ title | escape }}" disabled>
+        <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
+      </button>
+      <output data-qty aria-live="polite" aria-label="{{ title | escape }}">0</output>
+      <button type="button" data-step="1" aria-label="{{ 'accessibility.increase_quantity' | t | escape }} · {{ title | escape }}">
+        <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
+      </button>
+    </div>
+  </div>
+{%- elsif request.design_mode -%}
+  <p class="dlh-ps__upsell-missing" {{ block.shopify_attributes }}>
+    {% if short_ride %}Select an available product dedicated to this 15-minute ride, or clear Product to take requests.
+    {% else %}Upsell hidden. Pick an available product for this block.{% endif %}
+  </p>
+{%- endif -%}

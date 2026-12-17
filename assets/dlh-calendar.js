@@ -11,6 +11,17 @@ class DlhCalendar extends HTMLElement {
     this.locale = this.dataset.locale || 'en-US';
     this.popup = this.querySelector('[data-cal-popup]');
     this.trigger = this.querySelector('[data-cal-trigger]');
+    const nativeDate = this.querySelector('input[required][name="properties[Date]"]');
+    if (nativeDate) {
+      nativeDate.type = 'hidden';
+      // A hidden input no longer enforces required. Protect native submits if the cart module failed.
+      document.addEventListener('submit', (event) => {
+        if (event.target !== nativeDate.form || event.defaultPrevented || nativeDate.value) return;
+        event.preventDefault();
+        this.trigger?.focus();
+        this.toggle(true);
+      }, { signal });
+    }
     this.inline = this.hasAttribute('data-inline');
     if (this.inline) this.popup.classList.add('is-open');
 
@@ -62,6 +73,19 @@ class DlhCalendar extends HTMLElement {
 
   get open() {
     return this.popup.classList.contains('is-open');
+  }
+
+  get selectedDate() {
+    return DlhCalendar.selected;
+  }
+
+  // A tour can start in a different time zone or have no more departures today.
+  setMinimum(min, today) {
+    if (this.min.getTime() === min.getTime() && this.today?.getTime() === today.getTime()) return;
+    if ((!this.today && !this.selectedDate) || new Date(this.year, this.month + 1, 0) < min) this.show(min);
+    this.today = today;
+    this.min = min;
+    this.render();
   }
 
   format(date, options) {
@@ -121,7 +145,7 @@ class DlhCalendar extends HTMLElement {
   }
 
   render() {
-    const today = new Date();
+    const today = this.today || new Date();
     today.setHours(0, 0, 0, 0);
     const selected = DlhCalendar.selected?.getTime();
     const offset = new Date(this.year, this.month, 1).getDay();

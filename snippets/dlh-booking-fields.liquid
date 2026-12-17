@@ -1,0 +1,55 @@
+{%- doc -%}
+  Shared booking calendar and optional quantity stepper.
+  @param {string} form_id
+  @param {string} date_label
+  @param {string} first_day - YYYY-MM-DD
+  @param {string} common - Prefix for the calendar translations
+  @param {object} variant
+  @param {string} [quantity_label] - Omit for a fixed quantity
+  @param {boolean} [native_fallback] - Use a native date input until the calendar is ready
+{%- enddoc -%}
+{%- assign min_quantity = variant.quantity_rule.min | default: 1 -%}
+
+<div class="dlh-moment__fields">
+  <dlh-calendar class="dlh-moment__date" data-min="{{ first_day }}" data-locale="{{ request.locale.iso_code }}">
+    <label for="{{ form_id }}-date" id="{{ form_id }}-date-name">{{ date_label | escape }}</label>
+    <button
+      type="button" class="dlh-moment__control" id="{{ form_id }}-date" data-cal-trigger
+      aria-expanded="false"
+      aria-labelledby="{{ form_id }}-date-name {{ form_id }}-date-value"
+      aria-describedby="{{ form_id }}-error"
+    >
+      <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-cal"/></svg>
+      <span id="{{ form_id }}-date-value" data-date-label>{{ common | append: 'select_date' | t }}</span>
+      <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
+    </button>
+    {%- if native_fallback -%}
+      <input type="date" name="properties[Date]" min="{{ first_day }}" aria-label="{{ date_label | escape }}" required>
+    {%- else -%}
+      <input type="hidden" name="properties[Date]" value="">
+    {%- endif -%}
+    {%- liquid
+      assign previous_month = common | append: 'previous_month' | t
+      assign next_month = common | append: 'next_month' | t
+      render 'dlh-calendar', previous: previous_month, next: next_month
+    -%}
+  </dlh-calendar>
+  {%- if quantity_label != blank -%}
+    <div class="dlh-moment__quantity">
+      <label for="{{ form_id }}-quantity">{{ quantity_label | escape }}</label>
+      <div class="dlh-moment__control">
+        <button type="button" data-step-down aria-label="{{ 'accessibility.decrease_quantity' | t | escape }}" disabled>
+          <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
+        </button>
+        <input id="{{ form_id }}-quantity" type="number" name="quantity" required inputmode="numeric"
+          value="{{ min_quantity }}" min="{{ min_quantity }}" step="{{ variant.quantity_rule.increment | default: 1 }}"
+          {% if variant.quantity_rule.max %}max="{{ variant.quantity_rule.max }}"{% endif %}>
+        <button type="button" data-step-up aria-label="{{ 'accessibility.increase_quantity' | t | escape }}">
+          <svg width="17" height="17" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
+        </button>
+      </div>
+    </div>
+  {%- else -%}
+    <input type="hidden" name="quantity" value="{{ min_quantity }}">
+  {%- endif -%}
+</div>

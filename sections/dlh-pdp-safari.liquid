@@ -35,6 +35,8 @@
   assign dlh_guests = section.settings.guests_label
   assign dlh_next = section.settings.continue_label
   assign dlh_book = section.settings.primary_label
+  assign dlh_extras = section.settings.upsells_label
+  assign dlh_optional = section.settings.upsells_hint
   assign dlh_ride_label = section.settings.ride_label
   assign dlh_private_title = section.settings.private_title
   assign dlh_private_text = section.settings.private_text
@@ -42,33 +44,39 @@
   assign dlh_shared_text = section.settings.shared_text
   assign dlh_private_included_label = section.settings.private_included_label
   assign dlh_edit = 'sections.dlh-pdp-safari.edit' | t
-  assign dlh_translate = false
   if template.suffix == 'sunrise-morning'
     assign dlh_title = 'sections.dlh-pdp-safari.title' | t
-    if request.locale.iso_code == 'fr' or request.locale.iso_code == 'es'
-      assign dlh_translate = true
+  endif
+  assign dlh_translate = false
+  if request.locale.iso_code == 'fr' or request.locale.iso_code == 'es'
+    assign dlh_translate = true
+    assign dlh_prefix = 'sections.dlh-pdp-safari.from' | t
+    assign dlh_unit = 'sections.dlh-pdp-safari.unit' | t
+    assign dlh_date = 'sections.dlh-pdp-safari.date_label' | t
+    assign dlh_guests = 'sections.dlh-pdp-safari.guests_label' | t
+    assign dlh_next = 'sections.dlh-pdp-safari.continue' | t
+    assign dlh_book = 'sections.dlh-pdp-safari.book' | t
+    assign dlh_private_title = 'sections.dlh-pdp-safari.private_title' | t
+    assign dlh_private_included_label = 'sections.dlh-pdp-safari.private_included_label' | t
+    if template.suffix == 'sunrise-morning'
       assign dlh_fact_ids = 'departure,transfer,dunes,group' | split: ','
       assign dlh_trust_ids = 'licensed,team' | split: ','
-      assign dlh_reassurance_ids = 'payment,pickup' | split: ','
       assign dlh_ride_label = 'sections.dlh-pdp-safari.ride_label' | t
-      assign dlh_private_title = 'sections.dlh-pdp-safari.private_title' | t
       assign dlh_private_text = 'sections.dlh-pdp-safari.private_text' | t
       assign dlh_shared_title = 'sections.dlh-pdp-safari.shared_title' | t
       assign dlh_shared_text = 'sections.dlh-pdp-safari.shared_text' | t
-      assign dlh_private_included_label = 'sections.dlh-pdp-safari.private_included_label' | t
       assign dlh_summary = 'sections.dlh-pdp-safari.intro' | t
-      assign dlh_prefix = 'sections.dlh-pdp-safari.from' | t
-      assign dlh_unit = 'sections.dlh-pdp-safari.unit' | t
-      assign dlh_date = 'sections.dlh-pdp-safari.date_label' | t
-      assign dlh_guests = 'sections.dlh-pdp-safari.guests_label' | t
-      assign dlh_next = 'sections.dlh-pdp-safari.continue' | t
-      assign dlh_book = 'sections.dlh-pdp-safari.book' | t
+    elsif template.suffix == 'desert-safari'
+      assign dlh_ride_label = 'sections.dlh-pdp-safari.transfer' | t
+      assign dlh_shared_title = 'sections.dlh-pdp-safari.shared_vehicle' | t
+      assign dlh_shared_text = 'sections.dlh-pdp-safari.shared_vehicle_text' | t
+      assign dlh_private_text = 'sections.dlh-pdp-safari.private_vehicle_text' | t: seats: section.settings.private_seats
+      assign dlh_extras = 'sections.dlh-pdp-safari.evening_extras' | t
+      assign dlh_optional = 'sections.dlh-pdp-safari.optional' | t
     endif
   endif
-  if dlh_morning
-    assign dlh_previous_month = 'sections.dlh-pdp-safari.previous_month' | t
-    assign dlh_next_month = 'sections.dlh-pdp-safari.next_month' | t
-  endif
+  assign dlh_previous_month = 'sections.dlh-pdp-safari.previous_month' | t
+  assign dlh_next_month = 'sections.dlh-pdp-safari.next_month' | t
 
   comment
     Evening safari reserves every seat at the adult price. With a dedicated
@@ -159,7 +167,7 @@
           {%- if section.settings.badge_text != blank -%}
             <span class="dlh-ps__badge">{{ section.settings.badge_text }}</span>
           {%- endif -%}
-          {% if dlh_translate %}{{ 'sections.dlh-pdp-safari.location' | t }}{% else %}{{ section.settings.category_text }}{% endif %}
+          {% if dlh_translate and template.suffix == 'sunrise-morning' %}{{ 'sections.dlh-pdp-safari.location' | t }}{% else %}{{ section.settings.category_text }}{% endif %}
         </p>
         <h1 class="dlh-ps__title">
           {{ dlh_title | escape }}
@@ -245,10 +253,13 @@
     data-money-format="{% render 'dlh-money', format_only: true %}"
     data-cart-add-url="{{ routes.cart_add_url }}.js"
     data-cart-url="{{ routes.cart_url }}"
+    data-checkout-url="{{ routes.root_url | append: '/checkout' | replace: '//', '/' }}"
     data-max-guests="{{ section.settings.max_guests }}"
     data-guest-singular="{{ 'sections.dlh-pdp-safari.guest' | t | escape }}"
     data-guest-plural="{{ 'sections.dlh-pdp-safari.guests' | t | escape }}"
+    data-request-label="{{ 'sections.dlh-pdp-safari.request_label' | t | escape }}"
     data-try-again="{{ 'sections.dlh-pdp-safari.try_again' | t | escape }}"
+    data-product-id="{{ product.id }}"
     data-product-title="{{ dlh_title | escape }}"
     {%- if dlh_private %}
       data-private-variant-id="{{ dlh_private_variant.id }}"
@@ -256,6 +267,8 @@
       data-private-units="{{ dlh_private_units }}"
       data-private-seats="{{ section.settings.private_seats }}"
       data-private-title="{{ dlh_private_title | escape }}"
+      data-private-many="{{ 'sections.dlh-pdp-safari.private_many' | t | escape }}"
+      data-private-included="{{ 'sections.dlh-pdp-safari.private_included' | t | escape }}"
     {%- endif %}
   >
     {%- comment -%} The card is sticky on desktop: this wrapper scrolls when the screen is shorter than the card. {%- endcomment -%}
@@ -291,18 +304,25 @@
                 assign dlh_name_parts = variant.title | split: '('
                 assign dlh_guest_name = dlh_name_parts | first | strip
                 assign dlh_guest_hint = dlh_name_parts[1] | remove: ')' | strip | capitalize
+                assign dlh_one = blank
+                assign dlh_many = blank
                 if product.has_only_default_variant
                   assign dlh_guest_name = section.settings.single_guest_label
-                elsif dlh_translate
+                else
                   case dlh_guest_name
-                    when 'Adult'
-                      assign dlh_guest_name = 'sections.dlh-pdp-safari.adult' | t
-                    when 'Children'
-                      assign dlh_guest_name = 'sections.dlh-pdp-safari.children' | t
-                      if dlh_guest_hint == 'Age 3-10'
+                    when 'Adult', 'Adulte', 'Adulto'
+                      assign dlh_one = 'sections.dlh-pdp-safari.adult' | t
+                      assign dlh_many = 'sections.dlh-pdp-safari.adults' | t
+                    when 'Children', 'Enfants', 'Niños'
+                      assign dlh_one = 'sections.dlh-pdp-safari.child' | t
+                      assign dlh_many = 'sections.dlh-pdp-safari.children' | t
+                      if dlh_translate and dlh_guest_hint == 'Age 3-10'
                         assign dlh_guest_hint = 'sections.dlh-pdp-safari.child_age' | t
                       endif
                   endcase
+                  if dlh_translate and dlh_one != blank
+                    assign dlh_guest_name = dlh_one
+                  endif
                 endif
                 assign dlh_default_qty = 0
                 if forloop.first
@@ -312,6 +332,10 @@
               <div
                 class="dlh-ps__guest"
                 data-guest
+                {% if dlh_one != blank %}
+                  data-one="{{ dlh_one | downcase | escape }}"
+                  data-many="{{ dlh_many | downcase | escape }}"
+                {% endif %}
                 data-variant-id="{{ variant.id }}"
                 data-price="{{ variant.price }}"
                 {% unless variant.available %}data-unavailable{% endunless %}
@@ -330,7 +354,7 @@
                   <button type="button" data-step="-1" aria-label="{{ 'accessibility.decrease_quantity' | t | escape }} · {{ dlh_guest_name | escape }}">
                     <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
                   </button>
-                  <output data-qty aria-live="polite">{% if variant.available %}{{ dlh_default_qty }}{% else %}0{% endif %}</output>
+                  <output data-qty aria-live="polite" aria-label="{{ dlh_guest_name | escape }}">{% if variant.available %}{{ dlh_default_qty }}{% else %}0{% endif %}</output>
                   <button type="button" data-step="1" aria-label="{{ 'accessibility.increase_quantity' | t | escape }} · {{ dlh_guest_name | escape }}" {% unless variant.available %}disabled{% endunless %}>
                     <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
                   </button>
@@ -393,7 +417,7 @@
         </button>
         {%- comment -%} The calendar is the step itself: always open, no trigger. {%- endcomment -%}
         <dlh-calendar class="dlh-pv__field dlh-pv__date-field dlh-ps__panel" data-stage-panel data-inline hidden
-          {% if dlh_morning %}data-locale="{{ request.locale.iso_code }}"{% endif %}>
+          data-locale="{{ request.locale.iso_code }}">
           <div class="dlh-pv__label">
             <span>{{ dlh_date }}</span>
           </div>
@@ -427,72 +451,30 @@
       {%- endif -%}
 
       <div class="dlh-ps__checkout" data-checkout hidden>
-        {%- comment -%}
-          Upsells: each block points to a real product, added to the cart as its own line
-          with the chosen quantity. Shown with the total, once every step is answered.
-        {%- endcomment -%}
-        {%- assign dlh_upsell_blocks = section.blocks | where: 'type', 'upsell' -%}
-        {%- if dlh_upsell_blocks.size > 0 -%}
-          <div class="dlh-pv__field dlh-ps__upsells-field" data-upsell-field hidden>
-            <div class="dlh-pv__label">
-              <span>{{ section.settings.upsells_label }}</span>
-              {%- if section.settings.upsells_hint != blank -%}
-                <span class="dlh-pv__hint">{{ section.settings.upsells_hint }}</span>
+        {%- capture dlh_upsell_rows -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'upsell' -%}
+              {%- render 'dlh-safari-upsell', block: block, copy: 'sections.dlh-pdp-safari.' -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if dlh_upsell_rows != blank -%}
+          <div class="dlh-pv__field dlh-ps__upsells-field" data-upsell-field>
+            <div class="dlh-pv__label" role="heading" aria-level="3" tabindex="-1" data-extras-title>
+              <span>{{ dlh_extras | escape }}</span>
+              {%- if dlh_optional != blank -%}
+                <span class="dlh-pv__hint">{{ dlh_optional | escape }}</span>
               {%- endif -%}
             </div>
-            <div class="dlh-ps__upsells">
-              {%- for block in dlh_upsell_blocks -%}
-                {%- assign dlh_upsell_product = block.settings.product -%}
-                {%- assign dlh_upsell_variant = dlh_upsell_product.selected_or_first_available_variant -%}
-                {%- if dlh_upsell_product == blank or dlh_upsell_variant.available != true -%}
-                  {%- if request.design_mode -%}
-                    <p class="dlh-ps__upsell-missing" {{ block.shopify_attributes }}>
-                      Upsell hidden: pick an available product for this block.
-                    </p>
-                  {%- endif -%}
-                  {%- continue -%}
-                {%- endif -%}
-                {%- assign dlh_upsell_title = block.settings.title | default: dlh_upsell_product.title -%}
-                <div
-                  class="dlh-ps__upsell"
-                  data-upsell
-                  data-variant-id="{{ dlh_upsell_variant.id }}"
-                  data-price="{{ dlh_upsell_variant.price }}"
-                  data-max="{{ block.settings.max_quantity }}"
-                  {{ block.shopify_attributes }}
-                >
-                  {%- if block.settings.show_image and dlh_upsell_product.featured_image != blank -%}
-                    {{ dlh_upsell_product.featured_image | image_url: width: 120 | image_tag: class: 'dlh-ps__upsell-img', width: 56, height: 56, loading: 'lazy', alt: '' }}
-                  {%- endif -%}
-                  <div class="dlh-ps__upsell-info">
-                    <b>{{ dlh_upsell_title }}</b>
-                    <span class="dlh-ps__upsell-price">
-                      +{% render 'dlh-money', amount: dlh_upsell_variant.price %}
-                      {%- if block.settings.price_suffix != blank %} <small>{{ block.settings.price_suffix }}</small>{% endif -%}
-                    </span>
-                    {%- if block.settings.description != blank -%}
-                      <small class="dlh-ps__upsell-desc">{{ block.settings.description }}</small>
-                    {%- endif -%}
-                  </div>
-                  <div class="dlh-ps__stepper dlh-ps__stepper--sm">
-                    <button type="button" data-step="-1" aria-label="Remove one {{ dlh_upsell_title | escape }}" disabled>
-                      <svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
-                    </button>
-                    <output data-qty aria-live="polite">0</output>
-                    <button type="button" data-step="1" aria-label="Add one {{ dlh_upsell_title | escape }}">
-                      <svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
-                    </button>
-                  </div>
-                </div>
-              {%- endfor -%}
-            </div>
+            <div class="dlh-ps__upsells">{{ dlh_upsell_rows }}</div>
+            <p class="dlh-ps__note dlh-ps__requests-note">{{ 'sections.dlh-pdp-safari.request_note' | t }}</p>
           </div>
         {%- endif -%}
 
-        <div class="dlh-ps__total">
+        <div class="dlh-ps__total" aria-live="polite" aria-atomic="true">
           <span>
             Total
-            <small data-total-detail></small>
+            <small data-total-detail data-included="{{ 'sections.dlh-pdp-safari.extras_included' | t | escape }}"></small>
           </span>
           <b data-total>{% render 'dlh-money', amount: dlh_default_total %}</b>
         </div>
@@ -518,17 +500,36 @@
         {%- for block in dlh_reass_blocks -%}
           <span class="dlh-pv__reass-item" {{ block.shopify_attributes }}>
             <svg width="14" height="14" aria-hidden="true"><use href="#dlh-ico-check"/></svg>
-            {% if dlh_translate and dlh_reassurance_ids contains block.id %}
-              {%- assign reassurance_key = 'sections.dlh-pdp-safari.reassurance_' | append: block.id -%}
-              {{ reassurance_key | t }}
-            {% else %}
-              {{ block.settings.text }}
-            {% endif %}
+            {%- liquid
+              assign reassurance = block.settings.text
+              if dlh_translate
+                case reassurance
+                  when 'Secure payment'
+                    assign reassurance = 'sections.dlh-pdp-safari.reassurance_payment' | t
+                  when 'Dubai transfers included'
+                    assign reassurance = 'sections.dlh-pdp-safari.reassurance_pickup' | t
+                  when 'Free cancellation'
+                    assign reassurance = 'sections.dlh-pdp-safari.reassurance_cancel' | t
+                  when 'Instant confirmation'
+                    assign reassurance = 'sections.dlh-pdp-safari.reassurance_instant' | t
+                endcase
+              endif
+              echo reassurance | escape
+            -%}
           </span>
         {%- endfor -%}
       </div>
     {%- endif -%}
     </div>
+    <dialog id="safari-booking-{{ section.id }}" class="dlh-ps__dialog" aria-labelledby="safari-title-{{ section.id }}">
+      <div class="dlh-ps__dialog-head">
+        <h2 id="safari-title-{{ section.id }}">{{ dlh_title | escape }}</h2>
+        <button type="button" data-close-booking aria-label="{{ 'actions.close' | t | escape }}">
+          <svg width="22" height="22" aria-hidden="true"><use href="#dlh-ico-x"/></svg>
+        </button>
+      </div>
+      {%- comment -%} The existing form moves here while the booking bar is open. {%- endcomment -%}
+    </dialog>
   </dlh-safari-booking>
   </div>
 </div>
@@ -536,30 +537,25 @@
 <div class="dlh-ps__bar" data-booking-bar hidden>
   <div class="dlh-ps__bar-inner">
     <p class="dlh-ps__bar-title">{{ dlh_title | escape }}</p>
-    <dlh-calendar class="dlh-ps__bar-date dlh-pv__date-field" {% if dlh_morning %}data-locale="{{ request.locale.iso_code }}"{% endif %}>
-      <button type="button" class="dlh-pv__date-trigger" data-cal-trigger aria-label="{{ dlh_date | escape }}">
-        <span class="dlh-pv__date-val">
-          <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-cal"/></svg>
-          <span class="dlh-pv__date-txt dlh-pv__date-txt--placeholder" data-date-label>{{ 'sections.dlh-pdp-safari.select_date' | t }}</span>
-        </span>
-        <svg class="dlh-pv__date-caret" width="14" height="14" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
-      </button>
-      {% render 'dlh-calendar', previous: dlh_previous_month, next: dlh_next_month %}
-    </dlh-calendar>
     <div class="dlh-ps__bar-price">
       <b data-bar-total>{% render 'dlh-money', amount: dlh_default_total %}</b>
       <small data-bar-detail></small>
     </div>
-    <button type="button" class="dlh-pv__cta dlh-pv__cta--primary" data-bar-cta>{{ dlh_book }}</button>
+    <button type="button" class="dlh-pv__cta dlh-pv__cta--primary" data-bar-cta
+      aria-haspopup="dialog" aria-controls="safari-booking-{{ section.id }}"
+      data-start="{{ dlh_book | escape }}" data-continue="{{ dlh_next | escape }}"
+      data-review="{{ 'sections.dlh-pdp-safari.review' | t | escape }}">
+      <span data-bar-label>{{ dlh_book }}</span>
+      <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
+    </button>
   </div>
 </div>
 
 {%- if dlh_media_count > 1 -%}
   <script src="{{ 'dubai-leisure-hero.js' | asset_url }}" type="module" fetchpriority="low"></script>
 {%- endif -%}
-<script src="{{ 'dlh-pdp-vehicle.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'dlh-calendar.js' | asset_url }}" defer="defer"></script>
-<script src="{{ 'dlh-pdp-safari.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'dlh-pdp-safari.js' | asset_url }}" type="module"></script>
 
 {% schema %}
 {
@@ -687,7 +683,18 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Pick a product: its price is charged at checkout, one cart line per upsell. Guests choose a quantity once they have picked a date and their party."
+          "content": "For a 15-minute ride, leave Product empty to collect a request without charging. To charge at checkout, select a dedicated single-variant product for the 15-minute ride. Do not select a standalone rental."
+        },
+        {
+          "type": "select",
+          "id": "kind",
+          "label": "Offer",
+          "options": [
+            { "value": "product", "label": "Standard product" },
+            { "value": "quad-bike", "label": "Quad bike · 15 min" },
+            { "value": "dune-buggy", "label": "Dune buggy · 15 min" }
+          ],
+          "default": "product"
         },
         { "type": "product", "id": "product", "label": "Product" },
         { "type": "text", "id": "title", "label": "Title", "info": "Leave empty to use the product title." },
@@ -725,19 +732,38 @@
       "trust_licensed": "DET licensed & insured",
       "trust_team": "Desert specialists since 2005",
       "reassurance_payment": "Secure payment",
+      "reassurance_cancel": "Free cancellation",
+      "reassurance_instant": "Instant confirmation",
       "reassurance_pickup": "Dubai transfers included",
       "from": "From",
       "unit": "per adult",
       "date_label": "Pick your date",
       "guests_label": "Guests",
       "adult": "Adult",
+      "adults": "Adults",
+      "child": "Child",
       "children": "Children",
       "child_age": "Age 3–10",
       "expired": "That pickup time has passed. Please choose a new departure.",
       "guest": "guest",
       "guests": "guests",
       "date": "Date",
-      "select_date": "Select a date",
+      "review": "View booking",
+      "transfer": "Your 4×4",
+      "shared_vehicle": "Shared 4×4",
+      "shared_vehicle_text": "Ride with other guests",
+      "private_vehicle_text": "Just your group, up to {{ seats }} guests",
+      "private_many": "private vehicles for your group",
+      "private_included": "Your own vehicle at no extra cost",
+      "evening_extras": "Add to your evening",
+      "optional": "Optional",
+      "quad-bike": "Quad bike",
+      "dune-buggy": "Dune buggy",
+      "on_request": "On request",
+      "per_vehicle": "per vehicle",
+      "request_label": "Requested rides (not paid)",
+      "request_note": "Rides on request are paid separately. We’ll confirm the price and availability with you.",
+      "extras_included": "Extras included",
       "empty": "Please add at least one guest.",
       "continue": "Continue",
       "book": "Book now",
@@ -772,19 +798,38 @@
       "trust_licensed": "Agence agréée par le DET et assurée",
       "trust_team": "Spécialistes du désert depuis 2005",
       "reassurance_payment": "Paiement sécurisé",
+      "reassurance_cancel": "Annulation gratuite",
+      "reassurance_instant": "Confirmation immédiate",
       "reassurance_pickup": "Transferts inclus",
       "from": "Dès",
       "unit": "par adulte",
       "date_label": "Choisissez la date",
       "guests_label": "Participants",
       "adult": "Adulte",
-      "children": "Enfant",
+      "adults": "Adultes",
+      "child": "Enfant",
+      "children": "Enfants",
       "child_age": "De 3 à 10 ans",
       "expired": "L’heure de départ est passée. Choisissez un autre créneau.",
       "guest": "personne",
       "guests": "personnes",
       "date": "Date",
-      "select_date": "Choisir la date",
+      "review": "Voir le détail",
+      "transfer": "Votre 4×4",
+      "shared_vehicle": "4×4 partagé",
+      "shared_vehicle_text": "Avec d’autres participants",
+      "private_vehicle_text": "Pour votre groupe, jusqu’à {{ seats }} personnes",
+      "private_many": "véhicules privés pour votre groupe",
+      "private_included": "Un véhicule privé sans supplément",
+      "evening_extras": "En plus du safari",
+      "optional": "Facultatif",
+      "quad-bike": "Quad",
+      "dune-buggy": "Buggy",
+      "on_request": "Sur demande",
+      "per_vehicle": "par véhicule",
+      "request_label": "Tours à régler à part",
+      "request_note": "Les tours sur demande se règlent à part. Nous vous confirmerons le prix et la disponibilité.",
+      "extras_included": "Dont options",
       "empty": "Ajoutez au moins une personne.",
       "continue": "Continuer",
       "book": "Réserver",
@@ -819,19 +864,38 @@
       "trust_licensed": "Agencia con licencia del DET y seguro",
       "trust_team": "Especialistas en el desierto desde 2005",
       "reassurance_payment": "Pago seguro",
+      "reassurance_cancel": "Cancelación gratuita",
+      "reassurance_instant": "Confirmación inmediata",
       "reassurance_pickup": "Traslados incluidos",
       "from": "Desde",
       "unit": "por adulto",
       "date_label": "Elige la fecha",
       "guests_label": "Personas",
       "adult": "Adulto",
-      "children": "Niño",
+      "adults": "Adultos",
+      "child": "Niño",
+      "children": "Niños",
       "child_age": "De 3 a 10 años",
       "expired": "La hora de recogida ya ha pasado. Elige otra salida.",
       "guest": "persona",
       "guests": "personas",
       "date": "Fecha",
-      "select_date": "Elegir fecha",
+      "review": "Ver reserva",
+      "transfer": "Tu 4×4",
+      "shared_vehicle": "4×4 compartido",
+      "shared_vehicle_text": "Viaja con otros participantes",
+      "private_vehicle_text": "Solo para tu grupo, hasta {{ seats }} personas",
+      "private_many": "vehículos privados para tu grupo",
+      "private_included": "Un vehículo privado sin coste adicional",
+      "evening_extras": "Añade a tu safari",
+      "optional": "Opcional",
+      "quad-bike": "Quad",
+      "dune-buggy": "Buggy",
+      "on_request": "Bajo petición",
+      "per_vehicle": "por vehículo",
+      "request_label": "Paseos de pago aparte",
+      "request_note": "Los paseos bajo petición se pagan aparte. Te confirmaremos el precio y la disponibilidad.",
+      "extras_included": "Extras incluidos",
       "empty": "Añade al menos una persona.",
       "continue": "Continuar",
       "book": "Reservar",

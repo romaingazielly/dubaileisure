@@ -1,0 +1,24 @@
+{%- doc -%}
+  Return to the booking controls while the primary action is out of view.
+  @param {string} title
+  @param {number} total
+  @param {string} book_label
+  @param {boolean} [show_selection] - Include selected quantity and options alongside the title
+{%- enddoc -%}
+
+<div class="dlh-moment__bar" style="--moment-chat-space: {{ settings.whatsapp_button_offset_side | default: 20 | plus: 72 }}px" hidden>
+  <div class="dlh-moment__rail">
+    <strong>
+      {%- if show_selection -%}
+        <span data-bar-quantity></span><span data-bar-name>{{ title | escape }}</span><span data-bar-details></span>
+      {%- else -%}
+        {{- title | escape -}}
+      {%- endif -%}
+    </strong>
+    <span data-total>{% render 'dlh-money', amount: total %}</span>
+    <a class="button" href="#booking-{{ section.id }}" data-booking-link>
+      <span data-bar-label>{{ book_label | escape }}</span>
+      <span class="svg-wrapper">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
+    </a>
+  </div>
+</div>

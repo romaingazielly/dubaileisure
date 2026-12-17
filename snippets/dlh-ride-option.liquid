@@ -1,0 +1,33 @@
+{%- doc -%}
+  Normalise the two catalogues' different names for the same number of seats.
+  Keep unfamiliar values as the merchant entered them.
+  @param {string} value - Shopify option value
+  @param {boolean} [duration] - Format a duration instead of seating
+{%- enddoc -%}
+{%- liquid
+  assign key = value | downcase | strip
+  if duration
+    assign minutes = key | remove: ' ' | remove: 'min' | remove: 'm'
+    assign number = minutes | plus: 0 | append: ''
+    if minutes == number
+      echo minutes | append: ' min'
+    else
+      echo value
+    endif
+  else
+    case key
+      when 'one seater', 'single seater', 'une place', 'monoplace', 'monoplaza'
+        assign seats = 'seat_1'
+      when 'two seaters', 'double seater', 'deux places', 'biplace', 'dos plazas'
+        assign seats = 'seat_2'
+      when 'four seaters', 'quatre places', 'cuatro asientos'
+        assign seats = 'seat_4'
+      else
+        echo value
+    endcase
+    if seats != blank
+      assign label = 'sections.dlh-pdp-vehicle.' | append: seats
+      echo label | t
+    endif
+  endif
+-%}

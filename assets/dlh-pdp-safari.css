@@ -102,7 +102,7 @@
 
 .dlh-ps__title {
   margin: 0;
-  font-family: var(--font-heading--family, var(--font-heading, 'Kufam', sans-serif));
+  font-family: var(--font-heading--family, 'Kufam', sans-serif);
   font-style: italic;
   font-weight: 600;
   font-size: clamp(2.375rem, 5.6vw, 4.75rem);
@@ -435,8 +435,7 @@
 }
 
 /* Straight under the recap lines, the total needs no rule of its own. */
-.dlh-ps__checkout > .dlh-ps__total:first-child,
-.dlh-ps__upsells-field[hidden] + .dlh-ps__total {
+.dlh-ps__checkout > .dlh-ps__total:first-child {
   padding-top: 0;
   border-top: 0;
 }
@@ -464,8 +463,18 @@
 
 .dlh-ps__form .dlh-pv__cal-day {
   aspect-ratio: auto;
-  height: 34px;
-  font-size: 13px;
+  height: 38px;
+  font-size: 14px;
+}
+
+.dlh-ps__form .dlh-pv__cal-nav button {
+  width: 40px;
+  height: 40px;
+}
+
+.dlh-ps__form .dlh-pv__cal-nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .dlh-ps__form .dlh-pv__slots {
@@ -489,8 +498,7 @@
   text-wrap: pretty;
 }
 
-.dlh-ps--morning ~ .dlh-ps__bar .dlh-pv__date-txt,
-.dlh-ps--morning .dlh-ps__recap-value {
+.dlh-ps__recap-value {
   text-wrap: balance;
 }
 
@@ -741,6 +749,10 @@
   font-size: 17px;
 }
 
+.dlh-ps__ctas .dlh-pv__cta--ghost {
+  min-height: 44px;
+}
+
 .dlh-ps__ctas .dlh-pv__cta:disabled {
   opacity: 0.6;
   cursor: progress;
@@ -770,7 +782,7 @@
 .dlh-ps__bar-title {
   flex: 1;
   margin: 0;
-  font-family: var(--font-heading--family, var(--font-heading, 'Kufam', sans-serif));
+  font-family: var(--font-heading--family, 'Kufam', sans-serif);
   font-style: italic;
   font-weight: 600;
   font-size: 20px;
@@ -815,6 +827,125 @@
 .dlh-ps__bar .dlh-pv__cta {
   flex: 0 1 220px;
   min-height: 48px;
+}
+
+.dlh-ps__bar .dlh-pv__cta svg {
+  flex: none;
+  transform: rotate(180deg);
+}
+
+/* One form. When opened from the bar, its header stays within reach above the scrollable controls. */
+html:has(.dlh-ps__dialog[open]) {
+  overflow: hidden;
+}
+
+.dlh-ps__dialog {
+  width: min(460px, 100%);
+  max-width: 100%;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top));
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--brand-navy, #0a1c3a);
+  box-shadow: 0 24px 60px rgb(10 28 58 / 0.2);
+}
+
+.dlh-ps__dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dlh-ps__dialog::backdrop {
+  background: rgb(6 14 34 / 0.52);
+}
+
+.dlh-ps__dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  padding: 12px 14px 12px 24px;
+  border-bottom: 1px solid var(--border, rgb(10 28 58 / 0.1));
+}
+
+.dlh-ps__dialog-head h2 {
+  margin: 0;
+  color: inherit;
+  font: italic 600 1.125rem/1.25 var(--font-heading--family, 'Kufam', sans-serif);
+}
+
+.dlh-ps__dialog-head button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dlh-ps__dialog-head button:hover {
+  background: var(--brand-sand, #f4efe6);
+}
+
+.dlh-ps__dialog .dlh-ps__card-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: 18px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+/* The guest and fare controls already show group prices. */
+.dlh-ps__dialog .dlh-ps__card-head {
+  display: none;
+}
+
+.dlh-ps__dialog .dlh-ps__stage:first-child .dlh-ps__recap {
+  border-top: 0;
+}
+
+.dlh-ps__dialog .dlh-ps__card-scroll:has(.dlh-ps__stage:first-child:not(.is-open)) {
+  padding-top: 4px;
+}
+
+.dlh-ps__dialog .dlh-pv__reass {
+  justify-content: center;
+}
+
+.dlh-ps__dialog .dlh-pv__reass-item {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.dlh-ps__card button:focus-visible,
+.dlh-ps__bar button:focus-visible {
+  outline: 2px solid var(--brand-navy, #0a1c3a);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dlh-ps__dialog[open] {
+    animation: dlh-ps-open 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes dlh-ps-open {
+    from { transform: translateY(20px); opacity: 0.5; }
+    to { transform: none; opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dlh-section-pdp-safari .dlh-pv__cta--primary::before {
+    animation: none;
+  }
 }
 
 /* ---- Desktop: the card floats over the hero and follows the scroll ---- */
@@ -865,11 +996,11 @@
     font-size: clamp(1.75rem, 9vw, 2.375rem);
   }
 
-  .dlh-ps--morning .dlh-ps__recap {
+  .dlh-ps__recap {
     gap: 8px;
   }
 
-  .dlh-ps--morning .dlh-ps__recap-value {
+  .dlh-ps__recap-value {
     font-size: 14px;
   }
 
@@ -973,112 +1104,57 @@
   .dlh-ps__bar-title {
     display: none;
   }
-}
 
-/* ---- Date picker in the sticky bar: the calendar opens above the bar ---- */
-
-.dlh-ps__bar-date {
-  width: auto;
-  margin-top: 0;
-}
-
-.dlh-ps__bar-date .dlh-pv__date-trigger {
-  gap: 10px;
-  min-height: 48px;
-  white-space: nowrap;
-}
-
-.dlh-ps__bar-date .dlh-pv__cal {
-  inset: auto 0 calc(100% + 14px) auto;
-  margin-top: 0;
-}
-
-/* Wide bar on desktop: give the date field more room. */
-@media (min-width: 821px) {
-  .dlh-ps__bar-date {
-    flex: 0 0 260px;
-  }
-}
-
-@media (min-width: 1101px) {
-  .dlh-ps__bar-date {
-    flex-basis: 320px;
-  }
-}
-
-@media (max-width: 820px) {
   .dlh-ps__bar-inner {
-    gap: 10px;
-  }
-
-  .dlh-ps__bar-date {
-    position: static;
-  }
-
-  .dlh-ps__bar-date .dlh-pv__date-trigger {
-    padding-inline: 12px;
-  }
-
-  .dlh-ps__bar-date .dlh-pv__date-caret {
-    display: none;
-  }
-
-  /* Full-width calendar sheet resting on the bar. */
-  .dlh-ps__bar-date .dlh-pv__cal {
-    inset: auto 12px calc(100% + 10px);
-    box-sizing: border-box;
-    width: auto;
+    gap: 12px;
   }
 
   .dlh-ps__bar .dlh-pv__cta {
-    flex: 1 1 0;
-    padding-inline: 12px;
+    flex: 0 0 auto;
+    max-width: 56%;
+    padding-inline: 16px;
   }
 }
 
-/* Phones: keep date, total and button on one line. */
 @media (max-width: 560px) {
-  .dlh-ps__bar {
-    padding-inline: 12px;
+  .dlh-ps__dialog {
+    width: 100%;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
   }
 
-  .dlh-ps__bar-inner {
-    gap: 8px;
+  .dlh-ps__dialog-head {
+    padding: 8px 8px 8px 16px;
   }
 
-  .dlh-ps__bar-date .dlh-pv__date-trigger {
-    padding-inline: 10px;
-  }
-
-  .dlh-ps__bar-date .dlh-pv__date-val {
-    gap: 6px;
-  }
-
-  .dlh-ps__bar-date .dlh-pv__date-txt {
-    font-size: 13.5px;
-  }
-
-  .dlh-ps__bar-price b {
-    font-size: 16px;
-    white-space: nowrap;
+  .dlh-ps__bar-price small {
+    display: block;
+    line-height: 1.4;
+    text-wrap: balance;
   }
 
   .dlh-ps__bar .dlh-pv__cta {
-    white-space: nowrap;
-  }
-}
-
-/* Smallest phones: the total alone, so the button keeps its label. */
-@media (max-width: 359px) {
-  .dlh-ps__bar-price small {
-    display: none;
+    min-width: 45%;
+    padding: 12px;
   }
 }
 
 /* ---- Upsells (shown with the total, once every step is answered) ---- */
 
-.dlh-ps__upsells-field[hidden] {
+.dlh-ps__upsells-field {
+  container-type: inline-size;
+}
+
+.dlh-ps__upsells-field:not(:has([data-request])) .dlh-ps__requests-note {
   display: none;
+}
+
+.dlh-ps__upsells-field .dlh-pv__label {
+  gap: 8px;
+}
+
+.dlh-ps__requests-note {
+  font-size: 13px;
 }
 
 /* Shared entrance of a step, and of the total and buttons. */
@@ -1110,8 +1186,8 @@
 }
 
 .dlh-ps__upsell-img {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
   border-radius: 10px;
   object-fit: cover;
@@ -1126,7 +1202,7 @@
 }
 
 .dlh-ps__upsell-info b {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
   color: var(--brand-navy, #0a1c3a);
@@ -1145,19 +1221,62 @@
 }
 
 .dlh-ps__upsell-desc {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
   color: var(--fg-muted, rgba(10, 28, 58, 0.66));
 }
 
-.dlh-ps__stepper--sm button {
-  width: 36px;
-  height: 36px;
+.dlh-ps__upsell-desc span::before {
+  content: ' · ';
 }
 
 .dlh-ps__stepper--sm output {
   min-width: 26px;
   font-size: 15px;
+}
+
+@container (max-width: 345px) {
+  .dlh-ps__upsell {
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .dlh-ps__upsell-img {
+    width: 44px;
+    height: 48px;
+  }
+
+  .dlh-ps__stepper--sm {
+    gap: 0;
+  }
+
+  .dlh-ps__stepper--sm button {
+    position: relative;
+    width: 36px;
+    height: 36px;
+  }
+
+  .dlh-ps__stepper--sm button::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+}
+
+@container (max-width: 315px) {
+  .dlh-ps__upsell-desc span {
+    display: block;
+  }
+
+  .dlh-ps__upsell-desc span::before {
+    content: none;
+  }
+}
+
+@container (max-width: 275px) {
+  .dlh-ps__upsell-img {
+    display: none;
+  }
 }
 
 .dlh-ps__upsell-missing {
