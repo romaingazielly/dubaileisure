@@ -59,7 +59,7 @@
           cover | image_url: width: 1800 | image_tag:
             widths: '480, 720, 960, 1200, 1500, 1800',
             sizes: '(max-width: 899px) 100vw, (max-width: 1520px) 52vw, 740px',
-            loading: 'eager', fetchpriority: 'high', alt: cover_alt
+            loading: 'eager', fetchpriority: 'high', preload: true, alt: cover_alt
         }}
       {%- else -%}
         <img src="{{ cover_url }}" width="{{ cover_width }}" height="{{ cover_height }}" alt="{{ cover_alt | escape }}" fetchpriority="high">

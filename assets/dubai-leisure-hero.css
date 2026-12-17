@@ -52,7 +52,7 @@
 
 /* Infinite-loop reposition: must ignore smooth scroll or sync maps to wrong clone mid-animation */
 .dlh-hero__track.dlh-hero__track--instant-scroll {
-  scroll-behavior: auto !important;
+  scroll-behavior: auto;
 }
 
 .dlh-hero__track::-webkit-scrollbar {

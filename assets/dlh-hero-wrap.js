@@ -1,6 +1,6 @@
 /**
- * DLH Hero Video — lazy-loads the video when visible, hides fallback image
- * when video is ready to play. Respects prefers-reduced-motion.
+ * DLH Hero Video — starts the video when it comes into view.
+ * Respects prefers-reduced-motion.
  */
 class DlhHeroVideo extends HTMLElement {
   /** @type {HTMLVideoElement | null} */
@@ -18,12 +18,8 @@ class DlhHeroVideo extends HTMLElement {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.#video.pause();
-      this.#showFallback();
       return;
     }
-
-    this.#video.addEventListener('canplay', () => this.#onReady(), { once: true });
-    this.#video.addEventListener('playing', () => this.#onReady(), { once: true });
 
     if (this.dataset.autoplay === 'true') {
       this.#lazyAutoplay();
@@ -63,33 +59,12 @@ class DlhHeroVideo extends HTMLElement {
 
     const playPromise = this.#video.play();
     if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        this.#showFallback();
-      });
+      playPromise.catch(() => {});
     }
 
     if (this.#observer) {
       this.#observer.disconnect();
       this.#observer = null;
-    }
-  }
-
-  #onReady() {
-    this.#hideFallback();
-  }
-
-  #hideFallback() {
-    const fallback = this.closest('.dlh-hero-wrap')?.querySelector('.dlh-hero-wrap__picture--fallback');
-    if (fallback instanceof HTMLElement) {
-      fallback.style.opacity = '0';
-      fallback.style.transition = 'opacity 0.6s ease';
-    }
-  }
-
-  #showFallback() {
-    const fallback = this.closest('.dlh-hero-wrap')?.querySelector('.dlh-hero-wrap__picture--fallback');
-    if (fallback instanceof HTMLElement) {
-      fallback.style.opacity = '1';
     }
   }
 }

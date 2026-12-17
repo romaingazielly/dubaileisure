@@ -10,6 +10,7 @@
   @param {object} [section_settings] - Parent section settings: show_rating and show_tags, on unless set to false
   @param {string} [eyebrow] - Small line above the title, defaults to product type · duration · group
   @param {string} [tagline] - One sentence, defaults to the start of the product description
+  @param {boolean} [compact] - Omit the category and description in compact recommendation rows
   @param {string} [tags] - Chips separated by "|||", defaults to the product tags
   @param {string} [badge] - Badge on the photo, defaults to the product's custom.usp metafield
   @param {string} [badge_tone] - red (default), navy, ember, oasis or cream
@@ -170,13 +171,13 @@
 
     <div class="dlh-exp-card__body">
       {%- unless onboarding -%}
-        {%- if card_eyebrow != blank -%}
+        {%- if card_eyebrow != blank and compact != true -%}
           <p class="dlh-exp-card__eyebrow">{{ card_eyebrow | escape }}</p>
         {%- endif -%}
 
         <h3 class="dlh-exp-card__title">{{ card_title | escape | replace: "/", "/<wbr>" }}</h3>
 
-        {%- if card_tagline != blank -%}
+        {%- if card_tagline != blank and compact != true -%}
           <p class="dlh-exp-card__tagline">{{ card_tagline | escape_once }}</p>
         {%- endif -%}
 

@@ -27,8 +27,8 @@
   assign dlh_lead_variant = dlh_variants | first
   assign dlh_default_total = dlh_lead_variant.price | times: section.settings.default_guests
   comment
-    Only landscape photos selected for the banner fill the viewport.
-    The gallery keeps all photos in block order, including the smaller originals.
+    Slides, dots and gallery share one ordered list. The banner setting only
+    changes the crop. Without gallery photos, keep the product media.
   endcomment
   assign dlh_photos = section.blocks | where: 'type', 'photo'
   for photo in dlh_photos
@@ -36,8 +36,9 @@
       assign dlh_photos = dlh_photos | reject: 'id', photo.id
     endif
   endfor
-  assign dlh_banners = dlh_photos | map: 'settings' | where: 'banner', true
-  assign dlh_media = dlh_banners | default: dlh_media
+  if dlh_photos != blank
+    assign dlh_media = dlh_photos | map: 'settings'
+  endif
   assign dlh_media_count = dlh_media.size
   assign dlh_photos_label = 'sections.dlh-pdp-safari.photos' | t
   assign dlh_photo_label = 'sections.dlh-pdp-safari.photo' | t
@@ -134,10 +135,25 @@
               {% endif %}
               {% if forloop.first %}data-dlh-prime{% endif %}
             >
-              <div class="dlh-hero__media">
-                {%- if dlh_banners != blank and media.image == blank -%}
-                  {% render 'dlh-asset-image', file: media.image_asset, alt: media.title, class: 'dlh-hero__img', sizes: '(max-width: 800px) 800px, 100vw', eager: forloop.first %}
-                {%- elsif dlh_banners != blank or media.media_type == 'image' -%}
+              {%- liquid
+                assign backdrop = blank
+                assign banner_sizes = '(max-width: 800px) 800px, 100vw'
+                if dlh_photos != blank and media.banner == false
+                  assign banner_sizes = '(min-width: 700px) 540px, 100vw'
+                  if media.image != blank
+                    assign backdrop = media.image | image_url: width: 80
+                  else
+                    assign backdrop = media.image_asset | asset_url | append: '&width=80'
+                  endif
+                endif
+              -%}
+              <div
+                class="dlh-hero__media{% if backdrop != blank %} dlh-ps__media--fit{% endif %}"
+                {% if backdrop != blank %}style="--dlh-backdrop: url('{{ backdrop | escape }}')"{% endif %}
+              >
+                {%- if dlh_photos != blank and media.image == blank -%}
+                  {% render 'dlh-asset-image', file: media.image_asset, alt: media.title, class: 'dlh-hero__img', sizes: banner_sizes, eager: forloop.first %}
+                {%- elsif dlh_photos != blank or media.media_type == 'image' -%}
                   {%- liquid
                     comment
                       First image = LCP element: eager, preloaded, high fetch priority. The hero spans the viewport.
@@ -161,7 +177,7 @@
                       fetchpriority: dlh_fetch,
                       preload: dlh_preload,
                       widths: '480, 750, 1100, 1500, 2000, 2400',
-                      sizes: '100vw',
+                      sizes: banner_sizes,
                       class: 'dlh-hero__img',
                       alt: banner_alt
                   }}
@@ -184,7 +200,7 @@
           -%}
         {%- endcapture -%}
         {%- if dlh_photos != blank -%}
-          <div class="dlh-ps__photo-tools">
+          <div class="dlh-ps__photo-tools{% if dlh_media_count > 7 %} dlh-ps__photo-tools--many{% endif %}">
             {% render 'dlh-safari-gallery', photos: dlh_photos, title: dlh_title, section_id: section.id, label: dlh_photos_label, singular: dlh_photo_label %}
             {{ dlh_dots }}
           </div>
@@ -651,7 +667,7 @@
         { "type": "image_picker", "id": "image", "label": "Photo" },
         { "type": "text", "id": "image_asset", "label": "Theme photo filename", "info": "Used if no photo is selected above." },
         { "type": "text", "id": "title", "label": "Photo description" },
-        { "type": "checkbox", "id": "banner", "label": "Also show in the banner", "info": "Choose high-resolution landscape photos. With none selected, the banner uses product media.", "default": false },
+        { "type": "checkbox", "id": "banner", "label": "Fill the banner", "info": "All gallery photos appear in the carousel. Enable full-width cropping for high-resolution landscapes.", "default": false },
         {
           "type": "select",
           "id": "layout",

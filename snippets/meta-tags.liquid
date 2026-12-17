@@ -1,7 +1,7 @@
 {% doc %}
   Renders all meta tags for the page including Open Graph, Twitter Cards, and SEO tags.
 
-  @param {object} [product] - The product object, available on product pages for price meta tags.
+  Product pages expose the current product for price metadata.
 {% enddoc %}
 
 <meta charset="utf-8">
@@ -23,10 +23,32 @@
 >
 
 {%- liquid
-  assign og_title = page_title | default: shop.name
-  assign og_url = canonical_url | default: request.origin
+  assign page_canonical = canonical_url
+  if request.page_type == 'product' and template.suffix == 'vehicles'
+    # Both native product URLs serve the same booking experience. Keep one canonical per market.
+    assign buggy = all_products['dune-buggy']
+    if buggy != blank and all_products['quad-bike'] != blank
+      assign page_canonical = request.origin | append: buggy.url
+      # Section-local translations are unavailable in the theme head.
+      assign language = request.locale.iso_code | split: '-' | first
+      case language
+        when 'fr'
+          assign ride_title = 'Location de buggy et de quad à Dubaï | Dubai Leisure Holidays'
+          assign ride_description = 'Comparez les prix par véhicule à Al Badayer, près de Dubaï. Réservez un buggy de 1 à 4 places pour 30 à 120 minutes ou un quad (ATV) pour 30 ou 60 minutes.'
+        when 'es'
+          assign ride_title = 'Alquiler de buggy y quad en Dubái | Dubai Leisure Holidays'
+          assign ride_description = 'Compara precios por vehículo en Al Badayer, cerca de Dubái. Reserva un buggy de 1 a 4 plazas durante 30 a 120 minutos o un quad (ATV) durante 30 o 60 minutos.'
+        else
+          assign ride_title = 'Dune Buggy & Quad Bike Rental in Dubai | Dubai Leisure Holidays'
+          assign ride_description = 'Compare dune buggy and quad bike (ATV) rentals in Al Badayer near Dubai. See prices per vehicle and book a buggy for 30–120 minutes or a quad for 30–60 minutes.'
+      endcase
+    endif
+  endif
+  assign og_title = ride_title | default: page_title | default: shop.name
+  assign og_url = page_canonical | default: request.origin
   assign og_type = 'website'
-  assign og_description = page_description | default: shop.description | default: shop.name
+  assign description = ride_description | default: page_description
+  assign og_description = description | default: shop.description | default: shop.name
 
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -108,20 +130,20 @@
 >
 
 <title>
-  {{ page_title }}
+  {{ ride_title | escape | default: page_title }}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {%- unless ride_title or page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
 </title>
 
 <link
   rel="canonical"
-  href="{{ canonical_url }}"
+  href="{{ page_canonical | escape }}"
 >
 
-{% if page_description %}
+{% if description %}
   <meta
     name="description"
-    content="{{ page_description | escape }}"
+    content="{{ description | escape }}"
   >
 {% endif %}

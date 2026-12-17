@@ -15,6 +15,13 @@ function dlhStripCloneNode(el) {
   el.removeAttribute('id');
   el.removeAttribute('data-dlh-prime');
   el.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+  // The page keeps a single H1: the copy of the first slide gets an H2 with the same classes.
+  el.querySelectorAll('h1').forEach((h1) => {
+    const h2 = document.createElement('h2');
+    h2.className = h1.className;
+    h2.append(...h1.childNodes);
+    h1.replaceWith(h2);
+  });
   el.querySelectorAll('*').forEach((node) => {
     const shopifyAttrs = [...node.attributes]
       .filter((attr) => attr.name.startsWith('data-shopify'))

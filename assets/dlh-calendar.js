@@ -136,7 +136,6 @@ class DlhCalendar extends HTMLElement {
       const label = this.querySelector('[data-date-label]');
       if (label) {
         label.textContent = this.format(date, { weekday: 'short', day: 'numeric', month: 'short' });
-        label.classList.remove('dlh-pv__date-txt--placeholder');
       }
       this.classList.add('is-filled');
       this.show(date);

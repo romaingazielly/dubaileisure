@@ -75,7 +75,8 @@
                         assign dlh_decoding = 'sync'
                         assign dlh_preload = true
                       endif
-                      assign dlh_alt = block.settings.image.alt | default: block.settings.heading_line_1
+                      assign dlh_heading_full = block.settings.heading_line_1 | append: ' ' | append: block.settings.heading_accent | strip
+                      assign dlh_alt = block.settings.image.alt | default: dlh_heading_full
                     %}
                     {% if block.settings.image != blank %}
                       {{
@@ -106,12 +107,21 @@
                       <p class="dlh-hero__badge">{{ block.settings.badge }}</p>
                     {% endif %}
                     {% if block.settings.heading_line_1 != blank %}
-                      <h2 class="dlh-hero__title">
+                      {%- liquid
+                        comment
+                          The first slide of the home page hero is the page H1; every other slide is an H2.
+                        endcomment
+                        assign dlh_title_tag = 'h2'
+                        if dlh_slide_i == 1 and section.index == 1 and request.page_type == 'index'
+                          assign dlh_title_tag = 'h1'
+                        endif
+                      -%}
+                      <{{ dlh_title_tag }} class="dlh-hero__title">
                         <span class="dlh-hero__title-line">{{ block.settings.heading_line_1 }}</span>
                         {% if block.settings.heading_accent != blank %}
                           <span class="dlh-hero__title-accent">{{ block.settings.heading_accent }}</span>
                         {% endif %}
-                      </h2>
+                      </{{ dlh_title_tag }}>
                     {% endif %}
                     {% if block.settings.text != blank %}
                       <p class="dlh-hero__text">{{ block.settings.text }}</p>

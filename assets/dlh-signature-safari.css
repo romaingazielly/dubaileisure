@@ -159,7 +159,7 @@
 
 .dlh-ss__heading {
   margin: 0;
-  font-family: var(--font-heading--family, var(--font-heading));
+  font-family: var(--font-heading--family);
   font-style: italic;
   font-weight: var(--dlh-heading-weight, var(--font-heading--weight, 600));
   font-size: var(--dlh-heading-size, clamp(48px, 6.4vw, 96px));
@@ -296,7 +296,7 @@
 }
 
 .dlh-ss__caption-title {
-  font-family: var(--font-heading--family, var(--font-heading));
+  font-family: var(--font-heading--family);
   font-style: italic;
   font-weight: var(--font-heading--weight, 600);
   font-size: clamp(26px, 2.4vw, 34px);
@@ -435,7 +435,7 @@
 }
 
 .dlh-ss__tab-title {
-  font-family: var(--font-heading--family, var(--font-heading));
+  font-family: var(--font-heading--family);
   font-style: italic;
   font-weight: var(--font-heading--weight, 600);
   font-size: 19px;

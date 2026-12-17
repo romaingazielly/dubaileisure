@@ -29,7 +29,7 @@
     <aside class="dlh-pe__incl-card">
       {%- if incl_yes.size > 0 -%}
         <div class="dlh-pe__incl-group dlh-pe__incl-group--yes">
-          <h5>What's included</h5>
+          <h3>What's included</h3>
           <ul class="dlh-pe__incl-list dlh-pe__incl-list--yes">
             {%- for block in incl_yes -%}
               <li {{ block.shopify_attributes }}>
@@ -43,7 +43,7 @@
 
       {%- if incl_no.size > 0 -%}
         <div class="dlh-pe__incl-group dlh-pe__incl-group--no">
-          <h5>Not included</h5>
+          <h3>Not included</h3>
           <ul class="dlh-pe__incl-list dlh-pe__incl-list--no">
             {%- for block in incl_no -%}
               <li {{ block.shopify_attributes }}>

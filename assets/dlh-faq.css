@@ -32,7 +32,7 @@
 
 .dlh-faq__eyebrow {
   margin: 0 0 14px;
-  font-family: var(--font-body--family, var(--font-body));
+  font-family: var(--font-body--family);
   font-size: var(--dlh-eyebrow-size, 11px);
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -42,7 +42,7 @@
 
 .dlh-faq__heading {
   margin: 0 0 20px;
-  font-family: var(--font-heading--family, var(--font-heading));
+  font-family: var(--font-heading--family);
   font-style: italic;
   font-weight: var(--dlh-heading-weight, 600);
   font-size: var(--dlh-heading-size, clamp(32px, 4.6vw, 52px));
@@ -118,7 +118,7 @@
   justify-content: space-between;
   gap: 20px;
   text-align: left;
-  font-family: var(--font-heading--family, var(--font-heading));
+  font-family: var(--font-heading--family);
   font-style: italic;
   font-weight: 600;
   font-size: 21px;
@@ -168,8 +168,12 @@
 
 @media (max-width: 860px) {
   .dlh-faq__inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
+  }
+
+  .dlh-faq__question {
+    overflow-wrap: anywhere;
   }
 
   .dlh-faq__sticky {

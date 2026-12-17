@@ -356,9 +356,10 @@
     }
   }
 
-  [product-grid-view='zoom-out'] .card-gallery .product-card-gallery__title-placeholder {
-    /* stylelint-disable-next-line declaration-no-important */
-    padding: var(--padding-xs) !important;
+  .product-grid[data-product-card-size][product-grid-view='zoom-out']
+    .card-gallery.card-gallery
+    .product-card-gallery__title-placeholder {
+    padding: var(--padding-xs);
     font-size: var(--font-size--xs);
   }
 

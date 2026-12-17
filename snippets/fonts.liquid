@@ -15,11 +15,15 @@
   preloaded directly from layout/theme.liquid. Preloading the Shopify-selected
   font would download an unused file.
 {%- endcomment -%}
-{%- unless settings.type_accent_font.system? -%}
+{%- liquid
+  assign body_font_url = settings.type_body_font | font_url
+  assign accent_font_url = settings.type_accent_font | font_url
+-%}
+{%- unless settings.type_accent_font.system? or accent_font_url == body_font_url -%}
   <link
     rel="preload"
     as="font"
-    href="{{ settings.type_accent_font | font_url }}"
+    href="{{ accent_font_url }}"
     type="font/woff2"
     crossorigin
     fetchpriority="low"

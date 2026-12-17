@@ -84,7 +84,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-family: var(--font-body--family, var(--font-body));
+  font-family: var(--font-body--family);
   line-height: 1;
 }
 
@@ -153,7 +153,7 @@
 
 .dlh-exp-card__body .dlh-exp-card__eyebrow {
   margin: 0;
-  font-family: var(--font-body--family, var(--font-body));
+  font-family: var(--font-body--family);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -163,7 +163,7 @@
 
 .dlh-exp-card__body .dlh-exp-card__title {
   margin: 10px 0 8px;
-  font-family: var(--font-heading--family, var(--font-heading));
+  font-family: var(--font-heading--family);
   font-style: italic;
   font-weight: 600;
   color: var(--brand-navy, #0a1c3a);
@@ -267,7 +267,7 @@
   border-radius: 10px;
   background: var(--brand-red, #b11c3d);
   color: var(--brand-cream, #fcfaf7);
-  font-family: var(--font-body--family, var(--font-body));
+  font-family: var(--font-body--family);
   line-height: 1.25;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
   transition:

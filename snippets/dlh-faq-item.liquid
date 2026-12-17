@@ -14,6 +14,9 @@
 <div
   class="dlh-faq__item"
   data-dlh-faq-item
+  itemscope
+  itemprop="mainEntity"
+  itemtype="https://schema.org/Question"
   {% if id != blank %}
     id="{{ id | escape }}"
   {% endif %}
@@ -25,7 +28,7 @@
     aria-expanded="{% if open %}true{% else %}false{% endif %}"
     data-dlh-faq-trigger
   >
-    <span>{{ question | escape }}</span>
+    <span itemprop="name">{{ question | escape }}</span>
     <span class="dlh-faq__icon" aria-hidden="true">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <line x1="7" y1="1" x2="7" y2="13"/>
@@ -33,7 +36,13 @@
       </svg>
     </span>
   </button>
-  <div class="dlh-faq__answer{% if open %} dlh-faq__answer--open{% endif %}" data-dlh-faq-answer>
-    <p class="dlh-faq__answer-text">{{ answer | escape }}</p>
+  <div
+    class="dlh-faq__answer{% if open %} dlh-faq__answer--open{% endif %}"
+    data-dlh-faq-answer
+    itemscope
+    itemprop="acceptedAnswer"
+    itemtype="https://schema.org/Answer"
+  >
+    <p class="dlh-faq__answer-text" itemprop="text">{{ answer | escape }}</p>
   </div>
 </div>
