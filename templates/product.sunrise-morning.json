@@ -3,6 +3,26 @@
     "main": {
       "type": "dlh-pdp-safari",
       "blocks": {
+        "photo_drive": {
+          "type": "photo",
+          "settings": { "image_asset": "dlh-morning-cruiser.webp", "title": "A 4×4 descending a dune in the morning light", "layout": "panorama", "banner": true }
+        },
+        "photo_ridge": {
+          "type": "photo",
+          "settings": { "image_asset": "dlh-morning-ridge.webp", "title": "A guest standing on the crest of a red dune", "layout": "portrait", "banner": false }
+        },
+        "photo_couple": {
+          "type": "photo",
+          "settings": { "image_asset": "dlh-morning-couple.webp", "title": "Two guests watching the sun rise over the desert", "layout": "portrait", "banner": false }
+        },
+        "photo_sunrise": {
+          "type": "photo",
+          "settings": { "image_asset": "dlh-morning-dawn.webp", "title": "A woman walking along a dune ridge at sunrise", "layout": "portrait", "banner": false }
+        },
+        "photo_camels": {
+          "type": "photo",
+          "settings": { "image_asset": "dlh-morning-camels.webp", "title": "A guide with a line of camels in the early morning light", "layout": "panorama", "banner": true }
+        },
         "departure": {
           "type": "fact",
           "settings": { "icon": "clock", "label": "04:00 – 09:00", "detail": "Hourly pickups, Dubai time" }
@@ -36,7 +56,10 @@
           "settings": { "text": "Dubai transfers included" }
         }
       },
-      "block_order": ["departure", "transfer", "dunes", "group", "licensed", "team", "payment", "pickup"],
+      "block_order": [
+        "photo_drive", "photo_ridge", "photo_couple", "photo_sunrise", "photo_camels",
+        "departure", "transfer", "dunes", "group", "licensed", "team", "payment", "pickup"
+      ],
       "settings": {
         "category_text": "Dubai · Red Dunes",
         "badge_text": "",
@@ -125,9 +148,9 @@
         "desc_heading": "First light",
         "desc_heading_accent": "or a later start?",
         "description": "<p>For sunrise photos, allow time to get from your hotel to the desert before the sun clears the horizon. Our team can help you choose a pickup for your date and address.</p><p>Later in the morning, the sand turns a deeper red and the tracks left by the 4×4 stand out against the slopes. You’ll have the same time on the dunes, with a little longer to sleep in.</p>",
-        "desc_image_1": "shopify://shop_images/sunrise.jpg",
+        "desc_image_1_asset": "dlh-morning-couple.webp",
         "desc_image_1_label": "Sunrise",
-        "desc_image_2": "shopify://shop_images/dubai-safari.jpg",
+        "desc_image_2_asset": "dlh-morning-ridge.webp",
         "desc_image_2_label": "Morning"
       }
     },

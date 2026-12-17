@@ -53,7 +53,8 @@
         "slide_nJtNqA": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/sunrise.jpg",
+            "image_asset": "dlh-safari-convoy.webp",
+            "image_alt": "A convoy of 4×4s crossing the sunlit dunes outside Dubai",
             "badge": "DESERT ADVENTURE",
             "heading_line_1": "Sunrise/Morning Desert Safari",
             "heading_accent": "",
@@ -65,7 +66,8 @@
         "slide_XRRhzM": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/camp.png",
+            "image_asset": "dlh-safari-camp-dusk.webp",
+            "image_alt": "The open-air dining area and illuminated stage at the desert camp at dusk",
             "badge": "CURATED FOR YOU",
             "heading_line_1": "Luxury in the",
             "heading_accent": "Heart of the Dunes",
@@ -187,8 +189,8 @@
             "title": "The dunes",
             "detail": "30 minutes of 4x4 dune bashing across the Red Dunes, then sandboarding.",
             "tone": "gold",
-            "image_asset": "dlh-safari-sunset.webp",
-            "image_alt": "4x4 safari vehicles crossing golden dunes at sunset"
+            "image_asset": "dlh-safari-dunes.webp",
+            "image_alt": "A Land Cruiser kicking up sand as it turns across a dune",
           }
         },
         "camp": {
@@ -220,8 +222,8 @@
             "title": "The show",
             "detail": "Tanoura, belly dance and a fire show in the open-air arena.",
             "tone": "night",
-            "image_asset": "dlh-safari-starlight.webp",
-            "image_alt": "Fire show at the desert camp under the Milky Way"
+            "image_asset": "dlh-safari-fire.webp",
+            "image_alt": "A fire performer breathing a plume of flame into the night sky at the camp"
           }
         }
       },
@@ -357,6 +359,7 @@
         "heading_accent": "adventure",
         "subheading": "",
         "collection": "all",
+        "first_products": ["dune-buggy", "desert-safari", "sunrise-morning-desert-safari"],
         "max_products": 12,
         "max_width": 1440,
         "show_rating": true,

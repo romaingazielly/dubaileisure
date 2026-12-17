@@ -12,6 +12,7 @@
     <button
       type="button"
       class="dlh-hero__dot"
+      id="{{ id_prefix }}-tab-{{ index }}"
       role="tab"
       aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
       aria-controls="{{ id_prefix }}-{{ index }}"

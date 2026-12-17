@@ -1,0 +1,11 @@
+{%- doc -%}
+  Operator thumbnails shared by experience cards and search suggestions.
+  An empty result keeps the product's Shopify image.
+  @param {string} handle - Product handle
+{%- enddoc -%}
+{%- case handle -%}
+  {%- when 'desert-safari' -%}dlh-evening-cruiser.webp
+  {%- when 'sunrise-morning-desert-safari', 'sunrise-desert-safari' -%}dlh-morning-cruiser.webp
+  {%- when 'flying-dress-photoshoot' -%}dlh-flying-dress.webp
+  {%- when 'hot-air-balloon-dubai' -%}dlh-balloon-sunrise.webp
+{%- endcase -%}

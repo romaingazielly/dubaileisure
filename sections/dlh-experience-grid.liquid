@@ -12,6 +12,15 @@
   for handle in retired
     assign experiences = experiences | reject: 'handle', handle
   endfor
+  if section.settings.first_products != blank
+    assign first_products = '' | split: ','
+    for pick in section.settings.first_products
+      assign match = experiences | where: 'id', pick.id
+      assign first_products = first_products | concat: match
+      assign experiences = experiences | reject: 'id', pick.id
+    endfor
+    assign experiences = first_products | concat: experiences
+  endif
 -%}
 
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
@@ -106,6 +115,13 @@
       "type": "collection",
       "id": "collection",
       "label": "Collection"
+    },
+    {
+      "type": "product_list",
+      "id": "first_products",
+      "label": "Show first",
+      "info": "These experiences lead the row in the order selected, if present in this collection.",
+      "limit": 12
     },
     {
       "type": "range",

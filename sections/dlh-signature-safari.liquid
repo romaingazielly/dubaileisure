@@ -104,15 +104,7 @@
                       alt: alt_text
                   }}
                 {%- elsif photo_asset != blank -%}
-                  <img
-                    class="dlh-ss__img"
-                    src="{{ photo_asset | asset_url }}"
-                    alt="{{ alt_text | escape }}"
-                    width="1000"
-                    height="1241"
-                    loading="{{ loading }}"
-                    decoding="async"
-                  >
+                  {% render 'dlh-asset-image', file: photo_asset, alt: alt_text, class: 'dlh-ss__img', sizes: '(min-width: 990px) max(46vw, 840px), max(100vw, 680px)' %}
                 {%- endif -%}
                 <figcaption class="dlh-ss__caption">
                   <span class="dlh-ss__count">
@@ -281,10 +273,10 @@
       "name": "Signature safari",
       "category": "t:categories.storytelling",
       "blocks": [
-        { "type": "scene", "settings": { "label": "Golden hour", "title": "The dunes", "detail": "30 minutes of 4x4 dune bashing across the Red Dunes, then sandboarding.", "tone": "gold", "image_asset": "dlh-safari-sunset.webp" } },
+        { "type": "scene", "settings": { "label": "Golden hour", "title": "The dunes", "detail": "30 minutes of 4x4 dune bashing across the Red Dunes, then sandboarding.", "tone": "gold", "image_asset": "dlh-safari-dunes.webp" } },
         { "type": "scene", "settings": { "label": "Sunset", "title": "The camp", "detail": "Arabic coffee, fresh luqaimat and a short camel ride as the sky turns pink.", "tone": "dusk", "image_asset": "dlh-camp-evening.webp" } },
         { "type": "scene", "settings": { "label": "Nightfall", "title": "The feast", "detail": "BBQ buffet dinner with halal, vegetarian and vegan options.", "tone": "twilight", "image_asset": "dlh-camp-bbq.webp" } },
-        { "type": "scene", "settings": { "label": "Under the stars", "title": "The show", "detail": "Tanoura, belly dance and a fire show in the open-air arena.", "tone": "night", "image_asset": "dlh-safari-starlight.webp" } }
+        { "type": "scene", "settings": { "label": "Under the stars", "title": "The show", "detail": "Tanoura, belly dance and a fire show in the open-air arena.", "tone": "night", "image_asset": "dlh-safari-fire.webp" } }
       ]
     }
   ]

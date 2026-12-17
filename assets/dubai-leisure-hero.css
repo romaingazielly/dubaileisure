@@ -127,6 +127,32 @@
   pointer-events: none;
 }
 
+/* The convoy has a bright sky behind the white header. The camp has lights
+   behind the copy. Shade those areas while keeping the dunes in full colour. */
+.dlh-hero__slide--safari .dlh-hero__scrim {
+  background:
+    linear-gradient(to bottom, rgb(6 14 34 / 0.6), transparent 26%),
+    linear-gradient(90deg, rgb(6 14 34 / 0.79), rgb(6 14 34 / 0.51) 36%, rgb(6 14 34 / 0.08) 80%);
+}
+
+.dlh-hero__slide--safari .dlh-hero__title {
+  max-width: 10em;
+}
+
+.dlh-hero__slide--safari .dlh-hero__title-accent {
+  color: var(--brand-gold, #f6c56f);
+}
+
+.dlh-hero__slide--safari .dlh-hero__text {
+  max-width: 28rem;
+}
+
+@media screen and (max-width: 749px) {
+  .dlh-hero__slide--safari .dlh-hero__scrim {
+    background: linear-gradient(180deg, rgb(6 14 34 / 0.64), rgb(6 14 34 / 0.42) 23%, rgb(6 14 34 / 0.74) 80%, rgb(6 14 34 / 0.56));
+  }
+}
+
 /* Outer shell: caps copy + CTA at max width; image stays full-bleed behind. */
 .dlh-hero__inner {
   position: relative;

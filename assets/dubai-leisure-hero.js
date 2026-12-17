@@ -193,6 +193,20 @@ class DlhHeroCarousel extends HTMLElement {
 
     this.#dots.forEach((dot, index) => {
       dot?.addEventListener('click', () => this.#goTo(index));
+      dot?.addEventListener('keydown', (event) => {
+        const count = this.#dots.length;
+        let next;
+        switch (event.key) {
+          case 'ArrowRight': next = (index + 1) % count; break;
+          case 'ArrowLeft': next = (index + count - 1) % count; break;
+          case 'Home': next = 0; break;
+          case 'End': next = count - 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        this.#goTo(next);
+        this.#dots[next]?.focus({ preventScroll: true });
+      });
     });
 
     this.#onScroll = () => {

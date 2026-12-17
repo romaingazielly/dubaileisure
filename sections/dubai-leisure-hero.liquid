@@ -46,15 +46,18 @@
             {% if block.type == 'slide' %}
               {% assign dlh_slide_i = dlh_slide_i | plus: 1 %}
               <div
-                class="dlh-hero__slide"
+                class="dlh-hero__slide{% if block.settings.image == blank and block.settings.image_asset != blank %} dlh-hero__slide--safari{% endif %}"
                 {% if dlh_slide_i == 1 %}
                   data-dlh-prime
                 {% endif %}
                 id="dlh-slide-{{ section.id }}-{{ dlh_slide_i }}"
+                {% if slide_count > 1 %}
+                  role="tabpanel" aria-labelledby="dlh-slide-{{ section.id }}-tab-{{ dlh_slide_i }}"
+                {% endif %}
                 {{ block.shopify_attributes }}
               >
                 <div class="dlh-hero__media">
-                  {% if block.settings.image != blank %}
+                  {% if block.settings.image != blank or block.settings.image_asset != blank %}
                     {% liquid
                       comment
                         First slide of the first section = LCP element: eager, preloaded, high fetch priority.
@@ -74,19 +77,24 @@
                       endif
                       assign dlh_alt = block.settings.image.alt | default: block.settings.heading_line_1
                     %}
-                    {{
-                      block.settings.image
-                      | image_url: width: 2880
-                      | image_tag:
-                        loading: dlh_loading,
-                        decoding: dlh_decoding,
-                        preload: dlh_preload,
-                        fetchpriority: dlh_fetch,
-                        widths: '375, 550, 750, 900, 1100, 1200, 1500, 2000, 2880',
-                        sizes: '100vw',
-                        class: 'dlh-hero__img',
-                        alt: dlh_alt
-                    }}
+                    {% if block.settings.image != blank %}
+                      {{
+                        block.settings.image
+                        | image_url: width: 2880
+                        | image_tag:
+                          loading: dlh_loading,
+                          decoding: dlh_decoding,
+                          preload: dlh_preload,
+                          fetchpriority: dlh_fetch,
+                          widths: '375, 550, 750, 900, 1100, 1200, 1500, 2000, 2880',
+                          sizes: '100vw',
+                          class: 'dlh-hero__img',
+                          alt: dlh_alt
+                      }}
+                    {% else %}
+                      {% assign dlh_alt = block.settings.image_alt | default: dlh_alt %}
+                      {% render 'dlh-asset-image', file: block.settings.image_asset, alt: dlh_alt, class: 'dlh-hero__img', sizes: '(max-width: 960px) 960px, 100vw', eager: dlh_preload %}
+                    {% endif %}
                   {% else %}
                     {{ 'hero-apparel-1' | placeholder_svg_tag: 'dlh-hero__img dlh-hero__img--placeholder' }}
                   {% endif %}
@@ -235,6 +243,17 @@
           "type": "image_picker",
           "id": "image",
           "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_asset",
+          "label": "Photo du thème",
+          "info": "Nom du fichier dans les ressources du thème. Une image choisie ci-dessus a la priorité."
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Texte alternatif de la photo du thème"
         },
         {
           "type": "text",
