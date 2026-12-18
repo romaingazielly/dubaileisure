@@ -407,7 +407,9 @@ class DlhHeroCarousel extends HTMLElement {
     const slide = this.#infinite ? this.#slides[index + 1] : this.#slides[index];
     if (!slide) return;
     this.#programmaticTarget = index;
-    const behavior = dlhPrefersReducedMotion() ? 'auto' : 'smooth';
+    // Jump directly to distant dots instead of flashing through a long gallery.
+    const distant = Math.abs(index - this.#activeDotIndex) > 2;
+    const behavior = distant || dlhPrefersReducedMotion() ? 'instant' : 'smooth';
     track.scrollTo({ left: slide.offsetLeft, behavior });
     this.#setActiveDot(index);
   }

@@ -139,7 +139,7 @@
                 assign backdrop = blank
                 assign banner_sizes = '(max-width: 800px) 800px, 100vw'
                 if dlh_photos != blank and media.banner == false
-                  assign banner_sizes = '(min-width: 700px) 540px, 100vw'
+                  assign banner_sizes = '(min-width: 720px) 720px, 100vw'
                   if media.image != blank
                     assign backdrop = media.image | image_url: width: 80
                   else
@@ -148,7 +148,7 @@
                 endif
               -%}
               <div
-                class="dlh-hero__media{% if backdrop != blank %} dlh-ps__media--fit{% endif %}"
+                class="dlh-hero__media{% if backdrop != blank %} dlh-ps__media--fit{% if media.layout == 'portrait' %} dlh-ps__media--portrait{% endif %}{% endif %}"
                 {% if backdrop != blank %}style="--dlh-backdrop: url('{{ backdrop | escape }}')"{% endif %}
               >
                 {%- if dlh_photos != blank and media.image == blank -%}

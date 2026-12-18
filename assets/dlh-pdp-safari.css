@@ -24,35 +24,49 @@
   background: linear-gradient(135deg, #8a5a2e, #3d1f0f);
 }
 
-/* Keep portraits intact and small originals close to their native size. */
+/* Keep smaller photos clear of the booking card and blend their edges into the banner. */
 .dlh-ps__media--fit {
-  display: grid;
-  place-items: center;
   overflow: hidden;
 }
 
 .dlh-ps__media--fit::before {
   content: '';
   position: absolute;
-  inset: -32px;
+  inset: -60px;
   background: var(--dlh-backdrop) center / cover;
-  filter: blur(24px);
+  filter: blur(44px) brightness(0.78);
 }
 
 .dlh-ps__media--fit .dlh-hero__img {
-  position: relative;
-  object-fit: contain;
-  max-width: 540px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 720px);
+  object-position: 50% 20%;
+}
+
+.dlh-ps__media--portrait .dlh-hero__img {
+  width: min(100%, 600px);
+  object-position: 50% 10%;
+}
+
+@media (min-width: 721px) {
+  .dlh-ps__media--fit .dlh-hero__img {
+    mask-image: linear-gradient(90deg, transparent, black 18% 82%, transparent);
+  }
 }
 
 @media (min-width: 1101px) {
-  .dlh-ps__media--fit {
-    padding: var(--header-height, 72px) calc(max(0px, (100% - 1440px) / 2) + var(--dlh-content-rail-pad, 0px)) 184px 0;
-    justify-items: end;
-  }
-
   .dlh-ps__media--fit .dlh-hero__img {
-    width: 440px;
+    left: min(67%, calc(50% + 282px));
+  }
+}
+
+@media (max-width: 560px) {
+  .dlh-ps__media--fit:not(.dlh-ps__media--portrait) .dlh-hero__img {
+    height: 65%;
+    mask-image: linear-gradient(black 65%, transparent);
   }
 }
 
@@ -171,6 +185,11 @@
   max-width: 100%;
 }
 
+/* A pointer or keyboard focus pauses the progress fill, sometimes at zero. */
+.dlh-hero-carousel--autoplay-paused .dlh-ps__photo-tools [aria-selected='true'] .dlh-hero__dot-track {
+  background: #fff;
+}
+
 @media (min-width: 1101px) {
   .dlh-ps__photo-tools--many {
     padding-right: calc(var(--dlh-content-rail-pad, 0px) + 464px);
@@ -186,7 +205,8 @@
   }
 
   .dlh-ps__photo-tools--many .dlh-hero__dots {
-    width: 100%;
+    align-self: center;
+    width: min(100vw - 8px, 100% + 32px);
   }
 
   .dlh-ps__photo-tools--many .dlh-hero__dot {
