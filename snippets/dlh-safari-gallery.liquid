@@ -1,22 +1,83 @@
 {%- doc -%}
-  The complete safari gallery opens over the banner without leaving the booking.
+  The mosaic and the carousel open the same album without leaving the booking.
   @param {block[]} photos - Gallery blocks in the order set in the theme editor
   @param {string} title - Experience name
   @param {string} section_id - Unique suffix for the dialog and heading
   @param {string} label - Localised label for photos
   @param {string} singular - Localised label for one photo
+  @param {boolean} [mosaic] - Show five featured photos beside the booking form
 {%- enddoc -%}
 <script src="{{ 'dlh-safari-gallery.js' | asset_url }}" type="module" fetchpriority="low"></script>
-<dlh-safari-gallery class="dlh-ps__gallery">
+<dlh-safari-gallery
+  class="dlh-ps__gallery{% if mosaic %} dlh-ps__mosaic{% endif %}"
+  {% if mosaic %}role="group" aria-label="{{ label | escape }}"{% endif %}
+>
+  {%- if mosaic -%}
+    {%- liquid
+      assign featured = photos | map: 'settings' | where: 'banner', true
+      assign remaining = 5 | minus: featured.size
+      assign shown = 0
+    -%}
+    {%- for block in photos -%}
+      {%- liquid
+        unless block.settings.banner
+          if remaining <= 0
+            continue
+          endif
+          assign remaining = remaining | minus: 1
+        endunless
+        assign photo = block.settings.image
+        assign alt = photo.alt | default: block.settings.title | default: title
+        assign shown = shown | plus: 1
+        assign eager = false
+        assign loading = 'lazy'
+        assign sizes = '(min-width: 1520px) 230px, (min-width: 1101px) calc(25vw - 150px), 24vw'
+        if shown == 1
+          assign eager = true
+          assign loading = 'eager'
+          assign sizes = '(min-width: 1520px) 464px, (min-width: 1101px) calc(50vw - 300px), (min-width: 600px) 48vw, 100vw'
+        endif
+      -%}
+      <button
+        type="button"
+        class="dlh-ps__preview"
+        on:click="/openGallery/{{ forloop.index0 }}"
+        aria-haspopup="dialog"
+        aria-controls="SafariGallery-{{ section_id }}"
+        aria-label="{{ 'actions.open_image_in_full_screen' | t | escape }} — {{ alt | escape }}"
+      >
+        {%- if photo != blank -%}
+          {{
+            photo | image_url: width: 1600 | image_tag:
+              widths: '160, 240, 320, 480, 720, 960, 1280, 1600',
+              sizes: sizes, loading: loading, preload: eager, class: 'dlh-ps__preview-img', alt: alt
+          }}
+        {%- else -%}
+          {% render 'dlh-asset-image', file: block.settings.image_asset, alt: alt, class: 'dlh-ps__preview-img', sizes: sizes, eager: eager %}
+        {%- endif -%}
+      </button>
+      {%- if shown == 5 %}{% break %}{% endif -%}
+    {%- endfor -%}
+  {%- endif -%}
   <button
     class="dlh-ps__photos"
     type="button"
-    on:click="/showDialog"
+    on:click="/openGallery"
     aria-haspopup="dialog"
     aria-controls="SafariGallery-{{ section_id }}"
   >
-    <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-camera"/></svg>
-    {{ photos.size }} {% if photos.size == 1 %}{{ singular | downcase | escape }}{% else %}{{ label | downcase | escape }}{% endif %}
+    {%- if mosaic -%}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <rect x="6" y="3" width="15" height="15" rx="2"/>
+        <circle cx="11" cy="8" r="1.5"/>
+        <path d="m8 18 7-8 6 6M3 6v13a2 2 0 0 0 2 2h13"/>
+      </svg>
+      {{ 'actions.view_all' | t | escape }}
+      <span class="visually-hidden">({{ photos.size }} {{ label | downcase | escape }})</span>
+    {%- else -%}
+      <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-camera"/></svg>
+      {{ photos.size }} {% if photos.size == 1 %}{{ singular | downcase | escape }}{% else %}{{ label | downcase | escape }}{% endif %}
+    {%- endif -%}
   </button>
   <dialog
     ref="dialog"

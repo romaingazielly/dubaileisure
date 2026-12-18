@@ -1,20 +1,41 @@
-import { DialogComponent } from '@theme/dialog';
+import { DialogComponent, DialogOpenEvent } from '@theme/dialog';
 
 /** Show the uncropped photo in the same dialog, keeping the visitor's place in the grid. */
 class DlhSafariGallery extends DialogComponent {
   #index = 0;
   #scrollTop = 0;
+  #fromPreview = false;
+  /** @type {Touch | null} */
+  #touch = null;
 
   connectedCallback() {
     super.connectedCallback();
     this.refs.dialog.addEventListener('keydown', this.#onKey);
     this.refs.dialog.addEventListener('close', this.#reset);
+    if (this.classList.contains('dlh-ps__mosaic')) {
+      this.refs.frame.addEventListener('touchstart', this.#startSwipe, { passive: true });
+      this.refs.frame.addEventListener('touchend', this.#endSwipe, { passive: true });
+    }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.refs.dialog.removeEventListener('keydown', this.#onKey);
     this.refs.dialog.removeEventListener('close', this.#reset);
+    this.refs.frame.removeEventListener('touchstart', this.#startSwipe);
+    this.refs.frame.removeEventListener('touchend', this.#endSwipe);
+  }
+
+  /** @param {number | Event} index Album position from a preview, or the click on View all. */
+  openGallery(index) {
+    this.addEventListener(DialogOpenEvent.eventName, () => {
+      this.refs.dialog.scrollTop = 0;
+      if (typeof index === 'number') {
+        this.#fromPreview = true;
+        this.showPhoto(index);
+      }
+    }, { once: true });
+    this.showDialog();
   }
 
   /** @param {number} index */
@@ -55,15 +76,34 @@ class DlhSafariGallery extends DialogComponent {
 
   #reset = () => {
     const { viewer, back, grid, frame } = this.refs;
+    this.#fromPreview = false;
+    this.#touch = null;
     viewer.hidden = back.hidden = true;
     grid.hidden = false;
     frame.replaceChildren();
   };
 
+  /** @param {TouchEvent} event */
+  #startSwipe = (event) => {
+    this.#touch = event.touches.length === 1 ? event.touches[0] : null;
+  };
+
+  /** @param {TouchEvent} event */
+  #endSwipe = (event) => {
+    if (!this.#touch) return;
+    const dx = event.changedTouches[0].clientX - this.#touch.clientX;
+    const dy = event.changedTouches[0].clientY - this.#touch.clientY;
+    this.#touch = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (dx < 0) this.next();
+    else this.previous();
+  };
+
   /** @param {KeyboardEvent} event */
   #onKey = (event) => {
     if (this.refs.viewer.hidden) return;
-    if (event.key === 'Escape') this.showGrid();
+    // Escape returns to the grid only when it was the starting point.
+    if (event.key === 'Escape' && !this.#fromPreview) this.showGrid();
     else if (event.key === 'ArrowLeft') this.previous();
     else if (event.key === 'ArrowRight') this.next();
     else return;

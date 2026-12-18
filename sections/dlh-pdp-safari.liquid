@@ -1,9 +1,3 @@
-{{ 'dlh-pdp-vehicle.css' | asset_url | stylesheet_tag }}
-{{ 'dlh-calendar.css' | asset_url | stylesheet_tag }}
-{{ 'dubai-leisure-hero.css' | asset_url | stylesheet_tag }}
-{{ 'dlh-pdp-safari.css' | asset_url | stylesheet_tag }}
-{% render 'dlh-pdp-icons' %}
-
 {%- liquid
   comment
     A flat-rate 4x4 is a vehicle, not a participant. Keep it out of the guest
@@ -27,8 +21,8 @@
   assign dlh_lead_variant = dlh_variants | first
   assign dlh_default_total = dlh_lead_variant.price | times: section.settings.default_guests
   comment
-    Slides, dots and gallery share one ordered list. The banner setting only
-    changes the crop. Without gallery photos, keep the product media.
+    The album and its previews share the editor's photo order. Keep the
+    carousel for short albums and the product media fallback.
   endcomment
   assign dlh_photos = section.blocks | where: 'type', 'photo'
   for photo in dlh_photos
@@ -38,6 +32,10 @@
   endfor
   if dlh_photos != blank
     assign dlh_media = dlh_photos | map: 'settings'
+  endif
+  assign dlh_mosaic = false
+  if dlh_photos.size >= 5
+    assign dlh_mosaic = true
   endif
   assign dlh_media_count = dlh_media.size
   assign dlh_photos_label = 'sections.dlh-pdp-safari.photos' | t
@@ -108,14 +106,25 @@
   endif
   assign dlh_private_total = dlh_private_variant.price | times: dlh_private_units
   assign dlh_fact_blocks = section.blocks | where: 'type', 'fact'
+
+  if dlh_photos != blank
+    capture dlh_gallery
+      render 'dlh-safari-gallery', photos: dlh_photos, title: dlh_title, section_id: section.id, label: dlh_photos_label, singular: dlh_photo_label, mosaic: dlh_mosaic
+    endcapture
+  endif
 -%}
 
+{{ 'dlh-pdp-vehicle.css' | asset_url | stylesheet_tag }}
+{{ 'dlh-calendar.css' | asset_url | stylesheet_tag }}
+{%- unless dlh_mosaic -%}
+  {{ 'dubai-leisure-hero.css' | asset_url | stylesheet_tag }}
+{%- endunless -%}
+{{ 'dlh-pdp-safari.css' | asset_url | stylesheet_tag }}
+{% render 'dlh-pdp-icons' %}
 <script type="application/ld+json">{{ product | structured_data }}</script>
-<div class="dlh-ps{% if dlh_morning %} dlh-ps--morning{% endif %}" data-section-id="{{ section.id }}">
-  {%- comment -%}
-    One photo: a still image. Several: the home page carousel (dlh-hero-carousel), with its dots and autoplay.
-  {%- endcomment -%}
-  <header class="dlh-ps__hero{% if dlh_media_count > 1 %} dlh-ps__hero--slides{% endif %}">
+<div class="dlh-ps{% if dlh_morning %} dlh-ps--morning{% endif %}{% if dlh_mosaic %} dlh-ps--mosaic{% endif %}" data-section-id="{{ section.id }}">
+  <header class="dlh-ps__hero{% if dlh_media_count > 1 and dlh_mosaic == false %} dlh-ps__hero--slides{% endif %}">
+    {%- unless dlh_mosaic -%}
     <dlh-hero-carousel
       class="dlh-hero"
       {% if dlh_media_count > 1 %}
@@ -201,7 +210,7 @@
         {%- endcapture -%}
         {%- if dlh_photos != blank -%}
           <div class="dlh-ps__photo-tools{% if dlh_media_count > 7 %} dlh-ps__photo-tools--many{% endif %}">
-            {% render 'dlh-safari-gallery', photos: dlh_photos, title: dlh_title, section_id: section.id, label: dlh_photos_label, singular: dlh_photo_label %}
+            {{ dlh_gallery }}
             {{ dlh_dots }}
           </div>
         {%- else -%}
@@ -209,8 +218,9 @@
         {%- endif -%}
       </div>
     </dlh-hero-carousel>
+    {%- endunless -%}
 
-    <div class="dlh-ps__hero-inner">
+    <div class="{% if dlh_mosaic %}dlh-ps__heading{% else %}dlh-ps__hero-inner{% endif %}">
       <div class="dlh-ps__hero-text">
         <p class="dlh-ps__eyebrow">
           {%- if section.settings.badge_text != blank -%}
@@ -243,6 +253,9 @@
 
   <div class="dlh-ps__body">
     <div class="dlh-ps__info">
+      {%- if dlh_mosaic -%}
+        {{ dlh_gallery }}
+      {%- endif -%}
       {%- if dlh_summary != blank -%}
         <p class="dlh-ps__summary">{{ dlh_summary }}</p>
       {%- endif -%}
@@ -600,7 +613,7 @@
   </div>
 </div>
 
-{%- if dlh_media_count > 1 -%}
+{%- if dlh_media_count > 1 and dlh_mosaic == false -%}
   <script src="{{ 'dubai-leisure-hero.js' | asset_url }}" type="module" fetchpriority="low"></script>
 {%- endif -%}
 <script src="{{ 'dlh-calendar.js' | asset_url }}" defer="defer"></script>
@@ -667,7 +680,7 @@
         { "type": "image_picker", "id": "image", "label": "Photo" },
         { "type": "text", "id": "image_asset", "label": "Theme photo filename", "info": "Used if no photo is selected above." },
         { "type": "text", "id": "title", "label": "Photo description" },
-        { "type": "checkbox", "id": "banner", "label": "Fill the banner", "info": "All gallery photos appear in the carousel. Enable full-width cropping for high-resolution landscapes.", "default": false },
+        { "type": "checkbox", "id": "banner", "label": "Feature this photo", "info": "Choose five photos for the mosaic. In the carousel, featured photos fill the banner.", "default": false },
         {
           "type": "select",
           "id": "layout",

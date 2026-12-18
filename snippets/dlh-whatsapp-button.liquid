@@ -54,31 +54,40 @@
       const BARS = '.dlh-ps__bar, .sticky-add-to-cart__bar';
       const SHOWN = '.dlh-ps__bar:not([hidden]), .sticky-add-to-cart__bar[data-stuck="true"]';
       let frame = 0;
-      let controls;
+      let controls = [];
+      let observedLift;
       let overlap;
 
-      /* Keep the corner clear for the safari form and the cart's payment buttons.
+      /* Keep the corner clear for the safari photos, form and cart payment buttons.
          Watch only the button's footprint, including when the cart replaces its summary. */
-      function watchControls(own) {
-        const target = own.width ? document.querySelector('dlh-safari-booking, .cart-page__summary .cart__ctas') : null;
-        if (target === controls) return;
-        controls = target;
+      function watchControls(own, lift) {
+        const targets = own.width
+          ? [...document.querySelectorAll('.dlh-ps__mosaic, dlh-safari-booking, .cart-page__summary .cart__ctas')]
+          : [];
+        if (observedLift === lift && targets.length === controls.length && targets.every((el, i) => el === controls[i])) return;
+        controls = targets;
+        observedLift = lift;
         overlap?.disconnect();
         button.style.removeProperty('visibility');
-        if (!controls) return;
+        if (!controls.length) return;
 
-        const bottom = parseFloat(getComputedStyle(button).getPropertyValue('--dlh-wa-bottom')) || 0;
+        const offset = parseFloat(getComputedStyle(button).getPropertyValue('--dlh-wa-bottom')) || 0;
+        const bottom = Math.max(offset, lift + 12);
         const top = Math.max(0, window.innerHeight - bottom - own.height - 12);
-        overlap = new IntersectionObserver(([entry]) => {
-          button.style.visibility = entry.isIntersecting ? 'hidden' : '';
+        const covered = new Set();
+        overlap = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) covered.add(entry.target);
+            else covered.delete(entry.target);
+          }
+          button.style.visibility = covered.size ? 'hidden' : '';
         }, { rootMargin: `-${top}px ${own.right - window.innerWidth}px -${bottom}px -${own.left}px` });
-        overlap.observe(controls);
+        controls.forEach((el) => overlap.observe(el));
       }
 
       function update() {
         frame = 0;
         const own = button.getBoundingClientRect();
-        watchControls(own);
         let lift = 0;
 
         if (own.width > 0) {
@@ -93,6 +102,7 @@
         }
 
         button.style.setProperty('--dlh-wa-lift', lift + 'px');
+        watchControls(own, lift);
       }
 
       function schedule() {
@@ -106,7 +116,7 @@
         attributeFilter: ['hidden', 'data-stuck'],
       });
       window.addEventListener('resize', () => {
-        controls = undefined;
+        observedLift = undefined;
         schedule();
       });
       schedule();
