@@ -139,9 +139,12 @@
         "transfer": { "type": "included", "settings": { "text": "Pickup and drop-off in Dubai" } },
         "drive": { "type": "included", "settings": { "text": "30 minutes of 4×4 dune bashing" } },
         "photos": { "type": "included", "settings": { "text": "Photo stop in the Red Dunes" } },
-        "board": { "type": "included", "settings": { "text": "Sandboarding and a short camel ride" } }
+        "board": { "type": "included", "settings": { "text": "Sandboarding" } },
+        "camel": { "type": "included", "settings": { "text": "Short camel ride" } },
+        "falcon": { "type": "included", "settings": { "text": "Photo with a falcon" } },
+        "breakfast": { "type": "included", "settings": { "text": "Light breakfast and refreshments" } }
       },
-      "block_order": ["transfer", "drive", "photos", "board"],
+      "block_order": ["transfer", "drive", "photos", "board", "camel", "falcon", "breakfast"],
       "settings": {
         "desc_layout": "dusk",
         "desc_eyebrow": "Choosing your pickup",
