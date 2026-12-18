@@ -243,6 +243,7 @@
                       if i == 1
                         assign photo = section.settings.flagship_image_1
                         assign photo_asset = section.settings.flagship_image_1_asset
+                        assign photo_video = section.settings.flagship_video_1_asset
                         assign photo_label = section.settings.flagship_image_1_label
                         if photo == blank and photo_asset == blank
                           assign photo = block_product.featured_image
@@ -250,12 +251,16 @@
                       else
                         assign photo = section.settings.flagship_image_2
                         assign photo_asset = section.settings.flagship_image_2_asset
+                        assign photo_video = section.settings.flagship_video_2_asset
                         assign photo_label = section.settings.flagship_image_2_label
                       endif
                     -%}
-                    {%- if photo != blank or photo_asset != blank -%}
+                    {%- if photo != blank or photo_asset != blank or photo_video != blank -%}
                       <figure class="dlh-cx__feature-fig">
-                        {%- if photo != blank -%}
+                        {%- if photo_video != blank -%}
+                          {%- assign video_label = photo_label | default: exp_name -%}
+                          {% render 'dlh-lazy-video', file: photo_video, class: 'dlh-cx__feature-img', label: video_label %}
+                        {%- elsif photo != blank -%}
                           {%- assign photo_alt = photo.alt | default: photo_label | default: exp_name | escape -%}
                           {{ photo | image_url: width: 1000 | image_tag: class: 'dlh-cx__feature-img', loading: 'lazy', widths: '360, 540, 720, 1000', sizes: '(min-width: 990px) 28vw, 50vw', alt: photo_alt }}
                         {%- else -%}
@@ -609,6 +614,12 @@
     },
     {
       "type": "text",
+      "id": "flagship_video_1_asset",
+      "label": "Photo 1: video (theme asset)",
+      "info": "Muted looping clip shown instead of the photo, e.g. dlh-safari-dune-bashing.mp4. Its poster is the .webp of the same name."
+    },
+    {
+      "type": "text",
       "id": "flagship_image_1_label",
       "label": "Photo 1 label",
       "default": "Sunset"
@@ -624,6 +635,12 @@
       "label": "Photo 2 (theme asset file name)",
       "info": "Used when no photo 2 is selected.",
       "default": "dlh-safari-starlight.webp"
+    },
+    {
+      "type": "text",
+      "id": "flagship_video_2_asset",
+      "label": "Photo 2: video (theme asset)",
+      "info": "Muted looping clip shown instead of the photo, e.g. dlh-safari-camp-tour.mp4. Its poster is the .webp of the same name."
     },
     {
       "type": "text",

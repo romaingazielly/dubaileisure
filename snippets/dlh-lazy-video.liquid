@@ -1,0 +1,29 @@
+{%- comment -%}
+  Muted looping clip from the theme assets, used in place of a photo.
+  Nothing is downloaded until the clip comes close to the viewport (dlh-lazy-video.js); it plays while on
+  screen and pauses off screen. The poster is the .webp of the same name (the clip's first frame), so the
+  frame does not jump when playback starts.
+
+  Accepts:
+  - file: theme asset file name, e.g. dlh-safari-dune-bashing.mp4
+  - class: class of the video element (sized like the photo it replaces)
+  - label: accessible description
+  - width / height: intrinsic size (default 480 × 848, the clips are vertical)
+{%- endcomment -%}
+{%- assign poster = file | replace: '.mp4', '.webp' -%}
+<script src="{{ 'dlh-lazy-video.js' | asset_url }}" type="module"></script>
+<dlh-lazy-video style="display: contents">
+  <video
+    class="{{ class }}"
+    data-src="{{ file | asset_url }}"
+    poster="{{ poster | asset_url }}"
+    width="{{ width | default: 480 }}"
+    height="{{ height | default: 848 }}"
+    {% if label != blank %}aria-label="{{ label | escape }}"{% endif %}
+    muted
+    loop
+    playsinline
+    disablepictureinpicture
+    preload="none"
+  ></video>
+</dlh-lazy-video>

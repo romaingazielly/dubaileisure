@@ -110,18 +110,23 @@
               if i == 1
                 assign photo = section.settings.desc_image_1
                 assign photo_asset = section.settings.desc_image_1_asset
+                assign photo_video = section.settings.desc_video_1_asset
                 assign photo_label = section.settings.desc_image_1_label
                 assign photo_caption = section.settings.desc_image_1_caption
               else
                 assign photo = section.settings.desc_image_2
                 assign photo_asset = section.settings.desc_image_2_asset
+                assign photo_video = section.settings.desc_video_2_asset
                 assign photo_label = section.settings.desc_image_2_label
                 assign photo_caption = section.settings.desc_image_2_caption
               endif
             -%}
-            {%- if photo != blank or photo_asset != blank -%}
+            {%- if photo != blank or photo_asset != blank or photo_video != blank -%}
               <figure class="dlh-pe__dusk-fig dlh-pe__dusk-fig--{{ i }}">
-                {%- if photo != blank -%}
+                {%- if photo_video != blank -%}
+                  {%- capture video_label -%}{{ photo_label }}{% if photo_label != blank and photo_caption != blank %}: {% endif %}{{ photo_caption }}{%- endcapture -%}
+                  {% render 'dlh-lazy-video', file: photo_video, class: 'dlh-pe__dusk-img', label: video_label %}
+                {%- elsif photo != blank -%}
                   {%- assign photo_alt = photo.alt | default: photo_label | escape -%}
                   {{ photo | image_url: width: 1000 | image_tag: class: 'dlh-pe__dusk-img', loading: 'lazy', widths: '360, 540, 720, 1000', sizes: '(min-width: 901px) 24vw, 46vw', alt: photo_alt }}
                 {%- else -%}
@@ -267,6 +272,12 @@
     },
     {
       "type": "text",
+      "id": "desc_video_1_asset",
+      "label": "Photo 1: video (theme asset)",
+      "info": "Muted looping clip shown instead of the photo, e.g. dlh-safari-dune-bashing.mp4. Its poster is the .webp of the same name."
+    },
+    {
+      "type": "text",
       "id": "desc_image_1_label",
       "label": "Photo 1 label",
       "default": "Sunset"
@@ -286,6 +297,12 @@
       "id": "desc_image_2_asset",
       "label": "Photo 2: theme asset fallback",
       "info": "Used when no photo is selected. File name in the theme assets, e.g. dlh-safari-starlight.webp"
+    },
+    {
+      "type": "text",
+      "id": "desc_video_2_asset",
+      "label": "Photo 2: video (theme asset)",
+      "info": "Muted looping clip shown instead of the photo, e.g. dlh-safari-dune-bashing.mp4. Its poster is the .webp of the same name."
     },
     {
       "type": "text",
