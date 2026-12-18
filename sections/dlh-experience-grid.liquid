@@ -25,10 +25,11 @@
 
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
 <div
-  class="section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }} dlh-exp spacing-style"
+  class="section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }} dlh-exp dlh-exp--{{ section.settings.desktop_layout | default: 'grid' }} spacing-style"
   style="
     {% render 'spacing-style', settings: section.settings %}
     --dlh-exp-max-w: {{ section.settings.max_width }}px;
+    --dlh-exp-cols: {{ section.settings.columns_desktop | default: 4 }};
   "
 >
   <div class="dlh-exp__inner">
@@ -135,6 +136,28 @@
     {
       "type": "header",
       "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "label": "Desktop layout",
+      "info": "Mobile always shows a horizontal scroll.",
+      "options": [
+        { "value": "grid", "label": "Grid, all products visible" },
+        { "value": "carousel", "label": "Horizontal scroll" }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Products per row on desktop",
+      "info": "Extra products go to a new row. Tablets show 2 per row.",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "visible_if": "{{ section.settings.desktop_layout == 'grid' }}"
     },
     {
       "type": "range",

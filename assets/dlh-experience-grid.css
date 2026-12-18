@@ -102,7 +102,7 @@
   padding: 24px var(--dlh-content-rail-pad, 0px) 64px;
 }
 
-/* ── Scroll wrapper (horizontal carousel, all viewports) ── */
+/* ── Scroll wrapper (horizontal carousel: mobile always, desktop when layout = carousel) ── */
 /* Sibling of __inner; both are direct children of the section grid. We mirror
    __inner's max-width and padding so header and cards align. On small screens
    the wrap spans the full section grid (grid-column: 1 / -1) for edge-to-edge
@@ -155,6 +155,31 @@
 .dlh-exp__grid > .dlh-exp-card:is(:hover, :focus-within) {
   z-index: 1;
   transition-delay: 0s;
+}
+
+/* ── Grid layout (setting "Desktop layout: Grid"): every product visible, wraps to new rows.
+   Tablet 2 per row, desktop --dlh-exp-cols per row. Mobile keeps the carousel above. ── */
+
+@media (min-width: 750px) {
+  .dlh-exp--grid .dlh-exp__scroll-wrap {
+    overflow: visible;
+  }
+
+  .dlh-exp--grid .dlh-exp__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: auto;
+  }
+
+  .dlh-exp--grid .dlh-exp__grid > .dlh-exp-card {
+    width: auto;
+  }
+}
+
+@media (min-width: 990px) {
+  .dlh-exp--grid .dlh-exp__grid {
+    grid-template-columns: repeat(var(--dlh-exp-cols, 4), minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 749px) {
