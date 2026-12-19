@@ -349,9 +349,31 @@
   }
 }
 
+/* On mobile the badge moves from the heading onto the cover photo. */
+.dlh-ps__mosaic-badge {
+  display: none;
+}
+
 @media (max-width: 599px) {
   .dlh-ps__heading .dlh-ps__hero-text {
     row-gap: 8px;
+  }
+
+  .dlh-ps__mosaic-badge {
+    display: block;
+    grid-area: 1 / 1 / 2 / -1;
+    place-self: start end;
+    z-index: 1;
+    margin: 14px;
+    padding-inline: 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .dlh-ps__heading :is(.dlh-ps__eyebrow--badge, .dlh-ps__badge) {
+    display: none;
   }
 
   .dlh-ps__heading .dlh-ps__title {
@@ -369,21 +391,40 @@
     text-transform: uppercase;
   }
 
-  .dlh-ps--mosaic .dlh-ps__body {
-    padding-block-start: 20px;
+  /* The gallery opens the page at full screen width; the title, reviews and details follow.
+     The body and info wrappers step aside so the gallery can move above the heading. */
+  .dlh-ps--mosaic {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
 
-  /* Full screen width: the gallery steps out of the content gutter. */
+  .dlh-ps--mosaic :is(.dlh-ps__body, .dlh-ps__info) {
+    display: contents;
+  }
+
+  .dlh-ps--mosaic .dlh-ps__heading {
+    padding-block-start: 0;
+  }
+
+  .dlh-ps--mosaic :is(.dlh-ps__info > :not(.dlh-ps__mosaic), .dlh-ps__card) {
+    margin-inline: var(--dlh-content-rail-pad, 0px);
+  }
+
+  .dlh-ps--mosaic .dlh-ps__card {
+    margin-block: 8px 38px;
+  }
+
   .dlh-ps__mosaic {
+    order: -1;
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: minmax(0, 3.7fr) minmax(0, 1fr);
     aspect-ratio: 1.16;
-    margin-inline: calc(-1 * var(--dlh-content-rail-pad, 0px));
     border-radius: 0;
   }
 
   .dlh-ps__mosaic .dlh-ps__photos {
-    margin-inline-start: var(--dlh-content-rail-pad, 0px);
+    margin: 14px;
   }
 
   .dlh-ps__preview:first-child,

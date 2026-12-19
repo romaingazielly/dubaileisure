@@ -109,7 +109,7 @@
 
   if dlh_photos != blank
     capture dlh_gallery
-      render 'dlh-safari-gallery', photos: dlh_photos, title: dlh_title, section_id: section.id, label: dlh_photos_label, singular: dlh_photo_label, mosaic: dlh_mosaic
+      render 'dlh-safari-gallery', photos: dlh_photos, title: dlh_title, section_id: section.id, label: dlh_photos_label, singular: dlh_photo_label, mosaic: dlh_mosaic, badge: section.settings.badge_text
     endcapture
   endif
 -%}
@@ -222,12 +222,14 @@
 
     <div class="{% if dlh_mosaic %}dlh-ps__heading{% else %}dlh-ps__hero-inner{% endif %}">
       <div class="dlh-ps__hero-text">
-        <p class="dlh-ps__eyebrow">
-          {%- if section.settings.badge_text != blank -%}
-            <span class="dlh-ps__badge">{{ section.settings.badge_text }}</span>
-          {%- endif -%}
-          {% if dlh_translate and template.suffix == 'sunrise-morning' %}{{ 'sections.dlh-pdp-safari.location' | t }}{% else %}{{ section.settings.category_text }}{% endif %}
-        </p>
+        {%- if section.settings.badge_text != blank or section.settings.category_text != blank -%}
+          <p class="dlh-ps__eyebrow{% if section.settings.category_text == blank %} dlh-ps__eyebrow--badge{% endif %}">
+            {%- if section.settings.badge_text != blank -%}
+              <span class="dlh-ps__badge">{{ section.settings.badge_text }}</span>
+            {%- endif -%}
+            {{ section.settings.category_text }}
+          </p>
+        {%- endif -%}
         <h1 class="dlh-ps__title">
           {{ dlh_title | escape }}
           {%- if section.settings.title_accent != blank -%}
@@ -626,7 +628,7 @@
   "class": "dlh-section-pdp-safari",
   "settings": [
     { "type": "header", "content": "Product header" },
-    { "type": "text", "id": "category_text", "label": "Category eyebrow", "default": "Desert Safari · Dubai" },
+    { "type": "text", "id": "category_text", "label": "Category eyebrow", "default": "Desert Safari" },
     { "type": "text", "id": "title_accent", "label": "Title accent" },
     { "type": "text", "id": "badge_text", "label": "Image badge", "default": "Bestseller" },
     { "type": "text", "id": "rating", "label": "Rating score", "default": "4.9" },
@@ -803,7 +805,6 @@
       "shared_text": "Adult and child fares",
       "private_included_label": "Included",
       "title": "Sunrise/Morning Desert Safari",
-      "location": "Dubai · Red Dunes",
       "intro": "Leave before dawn for the first light on the dunes, or start a little later. Every departure includes a 4×4 drive, sandboarding and a short camel ride.",
       "fact_departure": "04:00 – 09:00",
       "fact_departure_detail": "Hourly pickups, Dubai time",
@@ -869,7 +870,6 @@
       "shared_text": "Tarifs adulte et enfant",
       "private_included_label": "Inclus",
       "title": "Safari au lever du soleil ou en matinée",
-      "location": "Dubaï · Dunes rouges",
       "intro": "Partez avant l’aube pour voir le soleil se lever sur les dunes, ou profitez d’un départ plus tardif. Au programme, une sortie en 4×4, du sandboard et une courte balade à dos de chameau.",
       "fact_departure": "04:00 – 09:00",
       "fact_departure_detail": "Toutes les heures, heure de Dubaï",
@@ -935,7 +935,6 @@
       "shared_text": "Tarifas de adulto y de niño",
       "private_included_label": "Incluido",
       "title": "Safari al amanecer o por la mañana",
-      "location": "Dubái · Dunas rojas",
       "intro": "Sal antes del amanecer para ver la primera luz sobre las dunas o empieza la mañana un poco más tarde. Todas las salidas incluyen un recorrido en 4×4, sandboarding y un breve paseo en camello.",
       "fact_departure": "04:00 – 09:00",
       "fact_departure_detail": "Cada hora, hora de Dubái",

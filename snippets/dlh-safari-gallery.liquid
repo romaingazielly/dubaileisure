@@ -6,6 +6,7 @@
   @param {string} label - Localised label for photos
   @param {string} singular - Localised label for one photo
   @param {boolean} [mosaic] - Show five featured photos beside the booking form
+  @param {string} [badge] - Label set on the cover photo of the mosaic on mobile
 {%- enddoc -%}
 <script src="{{ 'dlh-safari-gallery.js' | asset_url }}" type="module" fetchpriority="low"></script>
 <dlh-safari-gallery
@@ -58,6 +59,9 @@
       </button>
       {%- if shown == 5 %}{% break %}{% endif -%}
     {%- endfor -%}
+    {%- if badge != blank -%}
+      <span class="dlh-ps__badge dlh-ps__mosaic-badge">{{ badge }}</span>
+    {%- endif -%}
   {%- endif -%}
   <button
     class="dlh-ps__photos"
