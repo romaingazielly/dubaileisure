@@ -324,8 +324,25 @@
     padding-block: 40px 30px;
   }
 
+  /* A smaller photo and tighter gaps keep the label on one line down to 360px. */
   .dlh-ch__flagship {
+    gap: 12px;
     max-width: none;
+    padding-right: 14px;
+  }
+
+  .dlh-ch__flagship-img {
+    width: 56px;
+    height: 56px;
+  }
+
+  .dlh-ch__flagship-label {
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .dlh-ch__flagship-arrow {
+    margin-left: 0;
   }
 
   .dlh-ch__stats {

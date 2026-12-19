@@ -38,7 +38,33 @@
     {{ block.shopify_attributes }}
   >
     {%- if block.settings.show_image and photo != blank -%}
-      {{ photo | image_url: width: 144, height: 144, crop: 'center' | image_tag: class: 'dlh-ps__upsell-img', width: 56, height: 56, loading: 'lazy', alt: '' }}
+      {%- if short_ride -%}
+        {%- comment -%} Guests want to see the vehicle before adding a ride: the thumbnail opens the photo. {%- endcomment -%}
+        <button
+          type="button"
+          class="dlh-ps__upsell-zoom"
+          data-photo-open
+          aria-haspopup="dialog"
+          aria-label="{{ 'actions.open_image_in_full_screen' | t | escape }} · {{ title | escape }}"
+        >
+          {{ photo | image_url: width: 144, height: 144, crop: 'center' | image_tag: class: 'dlh-ps__upsell-img', width: 56, height: 56, loading: 'lazy', alt: '' }}
+        </button>
+        <dialog class="dlh-ps__dialog dlh-ps__photo-dialog" data-photo-dialog aria-label="{{ title | escape }}">
+          <div class="dlh-ps__dialog-head">
+            <h2>{{ title | escape }}</h2>
+            <button type="button" data-photo-close aria-label="{{ 'accessibility.close_dialog' | t | escape }}">
+              <svg width="24" height="24" aria-hidden="true"><use href="#dlh-ico-x"/></svg>
+            </button>
+          </div>
+          {{
+            photo | image_url: width: 1400 | image_tag:
+              class: 'dlh-ps__photo-dialog-img', widths: '480, 720, 960, 1400',
+              sizes: '(min-width: 760px) 720px, 100vw', loading: 'lazy', alt: title
+          }}
+        </dialog>
+      {%- else -%}
+        {{ photo | image_url: width: 144, height: 144, crop: 'center' | image_tag: class: 'dlh-ps__upsell-img', width: 56, height: 56, loading: 'lazy', alt: '' }}
+      {%- endif -%}
     {%- endif -%}
     <div class="dlh-ps__upsell-info">
       <b>{{ title | escape }}</b>

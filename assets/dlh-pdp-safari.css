@@ -350,7 +350,7 @@
 }
 
 /* On mobile the badge moves from the heading onto the cover photo. */
-.dlh-ps__mosaic-badge {
+.dlh-ps__badge.dlh-ps__mosaic-badge {
   display: none;
 }
 
@@ -359,8 +359,8 @@
     row-gap: 8px;
   }
 
-  .dlh-ps__mosaic-badge {
-    display: block;
+  .dlh-ps__badge.dlh-ps__mosaic-badge {
+    display: flex;
     grid-area: 1 / 1 / 2 / -1;
     place-self: start end;
     z-index: 1;
@@ -597,13 +597,24 @@
   color: var(--dlh-ps-gold);
 }
 
+/* A label, not a button: light chip like the card ratings, with a flame for the bestseller.
+   The thin border keeps it visible on the sand background of the page. */
 .dlh-ps__badge {
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid rgb(10 28 58 / 0.12);
   border-radius: 100px;
-  background: var(--brand-red, #b11c3d);
-  color: #fff;
+  background: #fff;
+  color: var(--brand-navy, #0a1c3a);
   font-size: 10.5px;
   letter-spacing: 0.12em;
+}
+
+.dlh-ps__badge .dlh-badge-flame {
+  flex: none;
+  color: var(--brand-ember, #d7781a);
 }
 
 .dlh-ps__title {
@@ -1701,6 +1712,42 @@ html:has(.dlh-ps__dialog[open]) {
   flex-shrink: 0;
   border-radius: 10px;
   object-fit: cover;
+}
+
+/* Quad and buggy thumbnails open the vehicle photo. */
+.dlh-ps__upsell-zoom {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--brand-navy, #0a1c3a);
+  cursor: zoom-in;
+}
+
+.dlh-ps__upsell-zoom .dlh-ps__upsell-img {
+  display: block;
+}
+
+.dlh-ps__upsell-zoom:focus-visible {
+  outline: 2px solid var(--brand-navy, #0a1c3a);
+  outline-offset: 2px;
+}
+
+.dlh-ps__photo-dialog-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 120px);
+  object-fit: contain;
+  background: var(--brand-sand, #f4efe6);
+}
+
+@media (min-width: 561px) {
+  .dlh-ps__photo-dialog {
+    width: min(760px, 100% - 32px);
+  }
 }
 
 .dlh-ps__upsell-info {

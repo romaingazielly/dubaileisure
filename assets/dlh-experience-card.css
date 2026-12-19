@@ -78,6 +78,9 @@
   position: absolute;
   top: 14px;
   left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 6px 12px;
   border-radius: 100px;
   font-size: 10.5px;
@@ -111,6 +114,11 @@
 .dlh-exp-card__badge--cream {
   background: var(--brand-cream, #fcfaf7);
   color: var(--brand-navy, #0a1c3a);
+}
+
+.dlh-badge-flame {
+  flex: none;
+  color: var(--brand-ember, #d7781a);
 }
 
 /* Rating pill */

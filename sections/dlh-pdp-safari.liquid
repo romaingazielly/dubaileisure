@@ -225,7 +225,7 @@
         {%- if section.settings.badge_text != blank or section.settings.category_text != blank -%}
           <p class="dlh-ps__eyebrow{% if section.settings.category_text == blank %} dlh-ps__eyebrow--badge{% endif %}">
             {%- if section.settings.badge_text != blank -%}
-              <span class="dlh-ps__badge">{{ section.settings.badge_text }}</span>
+              <span class="dlh-ps__badge">{% render 'dlh-badge-label', text: section.settings.badge_text %}</span>
             {%- endif -%}
             {{ section.settings.category_text }}
           </p>
@@ -585,7 +585,7 @@
       </div>
     {%- endif -%}
     </div>
-    <dialog id="safari-booking-{{ section.id }}" class="dlh-ps__dialog" aria-labelledby="safari-title-{{ section.id }}">
+    <dialog id="safari-booking-{{ section.id }}" class="dlh-ps__dialog" data-booking-dialog aria-labelledby="safari-title-{{ section.id }}">
       <div class="dlh-ps__dialog-head">
         <h2 id="safari-title-{{ section.id }}">{{ dlh_title | escape }}</h2>
         <button type="button" data-close-booking aria-label="{{ 'actions.close' | t | escape }}">

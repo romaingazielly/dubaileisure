@@ -53,6 +53,11 @@
       assign badge_text = product.metafields.custom.usp | strip | default: ''
       assign card_badge_tone = product.metafields.custom.usp_tone | strip | downcase | default: 'red'
     endif
+    # A red pill reads as a button: the bestseller label is a cream chip with a flame.
+    assign badge_key = badge_text | handleize | remove: '-'
+    if badge_key == 'bestseller'
+      assign card_badge_tone = 'cream'
+    endif
 
     assign duration = ''
     assign group_label = ''
@@ -151,7 +156,7 @@
       {%- endif -%}
 
       {%- if badge_text != blank -%}
-        <span class="dlh-exp-card__badge dlh-exp-card__badge--{{ card_badge_tone }}">{{ badge_text | escape }}</span>
+        <span class="dlh-exp-card__badge dlh-exp-card__badge--{{ card_badge_tone }}">{% render 'dlh-badge-label', text: badge_text %}</span>
       {%- endif -%}
 
       {%- if show_rating and onboarding == false -%}

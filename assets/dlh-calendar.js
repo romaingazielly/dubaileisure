@@ -1,7 +1,8 @@
 /* Booking calendar shared by the product pages. Every instance on a page (booking card, sticky bar)
    shows the same selected date and writes it to its Date line item property, when it has one.
    data-inline: always open, no trigger. data-min: first selectable day (YYYY-MM-DD), today by default.
-   data-locale: language of the visible dates, English by default. */
+   data-locale: language of the visible dates, English by default.
+   data-unmarked: keeps the selected date but stops highlighting it, while a visitor changes it. */
 class DlhCalendar extends HTMLElement {
   static selected = null;
 
@@ -146,7 +147,7 @@ class DlhCalendar extends HTMLElement {
   render() {
     const today = this.today || new Date();
     today.setHours(0, 0, 0, 0);
-    const selected = DlhCalendar.selected?.getTime();
+    const selected = this.hasAttribute('data-unmarked') ? null : DlhCalendar.selected?.getTime();
     const offset = new Date(this.year, this.month, 1).getDay();
     const days = new Date(this.year, this.month + 1, 0).getDate();
     const cells = [];

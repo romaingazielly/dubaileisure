@@ -7,7 +7,7 @@ class DlhSafariBooking extends HTMLElement {
     const { signal } = this.controller;
     this.form = this.querySelector('[data-booking-form]');
     this.content = this.querySelector('.dlh-ps__card-scroll');
-    this.dialog = this.querySelector('dialog');
+    this.dialog = this.querySelector('[data-booking-dialog]');
     this.calendar = this.querySelector('dlh-calendar');
     this.guests = [...this.querySelectorAll('[data-guest]')];
     this.upsells = [...this.querySelectorAll('[data-upsell]')];
@@ -26,6 +26,8 @@ class DlhSafariBooking extends HTMLElement {
     this.ride = this.rides.length ? null : 'shared';
     this.pickup = null;
     this.selectedDate = null;
+    /* A step reopened from its recap shows no choice, so the guest picks again to move on. */
+    this.editing = null;
 
     [...this.guests, ...this.upsells].forEach((row) => {
       row.querySelectorAll('[data-step]').forEach((button) => {
@@ -33,7 +35,15 @@ class DlhSafariBooking extends HTMLElement {
       });
     });
     this.stages.forEach((stage) => {
-      stage.querySelector('[data-stage-recap]').addEventListener('click', () => this.open(stage.dataset.stage, true), { signal });
+      stage.querySelector('[data-stage-recap]').addEventListener('click', () => this.edit(stage.dataset.stage), { signal });
+    });
+    this.querySelectorAll('[data-photo-open]').forEach((button) => {
+      const dialog = button.nextElementSibling;
+      button.addEventListener('click', () => dialog.showModal(), { signal });
+      dialog.querySelector('[data-photo-close]').addEventListener('click', () => dialog.close(), { signal });
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      }, { signal });
     });
     this.querySelector('[data-stage-next]').addEventListener('click', () => {
       if (this.totalGuests === 0) return this.toggleError('[data-guests-error]', true);
@@ -185,6 +195,7 @@ class DlhSafariBooking extends HTMLElement {
 
   /* Marks a step as answered and opens the next unanswered one. */
   answer(name, focus) {
+    this.editing = null;
     this.answered.add(name);
     const next = this.stages.find((stage) => !this.answered.has(stage.dataset.stage));
     this.open(next ? next.dataset.stage : null, focus);
@@ -193,10 +204,17 @@ class DlhSafariBooking extends HTMLElement {
   /* Opens a step (null: the total and buttons). With focus, the keyboard and the scroll follow. */
   open(name, focus = false) {
     if ((name === 'date' || name === 'time') && !this.refreshPickups()) name = 'date';
+    if (name !== this.editing) this.editing = null;
     this.current = name;
     this.update();
     if (!focus) return;
     this.focusStep();
+  }
+
+  /* Reopens an answered step with its choice cleared on screen; the answer itself stays until replaced. */
+  edit(name) {
+    this.editing = name;
+    this.open(name, true);
   }
 
   focusStep(review = false) {
@@ -274,10 +292,15 @@ class DlhSafariBooking extends HTMLElement {
     });
     if (this.rides.length) this.updateRides(sharedTotal);
     this.slots.forEach((button) => {
-      const active = this.pickup === button.dataset.slot;
+      const active = this.pickup === button.dataset.slot && this.editing !== 'time';
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     });
+    const unmarked = this.editing === 'date';
+    if (this.calendar && this.calendar.hasAttribute('data-unmarked') !== unmarked) {
+      this.calendar.toggleAttribute('data-unmarked', unmarked);
+      this.calendar.render();
+    }
     this.updateStages(baseTotal);
     this.querySelector('[data-next-total]').textContent = count ? this.money(total) : '';
     this.querySelector('[data-total]').textContent = this.money(total);
@@ -326,7 +349,9 @@ class DlhSafariBooking extends HTMLElement {
     const count = this.totalGuests;
     const text = this.querySelector('[data-private-text]');
     this.classList.toggle('is-private', this.isPrivate);
-    this.rides.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.ride === this.ride)));
+    this.rides.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.ride === this.ride && this.editing !== 'ride'));
+    });
     this.querySelector('[data-ride-price="shared"]').textContent = this.money(sharedTotal);
     this.querySelector('[data-ride-price="private"]').textContent = this.money(this.privateTotal);
     if (this.vehicles > 1) {

@@ -60,7 +60,7 @@
       {%- if shown == 5 %}{% break %}{% endif -%}
     {%- endfor -%}
     {%- if badge != blank -%}
-      <span class="dlh-ps__badge dlh-ps__mosaic-badge">{{ badge }}</span>
+      <span class="dlh-ps__badge dlh-ps__mosaic-badge">{% render 'dlh-badge-label', text: badge %}</span>
     {%- endif -%}
   {%- endif -%}
   <button
