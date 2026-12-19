@@ -22,3 +22,7 @@ dist/
 
 # --- Shopify CLI (config locale) ---
 shopify.theme.toml
+
+# --- Fichiers locaux de travail ---
+.impeccable/
+reco.png
