@@ -4,8 +4,6 @@
   assign logo = settings.logo_inverse | default: settings.logo
   assign brand = logo.alt | default: 'Dubai Leisure Holidays'
   assign description = 'sections.dlh-footer.description' | t
-  assign faq_url = routes.root_url | append: '#faq'
-  assign menu_urls = section.settings.menu.links | map: 'url'
   assign phone = section.settings.phone | strip
   assign email = section.settings.email | strip
   capture whatsapp_url
@@ -40,42 +38,31 @@
         {% content_for 'block', type: 'social-links', id: 'social' %}
       </div>
 
-      <nav class="dlh-footer__safaris" aria-labelledby="Safaris-{{ section.id }}">
-        <h2 class="dlh-footer__heading" id="Safaris-{{ section.id }}">{{ 'sections.dlh-footer.safaris' | t }}</h2>
-        <ul class="list-unstyled">
-          {% assign safari_types = 'evening,camel,sunrise' | split: ',' %}
-          {% for safari_type in safari_types %}
-            {%- liquid
-              assign safari = section.settings[safari_type]
-              if safari_type == 'sunrise' and safari == blank
-                assign safari = all_products['sunrise-desert-safari']
-              endif
-              assign label_key = 'sections.dlh-footer.' | append: safari_type
-            -%}
-            {% if safari.url != blank %}
-              <li>
-                <a href="{% render 'dlh-experience-url', url: safari.url %}">{{ label_key | t | escape }}</a>
-              </li>
-            {% endif %}
-          {% endfor %}
-          <li>
-            <a class="dlh-footer__all" href="{{ routes.all_products_collection_url }}">
-              {{ 'sections.dlh-footer.experiences' | t }}
-              {{- 'icon-arrow.svg' | inline_asset_content -}}
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <nav class="dlh-footer__links" aria-labelledby="Plan-{{ section.id }}">
-        <h2 class="dlh-footer__heading" id="Plan-{{ section.id }}">{{ 'sections.dlh-footer.plan' | t }}</h2>
-        <ul class="list-unstyled">
-          {% unless menu_urls contains faq_url %}
-            <li><a href="{{ faq_url | escape }}">{{ 'sections.dlh-footer.faq' | t }}</a></li>
-          {% endunless %}
-          {% render 'menu-items', menu: section.settings.menu %}
-        </ul>
-      </nav>
+      {% assign column_menus = 'safaris_menu,menu' | split: ',' %}
+      {% for setting_id in column_menus %}
+        {% assign column_menu = section.settings[setting_id] %}
+        {% if column_menu.links.size > 0 %}
+          <nav class="dlh-footer__menu" aria-labelledby="FooterMenu-{{ setting_id }}-{{ section.id }}">
+            <h2 class="dlh-footer__heading" id="FooterMenu-{{ setting_id }}-{{ section.id }}">
+              {{- column_menu.title | escape -}}
+            </h2>
+            <ul class="list-unstyled">
+              {% for link in column_menu.links %}
+                <li>
+                  {% if link.type == 'catalog_link' %}
+                    <a class="dlh-footer__all" href="{{ link.url | escape }}">
+                      {{- link.title | escape -}}
+                      {{- 'icon-arrow.svg' | inline_asset_content -}}
+                    </a>
+                  {% else %}
+                    <a href="{% render 'dlh-experience-url', url: link.url %}">{{ link.title | escape }}</a>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </nav>
+        {% endif %}
+      {% endfor %}
 
       {% if whatsapp_url != blank or phone != blank or email != blank %}
         <div class="dlh-footer__contact">
@@ -120,10 +107,11 @@
 
     <div class="dlh-footer__legal">
       <small>&copy; {{ 'now' | date: '%Y' }} {{ section.settings.company_name | default: shop.name | escape }}</small>
-      {% if shop.policies.size > 0 %}
-        <ul class="dlh-footer__policies list-unstyled" role="list">
-          {% for policy in shop.policies %}
-            <li><a href="{{ policy.url | escape }}">{{ policy.title | escape }}</a></li>
+      {% assign legal_menu = section.settings.legal_menu %}
+      {% if legal_menu.links.size > 0 %}
+        <ul class="dlh-footer__policies list-unstyled" role="list" aria-label="{{ legal_menu.title | escape }}">
+          {% for link in legal_menu.links %}
+            <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
           {% endfor %}
         </ul>
       {% endif %}
@@ -159,29 +147,29 @@
       "info": "Leave blank to use the shop name."
     },
     {
+      "type": "header",
+      "content": "Menus"
+    },
+    {
+      "type": "paragraph",
+      "content": "Each column shows the menu’s title and links. Edit them in Content > Menus."
+    },
+    {
+      "type": "link_list",
+      "id": "safaris_menu",
+      "label": "First column"
+    },
+    {
       "type": "link_list",
       "id": "menu",
-      "label": "Visitor information menu",
+      "label": "Second column",
       "default": "footer"
     },
     {
-      "type": "header",
-      "content": "Desert safaris"
-    },
-    {
-      "type": "product",
-      "id": "sunrise",
-      "label": "Sunrise/Morning safari"
-    },
-    {
-      "type": "product",
-      "id": "camel",
-      "label": "Camel trek"
-    },
-    {
-      "type": "product",
-      "id": "evening",
-      "label": "Evening safari"
+      "type": "link_list",
+      "id": "legal_menu",
+      "label": "Legal links",
+      "info": "Shown at the bottom, beside the copyright."
     },
     {
       "type": "header",
@@ -205,37 +193,16 @@
   "locales": {
     "en": {
       "description": "Our guides have led safaris in Dubai since 2005, from sunrise drives to evenings at our desert camp.",
-      "safaris": "Desert safaris",
-      "sunrise": "Sunrise/Morning safari",
-      "camel": "Camel trek",
-      "evening": "Evening safari",
-      "experiences": "All experiences",
-      "plan": "Plan your visit",
-      "faq": "Safari FAQs",
       "contact": "Reservations",
       "whatsapp": "Chat on WhatsApp"
     },
     "fr": {
       "description": "Depuis 2005, nos guides vous emmènent dans les dunes de Dubaï, du safari à l’aube au dîner au campement.",
-      "safaris": "Nos safaris",
-      "sunrise": "Safari à l’aube ou le matin",
-      "camel": "Balade en chameau",
-      "evening": "Safari du soir",
-      "experiences": "Toutes les activités",
-      "plan": "Infos pratiques",
-      "faq": "Questions fréquentes",
       "contact": "Réservations",
       "whatsapp": "Écrire sur WhatsApp"
     },
     "es": {
       "description": "Desde 2005, nuestros guías te llevan a ver amanecer en las dunas de Dubái o a cenar en nuestro campamento.",
-      "safaris": "Safaris",
-      "sunrise": "Safari al amanecer o por la mañana",
-      "camel": "Paseo en camello",
-      "evening": "Safari al atardecer",
-      "experiences": "Ver actividades",
-      "plan": "Planifica tu visita",
-      "faq": "Preguntas frecuentes",
       "contact": "Reservas",
       "whatsapp": "Hablar por WhatsApp"
     }

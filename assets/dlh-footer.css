@@ -243,8 +243,7 @@ body:has(.dlh-ps__bar) .dlh-footer {
   }
 
   /* Each block sits in the middle of its column; its title and links keep a common left edge. */
-  .dlh-footer__safaris,
-  .dlh-footer__links,
+  .dlh-footer__menu,
   .dlh-footer__contact {
     display: grid;
     grid-template-columns: fit-content(100%);

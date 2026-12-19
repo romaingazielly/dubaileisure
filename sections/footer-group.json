@@ -38,12 +38,11 @@
       "name": "DLH Footer",
       "settings": {
         "color_scheme": "scheme-5",
-        "sunrise": "sunrise-morning-desert-safari",
-        "camel": "optional-private-camel-ride",
-        "evening": "desert-safari",
         "phone": "+971 4 346 7878",
         "email": "info@dubaileisure.ae",
+        "safaris_menu": "footer-safaris",
         "menu": "footer",
+        "legal_menu": "footer-legal",
         "company_name": "Dubai Leisure Holidays (LLC)"
       }
     }

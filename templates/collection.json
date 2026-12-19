@@ -79,6 +79,7 @@
           "type": "experience",
           "settings": {
             "product": "desert-safari",
+            "fallback_product": "",
             "when": "Evening",
             "meta": "Sunset to starlight",
             "tagline": "Dune bashing in the red dunes, a golden sunset, a camel ride, then a BBQ dinner with live shows under the stars.",
@@ -119,6 +120,7 @@
           "type": "experience",
           "settings": {
             "product": "dune-buggy",
+            "fallback_product": "",
             "when": "Self-drive",
             "meta": "1, 2 or 4 seats · 30 to 120 min",
             "tagline": "Climb and drop down 30-foot red dunes at the wheel of your own buggy, solo or with your co-pilots.",
@@ -133,6 +135,7 @@
           "type": "experience",
           "settings": {
             "product": "quad-bike",
+            "fallback_product": "",
             "when": "Self-drive",
             "meta": "Single or double seater · 30 or 60 min",
             "tagline": "Follow your instructor across the dunes on a Yamaha Raptor 700cc and make the desert your playground.",
@@ -165,6 +168,7 @@
           "type": "experience",
           "settings": {
             "product": "hot-air-balloon-dubai",
+            "fallback_product": "",
             "when": "Sunrise flight",
             "meta": "40 to 70 min in the air",
             "tagline": "Float 2,000 to 4,000 feet above the Arabian desert while the sunrise sets the dunes alight.",
@@ -179,6 +183,7 @@
           "type": "experience",
           "settings": {
             "product": "flying-dress-photoshoot",
+            "fallback_product": "",
             "when": "Photoshoot",
             "meta": "Solo, duo or group",
             "tagline": "A flowing gown, the wind and the Red Dunes as your backdrop, for portraits that look like cinema.",
@@ -193,6 +198,7 @@
           "type": "experience",
           "settings": {
             "product": "optional-private-camel-ride",
+            "fallback_product": "",
             "when": "Add-on",
             "meta": "10 to 60 min · up to 2 guests per camel",
             "tagline": "Go deeper into the desert at a camel's pace, on a private ride for one or two.",
@@ -205,6 +211,7 @@
         },
         "pointer_start": {
           "type": "pointer",
+          "disabled": true,
           "settings": {
             "eyebrow": "Not sure where to start?",
             "text": "Begin with our signature evening: the dunes, the sunset, the dinner and the shows, all in one booking."
