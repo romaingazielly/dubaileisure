@@ -223,14 +223,19 @@
                 assign exp_name = flagship_name
               endif
               assign exp_price = block_product.price_min
-              if block.settings.price_source == 'max'
+              assign exp_prefix = section.settings.price_prefix
+              if block_product.handle == 'sunrise-morning-desert-safari' or block_product.handle == 'sunrise-desert-safari'
+                assign exp_prefix = ''
+                capture exp_price
+                  render 'dlh-morning-price', product: block_product
+                endcapture
+              elsif block.settings.price_source == 'max'
                 assign exp_price = block_product.price_max
               elsif block.settings.price_source == 'first'
                 assign exp_price = block_product.variants.first.price
               endif
               if block_product.handle == 'sunrise-desert-safari'
                 assign exp_name = 'Sunrise/Morning Desert Safari'
-                assign exp_price = block_product.price_max
               endif
               assign exp_highlights = block.settings.highlights | newline_to_br | strip_newlines | replace: '<br />', '|||'
             -%}
@@ -334,7 +339,7 @@
 
                   <div class="dlh-cx__feature-footer">
                     <p class="dlh-cx__feature-price">
-                      {%- render 'dlh-price-pill', amount: exp_price, label: section.settings.price_prefix -%}
+                      {%- render 'dlh-price-pill', amount: exp_price, label: exp_prefix -%}
                       {%- if block.settings.price_unit != blank -%}
                         <span class="dlh-cx__feature-price-unit">{{ block.settings.price_unit | escape }}</span>
                       {%- endif -%}
@@ -367,7 +372,7 @@
                   assign card_badge = block.settings.when
                   assign card_badge_tone = 'cream'
                 endif
-                render 'dlh-experience-card', product: block_product, eyebrow: block.settings.meta, tagline: block.settings.tagline, tags: exp_highlights, badge: card_badge, badge_tone: card_badge_tone, price: exp_price, price_prefix: section.settings.price_prefix, price_unit: block.settings.price_unit, cta_label: section.settings.card_cta_label, sizes: card_sizes, attributes: block.shopify_attributes
+                render 'dlh-experience-card', product: block_product, eyebrow: block.settings.meta, tagline: block.settings.tagline, tags: exp_highlights, badge: card_badge, badge_tone: card_badge_tone, price: exp_price, price_prefix: exp_prefix, price_unit: block.settings.price_unit, cta_label: section.settings.card_cta_label, sizes: card_sizes, attributes: block.shopify_attributes
               -%}
             {%- endif -%}
 
@@ -383,9 +388,13 @@
                   <span class="dlh-cx__row-when">{{ block.settings.when | escape }}</span>
                   <span class="dlh-cx__row-for">{{ block.settings.best_for | escape }}</span>
                   <span class="dlh-cx__row-price">
-                    {{ section.settings.price_prefix | escape }}
-                    <b>{% render 'dlh-money', amount: exp_price %}</b>
-                    {{ block.settings.price_unit | escape }}
+                    {% if exp_price == blank %}
+                      {{ 'products.product.unavailable' | t }}
+                    {% else %}
+                      {{ exp_prefix | escape }}
+                      <b>{% render 'dlh-money', amount: exp_price %}</b>
+                      {{ block.settings.price_unit | escape }}
+                    {% endif %}
                   </span>
                   <span class="dlh-cx__row-arrow" aria-hidden="true">→</span>
                 </a>

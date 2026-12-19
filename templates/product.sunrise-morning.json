@@ -25,7 +25,7 @@
         },
         "departure": {
           "type": "fact",
-          "settings": { "icon": "clock", "label": "04:00 – 09:00", "detail": "Hourly pickups, Dubai time" }
+          "settings": { "icon": "clock", "label": "04:00 – 10:00", "detail": "Every 15 minutes, Dubai time" }
         },
         "transfer": {
           "type": "fact",
@@ -37,7 +37,7 @@
         },
         "group": {
           "type": "fact",
-          "settings": { "icon": "group", "label": "Up to 6 guests", "detail": "Per 4×4" }
+          "settings": { "icon": "group", "label": "Up to 6 guests", "detail": "Per private 4×4" }
         },
         "licensed": {
           "type": "trust_item",
@@ -66,7 +66,8 @@
         "rating": "",
         "review_count": "",
         "summary": "Leave before dawn for the first light on the dunes, or start a little later. Every departure includes a 4×4 drive, sandboarding and a short camel ride.",
-        "price_unit": "per adult",
+        "price_prefix": "",
+        "price_unit": "per private 4×4",
         "price_note": "",
         "date_label": "Pick your date",
         "morning_pickups": true,
@@ -76,11 +77,8 @@
         "private_sku": "DLH-MORNING-PRIVATE",
         "private_product": "private-camel-trek-desert-escape",
         "private_seats": 6,
-        "ride_label": "Your fare",
-        "shared_title": "Per person",
-        "shared_text": "Adult and child fares",
         "private_title": "Private 4×4",
-        "private_text": "One price for up to 6 guests",
+        "private_text": "Up to 6 guests",
         "show_add_to_cart": true
       }
     },
@@ -171,14 +169,14 @@
           "type": "faq_item",
           "settings": {
             "question": "What does the time on my booking mean?",
-            "answer": "It’s your requested pickup time in Dubai. Pickups run every hour from 04:00 to 09:00. A 09:00 booking is the last departure of the morning."
+            "answer": "It’s your requested pickup time in Dubai. Choose a time every 15 minutes from 04:00 through 10:00, the last pickup of the morning."
           }
         },
         "activities": {
           "type": "faq_item",
           "settings": {
             "question": "Do the activities change with the pickup time?",
-            "answer": "All six departures include the 4×4 drive, a photo stop, sandboarding and a short camel ride. The main difference is the light you’ll see in the desert."
+            "answer": "Every departure includes a private 4×4 drive, a photo stop, sandboarding and a short camel ride. The main difference is the light you’ll see in the desert."
           }
         },
         "transfer": {

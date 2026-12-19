@@ -52,6 +52,12 @@
 
   if request.page_type == 'product'
     assign og_type = 'product'
+    assign og_price = product.price
+    if product.handle == 'sunrise-morning-desert-safari' or product.handle == 'sunrise-desert-safari'
+      capture og_price
+        render 'dlh-morning-price', product: product
+      endcapture
+    endif
   elsif request.page_type == 'article'
     assign og_type = 'article'
   elsif request.page_type == 'password'
@@ -99,10 +105,10 @@
   >
 {%- endif -%}
 
-{%- if request.page_type == 'product' -%}
+{%- if og_price != blank -%}
   <meta
     property="og:price:amount"
-    content="{{ product.price | money_without_currency | strip_html }}"
+    content="{{ og_price | money_without_currency | strip_html }}"
   >
   <meta
     property="og:price:currency"

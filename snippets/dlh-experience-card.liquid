@@ -115,10 +115,23 @@
     assign card_title = product.title
     if product.handle == 'sunrise-desert-safari'
       assign card_title = 'Sunrise/Morning Desert Safari'
-      assign card_price = product.price_max
     endif
     if product.handle == 'sunrise-desert-safari' or product.handle == 'sunrise-morning-desert-safari'
-      assign card_tagline = tagline | default: 'Choose a Dubai pickup from 04:00 to 09:00 for a 4×4 drive, sandboarding and a short camel ride.'
+      capture card_price
+        render 'dlh-morning-price', product: product
+      endcapture
+      assign card_prefix = ''
+      case request.locale.iso_code
+        when 'fr'
+          assign price_unit = 'par 4×4 privé'
+          assign card_tagline = 'Départs de Dubaï toutes les 15 minutes de 04:00 à 10:00. Au programme, dunes, sandboard et balade à dos de chameau.'
+        when 'es'
+          assign price_unit = 'por 4×4 privado'
+          assign card_tagline = 'Recogidas en Dubái cada 15 minutos de 04:00 a 10:00. Disfruta de las dunas, el sandboard y un paseo en camello.'
+        else
+          assign price_unit = 'per private 4×4'
+          assign card_tagline = tagline | default: 'Pickups in Dubai run every 15 minutes from 04:00 to 10:00. Explore the dunes by private 4×4, sandboard and ride a camel.'
+      endcase
       if rating_value == blank
         assign show_rating = false
       endif
@@ -199,9 +212,13 @@
 
         <div class="dlh-exp-card__footer">
           <div class="dlh-exp-card__price">
-            {%- render 'dlh-price-pill', amount: card_price, label: card_prefix, compact: true -%}
-            {%- if price_unit != blank -%}
-              <span class="dlh-exp-card__price-unit">{{ price_unit | escape }}</span>
+            {%- if card_price == blank -%}
+              {{ 'products.product.unavailable' | t }}
+            {%- else -%}
+              {%- render 'dlh-price-pill', amount: card_price, label: card_prefix, compact: true -%}
+              {%- if price_unit != blank -%}
+                <span class="dlh-exp-card__price-unit">{{ price_unit | escape }}</span>
+              {%- endif -%}
             {%- endif -%}
           </div>
           <span class="dlh-exp-card__cta">

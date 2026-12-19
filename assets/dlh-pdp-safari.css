@@ -994,10 +994,72 @@
   cursor: default;
 }
 
+.dlh-ps__stage[data-stage="time"] .dlh-ps__panel {
+  container-type: inline-size;
+}
+
+.dlh-ps__hours {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--brand-sand, #f4efe6);
+}
+
+.dlh-ps__form .dlh-ps__hours button {
+  flex: 1 0 0;
+  min-height: 44px;
+  padding-inline: 0;
+  border: 0;
+  border-radius: 9px;
+}
+
+.dlh-ps__hours button:not(.is-active) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .dlh-ps__hours button:enabled:not(.is-active):hover {
+    background: #fff;
+  }
+}
+
+.dlh-ps__hours span {
+  margin-inline-start: 2px;
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+/* Keep seven 44px targets on one line when the card is wide enough. */
+@container (width < 314px) {
+  .dlh-ps__form .dlh-ps__hours button {
+    flex-basis: 25%;
+  }
+}
+
 .dlh-ps__form .dlh-pv__slots {
   margin-top: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Keep the sheet steady when the four times replace the hint. */
+.dlh-ps__time-prompt,
+.dlh-ps__form [data-slot="10:00"] {
+  grid-column: 1 / -1;
+}
+
+.dlh-ps__time-prompt {
+  align-content: center;
+  min-height: 48px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--brand-navy, #0a1c3a);
+}
+
+.dlh-ps__form .dlh-pv__slots [hidden] {
+  display: none;
 }
 
 .dlh-ps__form .dlh-pv__slot {
@@ -1419,8 +1481,8 @@ html:has(.dlh-ps__dialog[open]) {
   padding-bottom: calc(20px + env(safe-area-inset-bottom));
 }
 
-/* The guest and fare controls already show group prices. */
-.dlh-ps__dialog .dlh-ps__card-head {
+/* Keep the vehicle price visible when there is no separate fare step. */
+.dlh-ps__card:not([data-private-only]) .dlh-ps__dialog .dlh-ps__card-head {
   display: none;
 }
 
@@ -1428,7 +1490,7 @@ html:has(.dlh-ps__dialog[open]) {
   border-top: 0;
 }
 
-.dlh-ps__dialog .dlh-ps__card-scroll:has(.dlh-ps__stage:first-child:not(.is-open)) {
+.dlh-ps__card:not([data-private-only]) .dlh-ps__dialog .dlh-ps__card-scroll:has(.dlh-ps__stage:first-child:not(.is-open)) {
   padding-top: 4px;
 }
 

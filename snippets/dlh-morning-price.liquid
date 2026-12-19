@@ -1,0 +1,19 @@
+{%- doc -%}
+  Private vehicle price in cents for the Sunrise/Morning Safari. Never use a
+  selected guest fare or the product minimum, even on old variant links.
+  Returns an empty string when the private vehicle is unavailable.
+
+  @param {product} product - The morning safari or its previous Sunrise listing
+{%- enddoc -%}
+{%- liquid
+  if product.handle == 'sunrise-desert-safari'
+    assign product = all_products['sunrise-morning-desert-safari'] | default: product
+  endif
+  assign vehicle = product.variants | find: 'sku', 'DLH-MORNING-PRIVATE'
+  if vehicle == blank and product.handle == 'sunrise-desert-safari'
+    assign vehicle = all_products['private-camel-trek-desert-escape'].selected_or_first_available_variant
+  endif
+  if vehicle.available
+    echo vehicle.price
+  endif
+-%}

@@ -1,0 +1,78 @@
+{%- doc -%}
+  One guest counter. Private-only bookings record a party breakdown without
+  attaching individual fares or depending on their availability.
+
+  @param {string} [kind] - 'adult' or 'child' for a private-only booking
+  @param {variant} [variant] - Guest fare when per-person booking is available
+  @param {number} quantity - Initial number of guests
+  @param {string} copy - Section translation prefix
+  @param {string} [included] - Label in place of a fare after choosing a private vehicle
+{%- enddoc -%}
+{%- liquid
+  assign guest_name = kind
+  if variant
+    assign parts = variant.title | split: '('
+    assign guest_name = parts | first | strip
+    assign hint = parts[1] | remove: ')' | strip | capitalize
+    unless variant.available
+      assign quantity = 0
+      assign unavailable = true
+    endunless
+  endif
+  case guest_name
+    when 'adult', 'Adult', 'Adulte', 'Adulto'
+      assign one = copy | append: 'adult' | t
+      assign many = copy | append: 'adults' | t
+    when 'child', 'Children', 'Enfants', 'Niños'
+      assign one = copy | append: 'child' | t
+      assign many = copy | append: 'children' | t
+      if kind == 'child' or hint == 'Age 3-10'
+        assign hint = copy | append: 'child_age' | t
+      endif
+  endcase
+  if kind
+    assign guest_name = many
+  elsif product.has_only_default_variant
+    assign guest_name = section.settings.single_guest_label
+  elsif request.locale.iso_code == 'fr' or request.locale.iso_code == 'es'
+    assign guest_name = one | default: guest_name
+  endif
+-%}
+<div
+  class="dlh-ps__guest"
+  data-guest
+  {% if one != blank %}
+    data-one="{{ one | downcase | escape }}"
+    data-many="{{ many | downcase | escape }}"
+  {% endif %}
+  {% if variant %}
+    data-variant-id="{{ variant.id }}"
+    data-price="{{ variant.price }}"
+    {% if unavailable %}data-unavailable{% endif %}
+  {% endif %}
+>
+  <div class="dlh-ps__guest-info">
+    <b>{{ guest_name | escape }}</b>
+    {%- if hint != blank or variant -%}
+      <small>
+        {{- hint | escape -}}
+        {%- if variant -%}
+          {% if hint != blank %} · {% endif -%}
+          <span class="dlh-ps__guest-price">{% render 'dlh-money', amount: variant.price %}</span>
+          {%- if included != blank -%}
+            <span class="dlh-ps__guest-included">{{ included | escape }}</span>
+          {%- endif -%}
+        {%- endif -%}
+      </small>
+    {%- endif -%}
+  </div>
+  <div class="dlh-ps__stepper">
+    <button type="button" data-step="-1" aria-label="{{ 'accessibility.decrease_quantity' | t | escape }} · {{ guest_name | escape }}" {% if quantity == 0 %}disabled{% endif %}>
+      <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-minus"/></svg>
+    </button>
+    <output data-qty aria-live="polite" aria-label="{{ guest_name | escape }}">{{ quantity }}</output>
+    <button type="button" data-step="1" aria-label="{{ 'accessibility.increase_quantity' | t | escape }} · {{ guest_name | escape }}" {% if unavailable %}disabled{% endif %}>
+      <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-plus"/></svg>
+    </button>
+  </div>
+</div>

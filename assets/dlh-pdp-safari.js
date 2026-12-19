@@ -14,6 +14,9 @@ class DlhSafariBooking extends HTMLElement {
     this.maxGuests = Number(this.dataset.maxGuests) || 20;
     this.rides = [...this.querySelectorAll('[data-ride]')];
     this.slots = [...this.querySelectorAll('[data-slot]')];
+    this.hours = [...this.querySelectorAll('[data-pickup-hour]')];
+    this.hourPrompt = this.querySelector('[data-hour-prompt]');
+    this.privateOnly = this.hasAttribute('data-private-only');
     this.privateSeats = Number(this.dataset.privateSeats) || 6;
     this.privateUnits = Number(this.dataset.privateUnits) || this.privateSeats;
     this.privateTitle = this.dataset.privateTitle || 'Private vehicle';
@@ -23,8 +26,9 @@ class DlhSafariBooking extends HTMLElement {
     this.stages = [...this.querySelectorAll('[data-stage]')];
     this.answered = new Set();
     this.current = this.stages[0].dataset.stage;
-    this.ride = this.rides.length ? null : 'shared';
+    this.ride = this.privateOnly ? 'private' : null;
     this.pickup = null;
+    this.pickupHour = null;
     this.selectedDate = null;
     /* A step reopened from its recap shows no choice, so the guest picks again to move on. */
     this.editing = null;
@@ -56,34 +60,53 @@ class DlhSafariBooking extends HTMLElement {
       }, { signal });
     });
     this.form.addEventListener('submit', (event) => this.submit(event), { signal });
+    if (this.bar) this.setupBar();
     if (this.slots.length) {
       this.dubaiClock = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23',
+        timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
       });
-      this.slots.forEach((button) => {
-        button.addEventListener('click', () => {
+      this.hours.forEach((button) => {
+        button.addEventListener('click', (event) => {
           this.refreshPickups();
-          if (button.disabled) {
-            this.toggleError('[data-pickup-expired]', true);
-            return this.open(this.pending, true);
+          if (button.disabled) return this.open(this.pending, true);
+          const hour = button.dataset.pickupHour;
+          if (this.pickupHour !== hour) {
+            this.pickup = null;
+            this.answered.delete('time');
           }
-          this.pickup = button.dataset.slot;
-          this.toggleError('[data-pickup-expired]', false);
-          this.answer('time', true);
+          this.pickupHour = hour;
+          const options = this.slots.filter((slot) => slot.dataset.slot.startsWith(hour));
+          // The last hour has a single departure, even on a future date.
+          if (options.length === 1) return this.selectPickup(options[0]);
+          this.update();
+          if (event.detail === 0) {
+            const selected = options.find((slot) => slot.dataset.slot === this.pickup);
+            (selected || options.find((slot) => !slot.disabled))?.focus();
+          }
         }, { signal });
       });
-      document.addEventListener('visibilitychange', () => {
+      this.slots.forEach((button) => {
+        button.addEventListener('click', () => this.selectPickup(button), { signal });
+      });
+      // Retire passed pickups even if the visitor leaves this step open.
+      const refresh = () => {
+        clearTimeout(this.pickupTimer);
         if (document.hidden) return;
         this.refreshPickups();
-        if (!this.current && this.pending) this.open(this.pending);
-        else this.update();
-      }, { signal });
-      this.refreshPickups();
+        if (!this.current) this.current = this.pending;
+        this.update();
+        const quarter = 15 * 60 * 1000;
+        this.pickupTimer = setTimeout(refresh, quarter - (Date.now() % quarter));
+      };
+      document.addEventListener('visibilitychange', refresh, { signal });
+      refresh();
     }
     document.addEventListener('dlh:date-select', (event) => {
-      if (event.detail.source !== this.calendar) return;
+      if (event.detail.source !== this.calendar || !event.detail.date) return;
       if (this.slots.length && this.selectedDate?.getTime() !== event.detail.date.getTime()) {
         this.pickup = null;
+        this.pickupHour = null;
         this.answered.delete('time');
         this.toggleError('[data-pickup-expired]', false);
       }
@@ -92,13 +115,13 @@ class DlhSafariBooking extends HTMLElement {
       this.answer('date', true);
     }, { signal });
 
-    if (this.bar) this.setupBar();
     window.addEventListener('pageshow', () => this.setBusy(false), { signal });
     this.update();
   }
 
   disconnectedCallback() {
     this.controller.abort();
+    clearTimeout(this.pickupTimer);
     this.barVisibility?.disconnect();
     this.barSize?.disconnect();
     if (this.bar) document.documentElement.style.removeProperty('--dlh-booking-bar-height');
@@ -121,25 +144,46 @@ class DlhSafariBooking extends HTMLElement {
     return !this.pending;
   }
 
+  selectPickup(button) {
+    this.refreshPickups();
+    if (button.disabled) {
+      this.toggleError('[data-pickup-expired]', true);
+      return this.open(this.pending, true);
+    }
+    this.pickup = button.dataset.slot;
+    this.toggleError('[data-pickup-expired]', false);
+    this.answer('time', true);
+  }
+
   /* The calendar represents days at the visitor's local midnight. Compare those day labels
      against Dubai's clock, regardless of where the visitor is booking from. */
   refreshPickups() {
     if (!this.slots.length) return true;
-    const now = Object.fromEntries(this.dubaiClock.formatToParts().map(({ type, value }) => [type, Number(value)]));
+    const now = Object.fromEntries(this.dubaiClock.formatToParts().map(({ type, value }) => [type, value]));
     const today = new Date(now.year, now.month - 1, now.day);
+    // Both the clock and data-slot use zero-padded 24-hour HH:mm.
+    const time = `${now.hour}:${now.minute}`;
     const firstDay = new Date(today);
-    if (now.hour >= parseInt(this.slots.at(-1).dataset.slot, 10)) firstDay.setDate(firstDay.getDate() + 1);
+    if (time >= this.slots.at(-1).dataset.slot) firstDay.setDate(firstDay.getDate() + 1);
     this.calendar.setMinimum(firstDay, today);
     for (const button of this.slots) {
       button.disabled = !this.selectedDate || this.selectedDate < firstDay ||
-        (this.selectedDate.getTime() === today.getTime() && parseInt(button.dataset.slot, 10) <= now.hour);
+        (this.selectedDate.getTime() === today.getTime() && button.dataset.slot <= time);
       if (button.disabled && this.pickup === button.dataset.slot) {
         this.pickup = null;
         this.answered.delete('time');
         this.toggleError('[data-pickup-expired]', true);
       }
     }
+    for (const button of this.hours) {
+      const hour = button.dataset.pickupHour;
+      button.disabled = !this.slots.some((slot) => !slot.disabled && slot.dataset.slot.startsWith(hour));
+      if (button.disabled && this.pickupHour === hour) this.pickupHour = null;
+    }
     if (this.selectedDate && this.selectedDate < firstDay) {
+      // Clear the calendar's saved date too, so reopening it cannot restore an expired month.
+      this.selectedDate = null;
+      this.calendar.select(null);
       this.answered.delete('date');
       this.current = 'date';
       return false;
@@ -276,7 +320,7 @@ class DlhSafariBooking extends HTMLElement {
     const count = this.totalGuests;
     const upsells = this.selectedUpsells;
     const isPrivate = this.isPrivate;
-    const sharedTotal = lineTotal(this.guests);
+    const sharedTotal = this.privateOnly ? 0 : lineTotal(this.guests);
     const baseTotal = isPrivate ? this.privateTotal : sharedTotal;
     const extrasTotal = lineTotal(upsells.filter((row) => row.dataset.variantId));
     const total = baseTotal + extrasTotal;
@@ -291,8 +335,15 @@ class DlhSafariBooking extends HTMLElement {
       row.classList.toggle('is-active', this.qty(row) > 0);
     });
     if (this.rides.length) this.updateRides(sharedTotal);
+    if (this.hourPrompt) this.hourPrompt.hidden = !!this.pickupHour;
+    this.hours.forEach((button) => {
+      const active = this.pickupHour === button.dataset.pickupHour;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
     this.slots.forEach((button) => {
       const active = this.pickup === button.dataset.slot && this.editing !== 'time';
+      if (this.hours.length) button.hidden = !this.pickupHour || !button.dataset.slot.startsWith(this.pickupHour);
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     });
@@ -372,7 +423,7 @@ class DlhSafariBooking extends HTMLElement {
       properties: {
         ...properties,
         'Private vehicle': this.privateUnits === 1 ? this.privateLabel : `${this.privateLabel}, your group only (priced as ${quantity} seats)`,
-        Guests: this.party(),
+        Guests: this.party(this.privateOnly),
       },
     };
   }

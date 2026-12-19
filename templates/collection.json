@@ -94,13 +94,13 @@
           "settings": {
             "product": "sunrise-morning-desert-safari",
             "fallback_product": "sunrise-desert-safari",
-            "when": "04:00 – 09:00",
-            "meta": "Hourly pickups in Dubai · up to 6 guests",
-            "tagline": "Catch the first light on the Red Dunes or start later for the same 4×4 drive, sandboarding and camel ride.",
+            "when": "04:00 – 10:00",
+            "meta": "Private 4×4 · up to 6 guests",
+            "tagline": "Choose a Dubai pickup every 15 minutes from 04:00 to 10:00 for a drive in the Red Dunes, sandboarding and a camel ride.",
             "highlights": "30 min dune bashing\nPhoto stop\nSandboarding\nCamel ride",
             "best_for": "Sunrise photos or a later start",
-            "price_source": "first",
-            "price_unit": "",
+            "price_source": "max",
+            "price_unit": "per private 4×4",
             "badge": ""
           }
         },
@@ -367,7 +367,7 @@
           "type": "faq_item",
           "settings": {
             "question": "Which experiences are private?",
-            "answer": "The Sunrise/Morning Desert Safari offers a private 4×4 for up to 6 guests, with pickups from 04:00 to 09:00. The private camel ride takes up to 2 guests per camel. The Flying Dress Photoshoot is available for solo guests, couples and groups."
+            "answer": "The Sunrise/Morning Desert Safari is exclusively private, with up to 6 guests per 4×4 and pickups every 15 minutes from 04:00 to 10:00, Dubai time. The private camel ride takes up to 2 guests per camel. The Flying Dress Photoshoot is available for solo guests, couples and groups."
           }
         },
         "faq_kids": {
