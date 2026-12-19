@@ -6,7 +6,6 @@
   @param {string} class - Image class
   @param {string} sizes - Rendered width for each breakpoint
   @param {boolean} [eager] - Prioritise the first visible banner
-  @param {string} [image_ref] - Image reference used for product card transitions
 {%- enddoc -%}
 {%- liquid
   assign src = file | asset_url
@@ -22,52 +21,11 @@
     when 'dlh-safari-fire.webp'
       assign dimensions = '1253x751'
       assign focus = '43% 28%'
-    when 'dlh-evening-cruiser.webp'
-      assign dimensions = '1175x714'
-      assign focus = '59% 50%'
-    when 'dlh-evening-sand-spray.webp'
-      assign dimensions = '301x199'
-    when 'dlh-evening-sandboarding.webp'
-      assign dimensions = '2100x1400'
-      assign focus = '77% 79%'
-    when 'dlh-evening-gate.webp'
-      assign dimensions = '1600x1066'
-      assign focus = '50% 33%'
-    when 'dlh-evening-falcon.webp'
-      assign dimensions = '1080x1350'
-    when 'dlh-evening-camel.webp'
-      assign dimensions = '262x174'
-    when 'dlh-evening-dinner.webp'
-      assign dimensions = '286x189'
-    when 'dlh-evening-henna.webp'
-      assign dimensions = '283x189'
-    when 'dlh-evening-dance.webp'
-      assign dimensions = '423x270'
-    when 'dlh-evening-fireworks.webp'
-      assign dimensions = '380x252'
-    when 'dlh-evening-tanoura.webp'
-      assign dimensions = '1600x969'
-      assign focus = '52% 36%'
-    when 'dlh-morning-cruiser.webp'
-      assign dimensions = '1013x565'
-      assign focus = '56% 25%'
     when 'dlh-morning-ridge.webp'
       assign dimensions = '1440x1440'
       assign focus = '54% 46%'
     when 'dlh-morning-couple.webp'
       assign dimensions = '571x714'
-    when 'dlh-morning-dawn.webp'
-      assign dimensions = '717x714'
-      assign focus = '76% 42%'
-    when 'dlh-morning-camels.webp'
-      assign dimensions = '1280x714'
-      assign focus = '48% 54%'
-    when 'dlh-balloon-sunrise.webp'
-      assign dimensions = '1000x1500'
-      assign focus = '50% 68%'
-    when 'dlh-flying-dress.webp'
-      assign dimensions = '1024x1280'
-      assign focus = '50% 56%'
     when 'dlh-camp-chef.webp'
       assign dimensions = '1044x1567'
     when 'dlh-camp-evening.webp', 'dlh-camp-buffet.webp', 'dlh-camp-bbq.webp'
@@ -93,7 +51,6 @@
   width="{{ width }}"
   height="{{ dimensions.last }}"
   alt="{{ alt | escape }}"
-  {% if image_ref != blank %}ref="{{ image_ref }}"{% endif %}
   {% if focus %}style="object-position: {{ focus }}"{% endif %}
   {% if eager %}loading="eager" fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}
 >

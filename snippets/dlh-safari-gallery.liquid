@@ -1,6 +1,6 @@
 {%- doc -%}
   The mosaic and the carousel open the same album without leaving the booking.
-  @param {block[]} photos - Gallery blocks in the order set in the theme editor
+  @param {object[]} photos - Product image media, in the admin order
   @param {string} title - Experience name
   @param {string} section_id - Unique suffix for the dialog and heading
   @param {string} label - Localised label for photos
@@ -14,28 +14,21 @@
   {% if mosaic %}role="group" aria-label="{{ label | escape }}"{% endif %}
 >
   {%- if mosaic -%}
-    {%- liquid
-      assign featured = photos | map: 'settings' | where: 'banner', true
-      assign remaining = 5 | minus: featured.size
-      assign shown = 0
-    -%}
-    {%- for block in photos -%}
+    {%- for photo in photos limit: 5 -%}
       {%- liquid
-        unless block.settings.banner
-          if remaining <= 0
-            continue
-          endif
-          assign remaining = remaining | minus: 1
-        endunless
-        assign photo = block.settings.image
-        assign alt = photo.alt | default: block.settings.title | default: title
-        assign shown = shown | plus: 1
+        assign alt = photo.alt | default: title
+        assign focus = ''
+        if photo.presentation.focal_point != blank
+          assign focus = 'object-position: ' | append: photo.presentation.focal_point
+        endif
         assign eager = false
         assign loading = 'lazy'
+        assign fetch = 'auto'
         assign sizes = '(min-width: 1520px) 230px, (min-width: 1101px) calc(25vw - 150px), 24vw'
-        if shown == 1
+        if forloop.first
           assign eager = true
           assign loading = 'eager'
+          assign fetch = 'high'
           assign sizes = '(min-width: 1520px) 464px, (min-width: 1101px) calc(50vw - 300px), (min-width: 600px) 48vw, 100vw'
         endif
       -%}
@@ -47,17 +40,12 @@
         aria-controls="SafariGallery-{{ section_id }}"
         aria-label="{{ 'actions.open_image_in_full_screen' | t | escape }} — {{ alt | escape }}"
       >
-        {%- if photo != blank -%}
-          {{
-            photo | image_url: width: 1600 | image_tag:
-              widths: '160, 240, 320, 480, 720, 960, 1280, 1600',
-              sizes: sizes, loading: loading, preload: eager, class: 'dlh-ps__preview-img', alt: alt
-          }}
-        {%- else -%}
-          {% render 'dlh-asset-image', file: block.settings.image_asset, alt: alt, class: 'dlh-ps__preview-img', sizes: sizes, eager: eager %}
-        {%- endif -%}
+        {{
+          photo | image_url: width: 1600 | image_tag:
+            widths: '160, 240, 320, 480, 720, 960, 1280, 1600',
+            sizes: sizes, loading: loading, preload: eager, fetchpriority: fetch, class: 'dlh-ps__preview-img', alt: alt, style: focus
+        }}
       </button>
-      {%- if shown == 5 %}{% break %}{% endif -%}
     {%- endfor -%}
     {%- if badge != blank -%}
       <span class="dlh-ps__badge dlh-ps__mosaic-badge">{% render 'dlh-badge-label', text: badge %}</span>
@@ -99,35 +87,39 @@
       </button>
     </div>
     <ul ref="grid" class="dlh-ps__album-grid" role="list" aria-label="{{ label | escape }}">
-      {%- for block in photos -%}
+      {%- for photo in photos -%}
         {%- liquid
-          assign photo = block.settings.image
-          assign alt = photo.alt | default: block.settings.title | default: title
-          case block.settings.layout
-            when 'panorama'
-              assign sizes = '(min-width: 1100px) 1024px, 96vw'
-            when 'wide'
-              assign sizes = '(min-width: 1100px) 680px, (min-width: 700px) 62vw, 96vw'
-            else
-              assign sizes = '(min-width: 1100px) 336px, (min-width: 700px) 31vw, 96vw'
-          endcase
+          comment
+            The photo's proportions choose its tile: very wide shots fill a row,
+            square and tall ones span two rows.
+          endcomment
+          assign alt = photo.alt | default: title
+          assign focus = ''
+          if photo.presentation.focal_point != blank
+            assign focus = 'object-position: ' | append: photo.presentation.focal_point
+          endif
+          assign ratio = photo.preview_image.aspect_ratio
+          assign layout = 'standard'
+          assign sizes = '(min-width: 1100px) 336px, (min-width: 700px) 31vw, 96vw'
+          if ratio >= 1.7
+            assign layout = 'panorama'
+            assign sizes = '(min-width: 1100px) 1024px, 96vw'
+          elsif ratio < 1.1
+            assign layout = 'portrait'
+          endif
         -%}
-        <li class="dlh-ps__photo dlh-ps__photo--{{ block.settings.layout }}" {{ block.shopify_attributes }}>
+        <li class="dlh-ps__photo dlh-ps__photo--{{ layout }}">
           <button
             type="button"
             ref="tiles[]"
             on:click="/showPhoto/{{ forloop.index0 }}"
             aria-label="{{ 'actions.open_image_in_full_screen' | t | escape }} — {{ alt | escape }}"
           >
-            {%- if photo != blank -%}
-              {{
-                photo | image_url: width: 2100 | image_tag:
-                  widths: '320, 480, 720, 960, 1280, 1600, 2100',
-                  sizes: sizes, loading: 'lazy', class: 'dlh-ps__photo-img', alt: alt
-              }}
-            {%- else -%}
-              {% render 'dlh-asset-image', file: block.settings.image_asset, alt: alt, class: 'dlh-ps__photo-img', sizes: sizes %}
-            {%- endif -%}
+            {{
+              photo | image_url: width: 2100 | image_tag:
+                widths: '320, 480, 720, 960, 1280, 1600, 2100',
+                sizes: sizes, loading: 'lazy', class: 'dlh-ps__photo-img', alt: alt, style: focus
+            }}
           </button>
         </li>
       {%- endfor -%}

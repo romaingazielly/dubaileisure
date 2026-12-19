@@ -109,9 +109,6 @@
       assign card_price = product.selected_or_first_available_variant.price
     endif
     assign image = product.featured_image
-    capture thumbnail
-      render 'dlh-thumbnail-asset', handle: product.handle
-    endcapture
     assign card_title = product.title
     if product.handle == 'sunrise-desert-safari'
       assign card_title = 'Sunrise/Morning Desert Safari'
@@ -149,9 +146,7 @@
     class="dlh-exp-card__link"
   >
     <div class="dlh-exp-card__media">
-      {%- if thumbnail != blank -%}
-        {% render 'dlh-asset-image', file: thumbnail, alt: card_title, class: 'dlh-exp-card__img', sizes: card_sizes %}
-      {%- elsif image -%}
+      {%- if image -%}
         {{
           image
           | image_url: width: 1200

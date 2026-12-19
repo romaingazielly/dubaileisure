@@ -90,10 +90,7 @@
 
       {%- if flagship != blank -%}
         <a href="{{ flagship.url }}" class="dlh-ch__flagship">
-          {%- capture thumbnail -%}{% render 'dlh-thumbnail-asset', handle: flagship.handle %}{%- endcapture -%}
-          {%- if thumbnail != blank -%}
-            {% render 'dlh-asset-image', file: thumbnail, alt: '', class: 'dlh-ch__flagship-img', sizes: '72px' %}
-          {%- elsif flagship.featured_image != blank -%}
+          {%- if flagship.featured_image != blank -%}
             {{
               flagship.featured_image
               | image_url: width: 240

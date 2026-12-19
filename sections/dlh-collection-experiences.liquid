@@ -77,15 +77,12 @@
 
 {%- comment -%} Small photo of the signature experience, reused by every pointer strip {%- endcomment -%}
 {%- capture flagship_thumb -%}
-  {%- capture thumbnail -%}{% render 'dlh-thumbnail-asset', handle: flagship_handle %}{%- endcapture -%}
   {%- if section.settings.flagship_image_1 != blank -%}
     {{ section.settings.flagship_image_1 | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '56px', alt: '' }}
-  {%- elsif thumbnail != blank -%}
-    {% render 'dlh-asset-image', file: thumbnail, alt: '', class: 'dlh-cx__pointer-img', sizes: '56px' %}
-  {%- elsif section.settings.flagship_image_1_asset != blank -%}
-    <img src="{{ section.settings.flagship_image_1_asset | asset_url }}" alt="" width="1000" height="1250" loading="lazy" decoding="async">
   {%- elsif flagship.featured_image != blank -%}
     {{ flagship.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '56px', alt: '' }}
+  {%- elsif section.settings.flagship_image_1_asset != blank -%}
+    <img src="{{ section.settings.flagship_image_1_asset | asset_url }}" alt="" width="1000" height="1250" loading="lazy" decoding="async">
   {%- endif -%}
 {%- endcapture -%}
 

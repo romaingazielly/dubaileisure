@@ -26,15 +26,8 @@
   endif
 
   if resource_type == 'product'
-    capture thumbnail
-      render 'dlh-thumbnail-asset', handle: resource.handle
-    endcapture
     if settings.transition_to_main_product
-      if thumbnail != blank
-        assign featured_media_url = thumbnail | asset_url
-      else
-        assign featured_media_url = resource.selected_or_first_available_variant.featured_image | default: resource.featured_media.preview_image | image_url: width: image_width
-      endif
+      assign featured_media_url = resource.selected_or_first_available_variant.featured_image | default: resource.featured_media.preview_image | image_url: width: image_width
     endif
   endif
 %}
@@ -81,29 +74,25 @@
           assign primary_focal_point_style = 'object-position: ' | append: resource.media[0].presentation.focal_point | append: ';'
         endif
       %}
-      {%- if thumbnail != blank or featured_image != blank -%}
+      {%- if featured_image != blank -%}
         {% liquid
           assign ref_image_to_transition = ''
           if settings.transition_to_main_product
             assign ref_image_to_transition = 'imagesToTransition[]'
           endif
         %}
-        {%- if thumbnail != blank -%}
-          {% render 'dlh-asset-image', file: thumbnail, alt: resource.title, class: 'resource-card__image', sizes: image_sizes, image_ref: ref_image_to_transition %}
-        {%- else -%}
-          {{
-            featured_image
-            | image_url: width: image_width
-            | image_tag:
-              loading: 'lazy',
-              class: 'resource-card__image',
-              widths: widths,
-              sizes: image_sizes,
-              ref: ref_image_to_transition,
-              data-media-id: featured_image.id,
-              style: primary_focal_point_style
-          }}
-        {%- endif -%}
+        {{
+          featured_image
+          | image_url: width: image_width
+          | image_tag:
+            loading: 'lazy',
+            class: 'resource-card__image',
+            widths: widths,
+            sizes: image_sizes,
+            ref: ref_image_to_transition,
+            data-media-id: featured_image.id,
+            style: primary_focal_point_style
+        }}
         {%- if image_hover and resource.media.size > 1 -%}
           {% liquid
             assign secondary_focal_point_style = ''

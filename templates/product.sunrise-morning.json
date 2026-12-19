@@ -3,26 +3,6 @@
     "main": {
       "type": "dlh-pdp-safari",
       "blocks": {
-        "photo_drive": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-morning-cruiser.webp", "title": "A 4×4 descending a dune in the morning light", "layout": "panorama", "banner": true }
-        },
-        "photo_ridge": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-morning-ridge.webp", "title": "A guest standing on the crest of a red dune", "layout": "portrait", "banner": false }
-        },
-        "photo_couple": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-morning-couple.webp", "title": "Two guests watching the sun rise over the desert", "layout": "portrait", "banner": false }
-        },
-        "photo_sunrise": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-morning-dawn.webp", "title": "A woman walking along a dune ridge at sunrise", "layout": "portrait", "banner": false }
-        },
-        "photo_camels": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-morning-camels.webp", "title": "A guide with a line of camels in the early morning light", "layout": "panorama", "banner": true }
-        },
         "departure": {
           "type": "fact",
           "settings": { "icon": "clock", "label": "04:00 – 10:00", "detail": "Every 15 minutes, Dubai time" }
@@ -57,7 +37,6 @@
         }
       },
       "block_order": [
-        "photo_drive", "photo_ridge", "photo_couple", "photo_sunrise", "photo_camels",
         "departure", "transfer", "dunes", "group", "licensed", "team", "payment", "pickup"
       ],
       "settings": {

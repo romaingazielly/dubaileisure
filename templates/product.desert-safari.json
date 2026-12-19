@@ -12,58 +12,6 @@
     "main": {
       "type": "dlh-pdp-safari",
       "blocks": {
-        "photo_convoy": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-safari-convoy.webp", "title": "A 4×4 convoy following tracks across the dunes", "layout": "wide", "banner": true }
-        },
-        "photo_sand_spray": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-sand-spray.webp", "title": "A Land Cruiser spraying sand on a tight turn", "layout": "standard", "banner": false }
-        },
-        "photo_sandboarding": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-sandboarding.webp", "title": "A guest sandboarding down a dune", "layout": "wide", "banner": true }
-        },
-        "photo_gate": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-gate.webp", "title": "The entrance to the Dubai Leisure desert camp", "layout": "standard", "banner": true }
-        },
-        "photo_falcon": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-falcon.webp", "title": "A guest holding a falcon on a gloved hand", "layout": "portrait", "banner": false }
-        },
-        "photo_camel": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-camel.webp", "title": "A guest meeting a camel by the palms", "layout": "standard", "banner": false }
-        },
-        "photo_dinner": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-dinner.webp", "title": "Tables set for dinner in the camp courtyard at dusk", "layout": "standard", "banner": false }
-        },
-        "photo_henna": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-henna.webp", "title": "An artist drawing a henna pattern on a guest’s hand", "layout": "standard", "banner": false }
-        },
-        "photo_buffet": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-camp-buffet.webp", "title": "Serving counters inside the camp buffet", "layout": "standard", "banner": false }
-        },
-        "photo_dance": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-dance.webp", "title": "A belly dancer performing with illuminated wings", "layout": "standard", "banner": false }
-        },
-        "photo_fire": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-safari-fire.webp", "title": "A fire performer breathing flames above the stage", "layout": "standard", "banner": true }
-        },
-        "photo_sparks": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-fireworks.webp", "title": "Sparks spelling Dubai Leisure during the fire show", "layout": "standard", "banner": false }
-        },
-        "photo_tanoura": {
-          "type": "photo",
-          "settings": { "image_asset": "dlh-evening-tanoura.webp", "title": "A Tanoura dancer spinning in a brightly lit skirt", "layout": "panorama", "banner": true }
-        },
         "fact_1": {
           "type": "fact",
           "settings": {
@@ -182,19 +130,6 @@
         }
       },
       "block_order": [
-        "photo_convoy",
-        "photo_sand_spray",
-        "photo_sandboarding",
-        "photo_gate",
-        "photo_falcon",
-        "photo_camel",
-        "photo_dinner",
-        "photo_henna",
-        "photo_buffet",
-        "photo_dance",
-        "photo_fire",
-        "photo_sparks",
-        "photo_tanoura",
         "fact_1",
         "fact_2",
         "fact_3",

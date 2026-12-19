@@ -23,52 +23,6 @@
   background: linear-gradient(135deg, #8a5a2e, #3d1f0f);
 }
 
-/* Keep smaller photos clear of the booking card and blend their edges into the banner. */
-.dlh-ps__media--fit {
-  overflow: hidden;
-}
-
-.dlh-ps__media--fit::before {
-  content: '';
-  position: absolute;
-  inset: -60px;
-  background: var(--dlh-backdrop) center / cover;
-  filter: blur(44px) brightness(0.78);
-}
-
-.dlh-ps__media--fit .dlh-hero__img {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(100%, 720px);
-  object-position: 50% 20%;
-}
-
-.dlh-ps__media--portrait .dlh-hero__img {
-  width: min(100%, 600px);
-  object-position: 50% 10%;
-}
-
-@media (min-width: 721px) {
-  .dlh-ps__media--fit .dlh-hero__img {
-    mask-image: linear-gradient(90deg, transparent, black 18% 82%, transparent);
-  }
-}
-
-@media (min-width: 1101px) {
-  .dlh-ps__media--fit .dlh-hero__img {
-    left: min(67%, calc(50% + 282px));
-  }
-}
-
-@media (max-width: 560px) {
-  .dlh-ps__media--fit:not(.dlh-ps__media--portrait) .dlh-hero__img {
-    height: 65%;
-    mask-image: linear-gradient(black 65%, transparent);
-  }
-}
-
 .dlh-ps__hero .dlh-hero__media :is(video, iframe) {
   display: block;
   width: 100%;
@@ -563,10 +517,6 @@
   .dlh-ps__album-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: min(22vw, 248px);
-  }
-
-  .dlh-ps__photo--wide {
-    grid-column: span 2;
   }
 
   .dlh-ps__photo--portrait,
@@ -1502,6 +1452,19 @@ html:has(.dlh-ps__dialog[open]) {
   padding: 0;
   border: 0;
   background: none;
+}
+
+/* Phones: the booking card on the page matches the pop-in, a plain line instead of pills. */
+@media (max-width: 768px) {
+  .dlh-ps__card .dlh-pv__reass {
+    justify-content: center;
+  }
+
+  .dlh-ps__card .dlh-pv__reass-item {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
 }
 
 .dlh-ps__card button:focus-visible,

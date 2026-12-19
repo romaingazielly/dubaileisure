@@ -8,9 +8,7 @@
     endif
   endif
   assign copy = 'sections.dlh-pdp-moment.' | append: experience | append: '_'
-  assign photo_setting = experience | append: '_photo'
   assign intro_setting = experience | append: '_intro'
-  assign cover = section.settings[photo_setting]
   assign cover_alt = copy | append: 'cover_alt' | t
   assign intro = copy | append: 'intro' | t
   assign variant = product.selected_or_first_available_variant
@@ -24,23 +22,18 @@
     render 'dlh-whatsapp-url', message: contact_message
   endcapture
   assign contact = whatsapp | default: pages.contact.url
-  assign photos = product.images
+  comment
+    The product's first image is the portrait cover; the next one opens the
+    landscape slot below the booking card.
+  endcomment
+  assign cover = product.images.first
+  assign photos = product.images | reject: 'id', cover.id
+  assign cover_alt = cover.alt | default: cover_alt
+  assign cover_url = cover | image_url: width: 1800
   if experience == 'balloon'
-    assign cover_url = 'dlh-balloon-sunrise.webp' | asset_url
-    assign cover_width = 1000
-    assign cover_height = 1500
     assign icons = 'clock,pickup,award' | split: ','
   else
-    assign cover_url = 'dlh-flying-dress.webp' | asset_url
-    assign cover_width = 1024
-    assign cover_height = 1280
     assign icons = 'dress,camera,cancel' | split: ','
-  endif
-  if cover != blank
-    assign cover_url = cover | image_url: width: 1800
-    assign cover_alt = cover.alt | default: cover_alt
-    assign cover_width = cover.width
-    assign cover_height = cover.height
   endif
 -%}
 
@@ -61,8 +54,6 @@
             sizes: '(max-width: 899px) 100vw, (max-width: 1520px) 52vw, 740px',
             loading: 'eager', fetchpriority: 'high', preload: true, alt: cover_alt
         }}
-      {%- else -%}
-        <img src="{{ cover_url }}" width="{{ cover_width }}" height="{{ cover_height }}" alt="{{ cover_alt | escape }}" fetchpriority="high">
       {%- endif -%}
       <h1>
         {{ copy | append: 'title' | t | escape }}
@@ -136,7 +127,9 @@
       <svg width="24" height="24" aria-hidden="true"><use href="#dlh-ico-x"/></svg>
     </button>
     <div class="dlh-moment__slides" tabindex="0" role="group" aria-label="{{ 'sections.dlh-pdp-moment.photos' | t | escape }}">
-      <img src="{{ cover_url }}" width="{{ cover_width }}" height="{{ cover_height }}" alt="{{ cover_alt | escape }}" loading="lazy">
+      {%- if cover != blank -%}
+        {{ cover | image_url: width: 2000 | image_tag: loading: 'lazy', alt: cover_alt }}
+      {%- endif -%}
       {%- for image in photos -%}
         {%- assign alt = image.alt | default: product.title -%}
         {%- if forloop.first -%}{%- assign alt = landscape_alt -%}{%- endif -%}
@@ -222,7 +215,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Leave the images and introductions blank to use the original portraits and translated copy."
+      "content": "Photos come from the product media: the first one is the portrait cover, the second the landscape photo. Leave the introductions blank to use the translated copy."
     },
     {
       "type": "range",
@@ -238,12 +231,6 @@
       "content": "Hot Air Balloon Dubai"
     },
     {
-      "type": "image_picker",
-      "id": "balloon_photo",
-      "label": "Balloon portrait",
-      "info": "Use a photo with clear sky above the balloons."
-    },
-    {
       "type": "textarea",
       "id": "balloon_intro",
       "label": "Flight introduction"
@@ -257,12 +244,6 @@
     {
       "type": "header",
       "content": "Flying Dress Photoshoot"
-    },
-    {
-      "type": "image_picker",
-      "id": "dress_photo",
-      "label": "Flying Dress portrait",
-      "info": "Use a photo with clear sky above the dress."
     },
     {
       "type": "textarea",

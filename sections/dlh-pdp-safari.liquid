@@ -24,18 +24,10 @@
     endif
   endif
   comment
-    The album and its previews share the editor's photo order. Keep the
-    carousel for short albums and the product media fallback.
+    Photos come from the product media, in the admin order: the first five
+    fill the mosaic. Short albums keep the carousel.
   endcomment
-  assign dlh_photos = section.blocks | where: 'type', 'photo'
-  for photo in dlh_photos
-    if photo.settings.image == blank and photo.settings.image_asset == blank
-      assign dlh_photos = dlh_photos | reject: 'id', photo.id
-    endif
-  endfor
-  if dlh_photos != blank
-    assign dlh_media = dlh_photos | map: 'settings'
-  endif
+  assign dlh_photos = dlh_media | where: 'media_type', 'image'
   assign dlh_mosaic = false
   if dlh_photos.size >= 5
     assign dlh_mosaic = true
@@ -181,25 +173,8 @@
               {% endif %}
               {% if forloop.first %}data-dlh-prime{% endif %}
             >
-              {%- liquid
-                assign backdrop = blank
-                assign banner_sizes = '(max-width: 800px) 800px, 100vw'
-                if dlh_photos != blank and media.banner == false
-                  assign banner_sizes = '(min-width: 720px) 720px, 100vw'
-                  if media.image != blank
-                    assign backdrop = media.image | image_url: width: 80
-                  else
-                    assign backdrop = media.image_asset | asset_url | append: '&width=80'
-                  endif
-                endif
-              -%}
-              <div
-                class="dlh-hero__media{% if backdrop != blank %} dlh-ps__media--fit{% if media.layout == 'portrait' %} dlh-ps__media--portrait{% endif %}{% endif %}"
-                {% if backdrop != blank %}style="--dlh-backdrop: url('{{ backdrop | escape }}')"{% endif %}
-              >
-                {%- if dlh_photos != blank and media.image == blank -%}
-                  {% render 'dlh-asset-image', file: media.image_asset, alt: media.title, class: 'dlh-hero__img', sizes: banner_sizes, eager: forloop.first %}
-                {%- elsif dlh_photos != blank or media.media_type == 'image' -%}
+              <div class="dlh-hero__media">
+                {%- if media.media_type == 'image' -%}
                   {%- liquid
                     comment
                       First image = LCP element: eager, preloaded, high fetch priority. The hero spans the viewport.
@@ -207,8 +182,7 @@
                     assign dlh_loading = 'lazy'
                     assign dlh_fetch = 'low'
                     assign dlh_preload = false
-                    assign banner = media.image | default: media
-                    assign banner_alt = banner.alt | default: media.title
+                    assign banner_alt = media.alt | default: dlh_title
                     if forloop.first
                       assign dlh_loading = 'eager'
                       assign dlh_fetch = 'high'
@@ -216,14 +190,14 @@
                     endif
                   -%}
                   {{
-                    banner
+                    media
                     | image_url: width: 2400
                     | image_tag:
                       loading: dlh_loading,
                       fetchpriority: dlh_fetch,
                       preload: dlh_preload,
                       widths: '480, 750, 1100, 1500, 2000, 2400',
-                      sizes: banner_sizes,
+                      sizes: '(max-width: 800px) 800px, 100vw',
                       class: 'dlh-hero__img',
                       alt: banner_alt
                   }}
@@ -691,28 +665,6 @@
     { "type": "text", "id": "whatsapp_text", "label": "Help text", "default": "Chat with us on WhatsApp." }
   ],
   "blocks": [
-    {
-      "type": "photo",
-      "name": "Gallery photo",
-      "settings": [
-        { "type": "image_picker", "id": "image", "label": "Photo" },
-        { "type": "text", "id": "image_asset", "label": "Theme photo filename", "info": "Used if no photo is selected above." },
-        { "type": "text", "id": "title", "label": "Photo description" },
-        { "type": "checkbox", "id": "banner", "label": "Feature this photo", "info": "Choose five photos for the mosaic. In the carousel, featured photos fill the banner.", "default": false },
-        {
-          "type": "select",
-          "id": "layout",
-          "label": "Gallery layout",
-          "default": "standard",
-          "options": [
-            { "value": "standard", "label": "Standard" },
-            { "value": "wide", "label": "Wide" },
-            { "value": "portrait", "label": "Portrait" },
-            { "value": "panorama", "label": "Full row" }
-          ]
-        }
-      ]
-    },
     {
       "type": "fact",
       "name": "Key fact",
