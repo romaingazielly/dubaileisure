@@ -1664,6 +1664,13 @@
     "name": "t:names.cart",
     "settings": [
       {
+        "type": "checkbox",
+        "id": "show_add_to_cart",
+        "label": "Show Add to cart button",
+        "info": "Applies to every product page. When off, visitors book straight to checkout.",
+        "default": true
+      },
+      {
         "type": "select",
         "id": "cart_type",
         "label": "t:settings.cart_type",

@@ -101,9 +101,11 @@
         <span aria-live="polite" data-total>{% render 'dlh-money', amount: total %}</span>
         <span class="svg-wrapper">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
       </button>
-      <button type="submit" data-cart-button aria-label="{{ 'products.product.add_to_cart' | t | escape }}" title="{{ 'products.product.add_to_cart' | t | escape }}">
-        <svg width="22" height="22" aria-hidden="true"><use href="#dlh-ico-cart"/></svg>
-      </button>
+      {%- if settings.show_add_to_cart -%}
+        <button type="submit" data-cart-button aria-label="{{ 'products.product.add_to_cart' | t | escape }}" title="{{ 'products.product.add_to_cart' | t | escape }}">
+          <svg width="22" height="22" aria-hidden="true"><use href="#dlh-ico-cart"/></svg>
+        </button>
+      {%- endif -%}
       {%- if experience == 'dress' and contact != blank -%}
         <a class="button dlh-moment__quote" href="{{ contact | escape }}" data-quote-link{% if whatsapp != blank %} target="_blank" rel="noopener"{% endif %}>
           {%- if whatsapp != blank -%}

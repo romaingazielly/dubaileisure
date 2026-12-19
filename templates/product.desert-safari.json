@@ -239,7 +239,6 @@
         "upsells_hint": "Optional",
         "continue_label": "Continue",
         "primary_label": "Book now",
-        "show_add_to_cart": true,
         "whatsapp_url": "",
         "whatsapp_title": "Questions before booking?",
         "whatsapp_text": "Chat with us on WhatsApp."
