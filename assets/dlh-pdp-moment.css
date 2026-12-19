@@ -771,8 +771,11 @@ html:has(.dlh-moment__viewer[open]) {
 }
 
 @media (max-width: 560px) {
+  /* Full screen width: the photo steps out of the content gutter. */
   .dlh-moment__cover {
     aspect-ratio: 1 / 1.14;
+    margin-inline: calc(-1 * var(--dlh-content-rail-pad, 0px));
+    border-radius: 0;
   }
 
   .dlh-moment__choices label {

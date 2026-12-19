@@ -373,10 +373,17 @@
     padding-block-start: 20px;
   }
 
+  /* Full screen width: the gallery steps out of the content gutter. */
   .dlh-ps__mosaic {
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: minmax(0, 3.7fr) minmax(0, 1fr);
     aspect-ratio: 1.16;
+    margin-inline: calc(-1 * var(--dlh-content-rail-pad, 0px));
+    border-radius: 0;
+  }
+
+  .dlh-ps__mosaic .dlh-ps__photos {
+    margin-inline-start: var(--dlh-content-rail-pad, 0px);
   }
 
   .dlh-ps__preview:first-child,
