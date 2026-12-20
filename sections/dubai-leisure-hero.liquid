@@ -46,7 +46,7 @@
             {% if block.type == 'slide' %}
               {% assign dlh_slide_i = dlh_slide_i | plus: 1 %}
               <div
-                class="dlh-hero__slide{% if block.settings.image == blank and block.settings.image_asset != blank %} dlh-hero__slide--safari{% endif %}"
+                class="dlh-hero__slide{% if block.settings.overlay == 'navy' %} dlh-hero__slide--safari{% endif %}"
                 {% if dlh_slide_i == 1 %}
                   data-dlh-prime
                 {% endif %}
@@ -57,13 +57,14 @@
                 {{ block.shopify_attributes }}
               >
                 <div class="dlh-hero__media">
-                  {% if block.settings.image != blank or block.settings.image_asset != blank %}
+                  {% if block.settings.image != blank %}
                     {% liquid
                       comment
                         First slide of the first section = LCP element: eager, preloaded, high fetch priority.
                         Other slides stay lazy and low priority (and are held back by CSS until it has loaded).
-                        The alt text is resolved here: a filter inside the image_tag arguments would apply to
-                        the whole tag and silently drop every argument that follows it.
+                        The alt text and the focal point are resolved here: a filter inside the image_tag
+                        arguments would apply to the whole tag and silently drop every argument that follows it.
+                        The focal point is the one set on the image in the Shopify admin.
                       endcomment
                       assign dlh_loading = 'lazy'
                       assign dlh_fetch = 'low'
@@ -77,25 +78,22 @@
                       endif
                       assign dlh_heading_full = block.settings.heading_line_1 | append: ' ' | append: block.settings.heading_accent | strip
                       assign dlh_alt = block.settings.image.alt | default: dlh_heading_full
+                      assign dlh_focus = 'object-position: ' | append: block.settings.image.presentation.focal_point
                     %}
-                    {% if block.settings.image != blank %}
-                      {{
-                        block.settings.image
-                        | image_url: width: 2880
-                        | image_tag:
-                          loading: dlh_loading,
-                          decoding: dlh_decoding,
-                          preload: dlh_preload,
-                          fetchpriority: dlh_fetch,
-                          widths: '375, 550, 750, 900, 1100, 1200, 1500, 2000, 2880',
-                          sizes: '100vw',
-                          class: 'dlh-hero__img',
-                          alt: dlh_alt
-                      }}
-                    {% else %}
-                      {% assign dlh_alt = block.settings.image_alt | default: dlh_alt %}
-                      {% render 'dlh-asset-image', file: block.settings.image_asset, alt: dlh_alt, class: 'dlh-hero__img', sizes: '(max-width: 960px) 960px, 100vw', eager: dlh_preload %}
-                    {% endif %}
+                    {{
+                      block.settings.image
+                      | image_url: width: 2880
+                      | image_tag:
+                        loading: dlh_loading,
+                        decoding: dlh_decoding,
+                        preload: dlh_preload,
+                        fetchpriority: dlh_fetch,
+                        widths: '375, 550, 750, 900, 1100, 1200, 1500, 2000, 2880',
+                        sizes: '100vw',
+                        class: 'dlh-hero__img',
+                        style: dlh_focus,
+                        alt: dlh_alt
+                    }}
                   {% else %}
                     {{ 'hero-apparel-1' | placeholder_svg_tag: 'dlh-hero__img dlh-hero__img--placeholder' }}
                   {% endif %}
@@ -252,18 +250,19 @@
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Image"
+          "label": "Image",
+          "info": "Le texte alternatif et le point focal se règlent sur l’image (Contenu > Fichiers, ou Modifier depuis ce sélecteur)."
         },
         {
-          "type": "text",
-          "id": "image_asset",
-          "label": "Photo du thème",
-          "info": "Nom du fichier dans les ressources du thème. Une image choisie ci-dessus a la priorité."
-        },
-        {
-          "type": "text",
-          "id": "image_alt",
-          "label": "Texte alternatif de la photo du thème"
+          "type": "select",
+          "id": "overlay",
+          "label": "Voile sur la photo",
+          "options": [
+            { "value": "dark", "label": "Sombre" },
+            { "value": "navy", "label": "Bleu nuit, accent doré" }
+          ],
+          "default": "dark",
+          "info": "Bleu nuit : assombrit le haut et la gauche de la photo pour garder le menu et le texte lisibles sur un ciel clair."
         },
         {
           "type": "text",

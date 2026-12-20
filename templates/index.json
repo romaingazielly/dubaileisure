@@ -53,21 +53,21 @@
         "slide_nJtNqA": {
           "type": "slide",
           "settings": {
-            "image_asset": "dlh-safari-convoy.webp",
-            "image_alt": "A convoy of 4×4s crossing the sunlit dunes outside Dubai",
+            "image": "shopify://shop_images/dlh-safari-convoy.webp",
+            "overlay": "navy",
             "badge": "DESERT ADVENTURE",
-            "heading_line_1": "Sunrise/Morning Desert Safari",
-            "heading_accent": "",
-            "text": "See the Red Dunes by private 4×4 at sunrise or later in the morning. Pickups in Dubai run every 15 minutes from 04:00 to 10:00.",
-            "button_label": "Choose a pickup time",
-            "button_link": "shopify://products/sunrise-morning-desert-safari"
+            "heading_line_1": "Where Golden",
+            "heading_accent": "Horizons Meet",
+            "text": "Chase the golden hour across an endless sea of sand in the heart of the Arabian desert.",
+            "button_label": "Chase the Dunes",
+            "button_link": "shopify://products/desert-safari"
           }
         },
         "slide_XRRhzM": {
           "type": "slide",
           "settings": {
-            "image_asset": "dlh-safari-camp-dusk.webp",
-            "image_alt": "The open-air dining area and illuminated stage at the desert camp at dusk",
+            "image": "shopify://shop_images/dlh-safari-camp-dusk.webp",
+            "overlay": "navy",
             "badge": "CURATED FOR YOU",
             "heading_line_1": "Luxury in the",
             "heading_accent": "Heart of the Dunes",
@@ -190,7 +190,7 @@
             "detail": "30 minutes of 4x4 dune bashing across the Red Dunes, then sandboarding.",
             "tone": "gold",
             "image_asset": "dlh-safari-dunes.webp",
-            "image_alt": "A Land Cruiser kicking up sand as it turns across a dune",
+            "image_alt": "A Land Cruiser kicking up sand as it turns across a dune"
           }
         },
         "camp": {
@@ -359,8 +359,14 @@
         "heading_accent": "adventure",
         "subheading": "",
         "collection": "all",
-        "first_products": ["dune-buggy", "desert-safari", "sunrise-morning-desert-safari"],
+        "first_products": [
+          "dune-buggy",
+          "desert-safari",
+          "sunrise-morning-desert-safari"
+        ],
         "max_products": 12,
+        "desktop_layout": "grid",
+        "columns_desktop": 4,
         "max_width": 1440,
         "show_rating": true,
         "show_tags": true,

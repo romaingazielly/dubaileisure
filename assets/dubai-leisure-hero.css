@@ -127,8 +127,9 @@
   pointer-events: none;
 }
 
-/* The convoy has a bright sky behind the white header. The camp has lights
-   behind the copy. Shade those areas while keeping the dunes in full colour. */
+/* Slide setting "Voile sur la photo" = navy. For photos with a bright sky behind the
+   white header or lights behind the copy (convoy, camp at dusk): shade those areas
+   while keeping the dunes in full colour. */
 .dlh-hero__slide--safari .dlh-hero__scrim {
   background:
     linear-gradient(to bottom, rgb(6 14 34 / 0.6), transparent 26%),
