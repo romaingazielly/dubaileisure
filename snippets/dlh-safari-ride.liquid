@@ -1,0 +1,28 @@
+{%- doc -%}
+  A vehicle choice, with a short description and its current price.
+  @param {string} key - Product handle or safari transport option
+  @param {string} title
+  @param {string} [description]
+  @param {number} [price]
+  @param {string} [prefix]
+  @param {boolean} [unavailable]
+{%- enddoc -%}
+<button type="button" class="dlh-ps__ride" data-ride="{{ key | escape }}" aria-pressed="false"{% if unavailable %} disabled{% endif %}>
+  <span class="dlh-ps__ride-mark" aria-hidden="true"></span>
+  <span class="dlh-ps__ride-info">
+    <b>{{ title | escape }}</b>
+    {%- if key == 'private' %}
+      <small data-private-text data-default="{{ description | escape }}">{{ description | escape }}</small>
+    {%- elsif description != blank -%}
+      <small>{{ description | escape }}</small>
+    {%- endif -%}
+  </span>
+  <span class="dlh-ps__ride-price" data-ride-price="{{ key | escape }}">
+    {%- if unavailable -%}
+      {{ 'products.product.sold_out' | t }}
+    {%- else -%}
+      {% if prefix != blank %}<small>{{ prefix | escape }}</small> {% endif -%}
+      {%- render 'dlh-money', amount: price -%}
+    {%- endif -%}
+  </span>
+</button>

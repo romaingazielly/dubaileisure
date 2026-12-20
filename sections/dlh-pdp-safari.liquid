@@ -276,23 +276,16 @@
       {%- if dlh_fact_blocks.size > 0 -%}
         <ul class="dlh-ps__facts" role="list">
           {%- for block in dlh_fact_blocks -%}
-            <li class="dlh-ps__fact" {{ block.shopify_attributes }}>
-              <span class="dlh-ps__fact-icon">
-                <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-{{ block.settings.icon }}"/></svg>
-              </span>
-              <span>
-                {%- if dlh_translate and dlh_fact_ids contains block.id -%}
-                  {%- assign fact_key = 'sections.dlh-pdp-safari.fact_' | append: block.id -%}
-                  <b>{{ fact_key | t }}</b>
-                  <small>{{ fact_key | append: '_detail' | t }}</small>
-                {%- else -%}
-                  <b>{{ block.settings.label }}</b>
-                  {%- if block.settings.detail != blank -%}
-                    <small>{{ block.settings.detail }}</small>
-                  {%- endif -%}
-                {%- endif -%}
-              </span>
-            </li>
+            {%- liquid
+              assign label = block.settings.label
+              assign detail = block.settings.detail
+              if dlh_translate and dlh_fact_ids contains block.id
+                assign fact_key = 'sections.dlh-pdp-safari.fact_' | append: block.id
+                assign label = fact_key | t
+                assign detail = fact_key | append: '_detail' | t
+              endif
+              render 'dlh-safari-fact', icon: block.settings.icon, label: label, detail: detail, attributes: block.shopify_attributes
+            -%}
           {%- endfor -%}
         </ul>
       {%- endif -%}
@@ -329,21 +322,12 @@
       </div>
     </div>
   {%- else -%}
-  <dlh-safari-booking
-    class="dlh-ps__card"
-    id="booking"
-    data-money-format="{% render 'dlh-money', format_only: true %}"
-    data-cart-add-url="{{ routes.cart_add_url }}.js"
-    data-cart-url="{{ routes.cart_url }}"
-    data-checkout-url="{{ routes.root_url | append: '/checkout' | replace: '//', '/' }}"
+  {%- capture dlh_attributes -%}
     data-max-guests="{{ dlh_max_guests }}"
     {% if dlh_private_only %}data-private-only{% endif %}
     data-guest-singular="{{ 'sections.dlh-pdp-safari.guest' | t | escape }}"
     data-guest-plural="{{ 'sections.dlh-pdp-safari.guests' | t | escape }}"
     data-request-label="{{ 'sections.dlh-pdp-safari.request_label' | t | escape }}"
-    data-try-again="{{ 'sections.dlh-pdp-safari.try_again' | t | escape }}"
-    data-product-id="{{ product.id }}"
-    data-product-title="{{ dlh_title | escape }}"
     {%- if dlh_private %}
       data-private-variant-id="{{ dlh_private_variant.id }}"
       data-private-total="{{ dlh_private_total }}"
@@ -353,199 +337,124 @@
       data-private-many="{{ 'sections.dlh-pdp-safari.private_many' | t | escape }}"
       data-private-included="{{ 'sections.dlh-pdp-safari.private_included' | t | escape }}"
     {%- endif %}
-  >
-    {%- comment -%} The card is sticky on desktop: this wrapper scrolls when the screen is shorter than the card. {%- endcomment -%}
-    <div class="dlh-ps__card-scroll">
-    <div class="dlh-ps__card-head">
-      <div>
-        {%- render 'dlh-price-pill', amount: dlh_lead_variant.price, label: dlh_prefix -%}
-        <span class="dlh-ps__per">{{ dlh_unit }}</span>
+  {%- endcapture -%}
+  {%- capture dlh_stages -%}
+    {%- comment -%}
+      One question at a time: guests, vehicle, date, then pickup time when offered. An answered step folds
+      into a one-line recap that reopens it. Upsells, total and buttons come once all are answered.
+    {%- endcomment -%}
+    <div class="dlh-ps__stage is-open" data-stage="guests">
+      {% render 'dlh-safari-recap', label: dlh_guests, edit: dlh_edit %}
+      <div class="dlh-pv__field dlh-ps__panel" data-stage-panel>
+        <div class="dlh-pv__label">
+          <span>{{ dlh_guests }}</span>
+        </div>
+        <div class="dlh-ps__guests">
+          {%- liquid
+            assign default_qty = section.settings.default_guests | at_most: dlh_max_guests
+            if dlh_private_only
+              render 'dlh-safari-guest', kind: 'adult', quantity: default_qty, copy: 'sections.dlh-pdp-safari.'
+              render 'dlh-safari-guest', kind: 'child', quantity: 0, copy: 'sections.dlh-pdp-safari.'
+            else
+              if dlh_private
+                assign included = dlh_private_included_label
+              endif
+              for variant in dlh_variants
+                render 'dlh-safari-guest', variant: variant, quantity: default_qty, included: included, copy: 'sections.dlh-pdp-safari.'
+                assign default_qty = 0
+              endfor
+            endif
+          -%}
+        </div>
+        {%- if section.settings.guests_note != blank -%}
+          <p class="dlh-ps__note">{{ section.settings.guests_note }}</p>
+        {%- endif -%}
+        <p class="dlh-ps__error" data-guests-error hidden role="alert">{{ 'sections.dlh-pdp-safari.empty' | t }}</p>
+        <button type="button" class="dlh-pv__cta dlh-pv__cta--primary dlh-ps__next" data-stage-next>
+          {{ dlh_next }}
+          <span class="dlh-ps__next-total" data-next-total>{% render 'dlh-money', amount: dlh_default_total %}</span>
+        </button>
       </div>
-      {%- if section.settings.price_note != blank -%}
-        <p class="dlh-pv__price-unit">{{ section.settings.price_note }}</p>
-      {%- endif -%}
     </div>
 
-    <form class="dlh-ps__form" novalidate data-booking-form>
-      {%- comment -%}
-        One question at a time: guests, vehicle, date, then pickup time when offered. An answered step folds
-        into a one-line recap that reopens it. Upsells, total and buttons come once all are answered.
-      {%- endcomment -%}
-      <div class="dlh-ps__stage is-open" data-stage="guests">
-        <button type="button" class="dlh-ps__recap" data-stage-recap hidden>
-          <span class="dlh-ps__recap-label">{{ dlh_guests }}</span>
-          <span class="dlh-ps__recap-value" data-stage-value></span>
-          <span class="dlh-ps__recap-edit">{{ dlh_edit }}</span>
-        </button>
-        <div class="dlh-pv__field dlh-ps__panel" data-stage-panel>
-          <div class="dlh-pv__label">
-            <span>{{ dlh_guests }}</span>
+    {%- if dlh_private and dlh_private_only == false -%}
+      <div class="dlh-ps__stage" data-stage="ride" hidden>
+        {% render 'dlh-safari-recap', label: dlh_ride_label, edit: dlh_edit %}
+        <div class="dlh-pv__field dlh-ps__panel" data-stage-panel hidden>
+          <div class="dlh-pv__label" id="dlh-ps-ride-label-{{ section.id }}">
+            <span>{{ dlh_ride_label }}</span>
           </div>
-          <div class="dlh-ps__guests">
-            {%- liquid
-              assign default_qty = section.settings.default_guests | at_most: dlh_max_guests
-              if dlh_private_only
-                render 'dlh-safari-guest', kind: 'adult', quantity: default_qty, copy: 'sections.dlh-pdp-safari.'
-                render 'dlh-safari-guest', kind: 'child', quantity: 0, copy: 'sections.dlh-pdp-safari.'
-              else
-                if dlh_private
-                  assign included = dlh_private_included_label
-                endif
-                for variant in dlh_variants
-                  render 'dlh-safari-guest', variant: variant, quantity: default_qty, included: included, copy: 'sections.dlh-pdp-safari.'
-                  assign default_qty = 0
-                endfor
-              endif
-            -%}
+          {%- comment -%} Both prices follow the party size, so guests compare them at a glance. Picking one moves on. {%- endcomment -%}
+          <div class="dlh-ps__rides" role="group" aria-labelledby="dlh-ps-ride-label-{{ section.id }}">
+            {% render 'dlh-safari-ride', key: 'shared', title: dlh_shared_title, description: dlh_shared_text, price: dlh_default_total %}
+            {% render 'dlh-safari-ride', key: 'private', title: dlh_private_title, description: dlh_private_text, price: dlh_private_total %}
           </div>
-          {%- if section.settings.guests_note != blank -%}
-            <p class="dlh-ps__note">{{ section.settings.guests_note }}</p>
-          {%- endif -%}
-          <p class="dlh-ps__error" data-guests-error hidden role="alert">{{ 'sections.dlh-pdp-safari.empty' | t }}</p>
-          <button type="button" class="dlh-pv__cta dlh-pv__cta--primary dlh-ps__next" data-stage-next>
-            {{ dlh_next }}
-            <span class="dlh-ps__next-total" data-next-total>{% render 'dlh-money', amount: dlh_default_total %}</span>
-          </button>
         </div>
       </div>
+    {%- endif -%}
 
-      {%- if dlh_private and dlh_private_only == false -%}
-        <div class="dlh-ps__stage" data-stage="ride" hidden>
-          <button type="button" class="dlh-ps__recap" data-stage-recap hidden>
-            <span class="dlh-ps__recap-label">{{ dlh_ride_label }}</span>
-            <span class="dlh-ps__recap-value" data-stage-value></span>
-            <span class="dlh-ps__recap-edit">{{ dlh_edit }}</span>
-          </button>
-          <div class="dlh-pv__field dlh-ps__panel" data-stage-panel hidden>
-            <div class="dlh-pv__label" id="dlh-ps-ride-label-{{ section.id }}">
-              <span>{{ dlh_ride_label }}</span>
-            </div>
-            {%- comment -%} Both prices follow the party size, so guests compare them at a glance. Picking one moves on. {%- endcomment -%}
-            <div class="dlh-ps__rides" role="group" aria-labelledby="dlh-ps-ride-label-{{ section.id }}">
-              <button type="button" class="dlh-ps__ride" data-ride="shared" aria-pressed="false">
-                <span class="dlh-ps__ride-mark" aria-hidden="true"></span>
-                <span class="dlh-ps__ride-info">
-                  <b>{{ dlh_shared_title }}</b>
-                  {%- if dlh_shared_text != blank -%}
-                    <small>{{ dlh_shared_text }}</small>
-                  {%- endif -%}
-                </span>
-                <span class="dlh-ps__ride-price" data-ride-price="shared">{% render 'dlh-money', amount: dlh_default_total %}</span>
-              </button>
-              <button type="button" class="dlh-ps__ride" data-ride="private" aria-pressed="false">
-                <span class="dlh-ps__ride-mark" aria-hidden="true"></span>
-                <span class="dlh-ps__ride-info">
-                  <b>{{ dlh_private_title }}</b>
-                  <small data-private-text data-default="{{ dlh_private_text | escape }}">{{ dlh_private_text }}</small>
-                </span>
-                <span class="dlh-ps__ride-price" data-ride-price="private">{% render 'dlh-money', amount: dlh_private_total %}</span>
-              </button>
-            </div>
+    {%- assign dlh_date_recap = 'sections.dlh-pdp-safari.date' | t -%}
+    {% render 'dlh-safari-date', label: dlh_date, recap: dlh_date_recap, edit: dlh_edit, previous: dlh_previous_month, next: dlh_next_month %}
+
+    {%- if dlh_morning -%}
+      <div class="dlh-ps__stage" data-stage="time" hidden>
+        {% assign dlh_time_label = 'sections.dlh-pdp-safari.pickup' | t %}
+        {% render 'dlh-safari-recap', label: dlh_time_label, edit: dlh_edit %}
+        <div class="dlh-pv__field dlh-ps__panel" data-stage-panel hidden>
+          <div class="dlh-pv__label" id="pickup-{{ section.id }}">
+            <span>{{ 'sections.dlh-pdp-safari.pickup' | t }}</span>
+            <span class="dlh-pv__hint" data-time-zone>{{ 'sections.dlh-pdp-safari.dubai_time' | t }}</span>
           </div>
+          <div class="dlh-ps__hours" role="group" aria-labelledby="pickup-{{ section.id }}">
+            {%- for hour in (4..10) -%}
+              <button
+                type="button"
+                class="dlh-pv__slot"
+                data-pickup-hour="{{ hour | prepend: '0' | slice: -2, 2 }}"
+                aria-controls="pickup-times-{{ section.id }}"
+                aria-pressed="false"
+              >{{ hour }}<span>{{ 'sections.dlh-pdp-safari.hour_unit' | t }}</span></button>
+            {%- endfor -%}
+          </div>
+          <div class="dlh-pv__slots" id="pickup-times-{{ section.id }}" role="group" aria-label="{{ 'sections.dlh-pdp-safari.minutes' | t }}">
+            <p class="dlh-ps__time-prompt" data-hour-prompt>{{ 'sections.dlh-pdp-safari.choose_hour' | t }}</p>
+            {%- for slot in (0..24) -%}
+              {%- liquid
+                assign hour = slot | divided_by: 4 | plus: 4 | prepend: '0' | slice: -2, 2
+                assign minute = slot | modulo: 4 | times: 15 | prepend: '0' | slice: -2, 2
+                assign pickup = hour | append: ':' | append: minute
+              -%}
+              <button type="button" class="dlh-pv__slot" data-slot="{{ pickup }}" aria-pressed="false" hidden>{{ pickup }}</button>
+            {%- endfor -%}
+          </div>
+          <p class="dlh-ps__note">{{ 'sections.dlh-pdp-safari.sunrise_hint' | t }}</p>
         </div>
-      {%- endif -%}
-
-      <div class="dlh-ps__stage" data-stage="date" hidden>
-        <button type="button" class="dlh-ps__recap" data-stage-recap hidden>
-          <span class="dlh-ps__recap-label">{{ 'sections.dlh-pdp-safari.date' | t }}</span>
-          <span class="dlh-ps__recap-value" data-stage-value></span>
-          <span class="dlh-ps__recap-edit">{{ dlh_edit }}</span>
-        </button>
-        {%- comment -%} The calendar is the step itself: always open, no trigger. {%- endcomment -%}
-        <dlh-calendar class="dlh-pv__field dlh-pv__date-field dlh-ps__panel" data-stage-panel data-inline hidden
-          data-locale="{{ request.locale.iso_code }}">
-          <div class="dlh-pv__label">
-            <span>{{ dlh_date }}</span>
-          </div>
-          <input type="hidden" name="properties[Date]" value="">
-          {% render 'dlh-calendar', previous: dlh_previous_month, next: dlh_next_month %}
-        </dlh-calendar>
       </div>
-
-      {%- if dlh_morning -%}
-        <div class="dlh-ps__stage" data-stage="time" hidden>
-          <button type="button" class="dlh-ps__recap" data-stage-recap hidden>
-            <span class="dlh-ps__recap-label">{{ 'sections.dlh-pdp-safari.pickup' | t }}</span>
-            <span class="dlh-ps__recap-value" data-stage-value></span>
-            <span class="dlh-ps__recap-edit">{{ dlh_edit }}</span>
-          </button>
-          <div class="dlh-pv__field dlh-ps__panel" data-stage-panel hidden>
-            <div class="dlh-pv__label" id="pickup-{{ section.id }}">
-              <span>{{ 'sections.dlh-pdp-safari.pickup' | t }}</span>
-              <span class="dlh-pv__hint" data-time-zone>{{ 'sections.dlh-pdp-safari.dubai_time' | t }}</span>
-            </div>
-            <div class="dlh-ps__hours" role="group" aria-labelledby="pickup-{{ section.id }}">
-              {%- for hour in (4..10) -%}
-                <button
-                  type="button"
-                  class="dlh-pv__slot"
-                  data-pickup-hour="{{ hour | prepend: '0' | slice: -2, 2 }}"
-                  aria-controls="pickup-times-{{ section.id }}"
-                  aria-pressed="false"
-                >{{ hour }}<span>{{ 'sections.dlh-pdp-safari.hour_unit' | t }}</span></button>
-              {%- endfor -%}
-            </div>
-            <div class="dlh-pv__slots" id="pickup-times-{{ section.id }}" role="group" aria-label="{{ 'sections.dlh-pdp-safari.minutes' | t }}">
-              <p class="dlh-ps__time-prompt" data-hour-prompt>{{ 'sections.dlh-pdp-safari.choose_hour' | t }}</p>
-              {%- for slot in (0..24) -%}
-                {%- liquid
-                  assign hour = slot | divided_by: 4 | plus: 4 | prepend: '0' | slice: -2, 2
-                  assign minute = slot | modulo: 4 | times: 15 | prepend: '0' | slice: -2, 2
-                  assign pickup = hour | append: ':' | append: minute
-                -%}
-                <button type="button" class="dlh-pv__slot" data-slot="{{ pickup }}" aria-pressed="false" hidden>{{ pickup }}</button>
-              {%- endfor -%}
-            </div>
-            <p class="dlh-ps__note">{{ 'sections.dlh-pdp-safari.sunrise_hint' | t }}</p>
-          </div>
-        </div>
-        <p class="dlh-ps__error" data-pickup-expired hidden role="alert">{{ 'sections.dlh-pdp-safari.expired' | t }}</p>
-      {%- endif -%}
-
-      <div class="dlh-ps__checkout" data-checkout hidden>
-        {%- capture dlh_upsell_rows -%}
-          {%- for block in section.blocks -%}
-            {%- if block.type == 'upsell' -%}
-              {%- render 'dlh-safari-upsell', block: block, copy: 'sections.dlh-pdp-safari.' -%}
-            {%- endif -%}
-          {%- endfor -%}
-        {%- endcapture -%}
-        {%- if dlh_upsell_rows != blank -%}
-          <div class="dlh-pv__field dlh-ps__upsells-field" data-upsell-field>
-            <div class="dlh-pv__label" role="heading" aria-level="3" tabindex="-1" data-extras-title>
-              <span>{{ dlh_extras | escape }}</span>
-              {%- if dlh_optional != blank -%}
-                <span class="dlh-pv__hint">{{ dlh_optional | escape }}</span>
-              {%- endif -%}
-            </div>
-            <div class="dlh-ps__upsells">{{ dlh_upsell_rows }}</div>
-            <p class="dlh-ps__note dlh-ps__requests-note">{{ 'sections.dlh-pdp-safari.request_note' | t }}</p>
-          </div>
+      <p class="dlh-ps__error" data-pickup-expired hidden role="alert">{{ 'sections.dlh-pdp-safari.expired' | t }}</p>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture dlh_addons -%}
+    {%- capture dlh_upsell_rows -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'upsell' -%}
+          {%- render 'dlh-safari-upsell', block: block, copy: 'sections.dlh-pdp-safari.' -%}
         {%- endif -%}
-
-        <div class="dlh-ps__total" aria-live="polite" aria-atomic="true">
-          <span>
-            Total
-            <small data-total-detail data-included="{{ 'sections.dlh-pdp-safari.extras_included' | t | escape }}"></small>
-          </span>
-          <b data-total>{% render 'dlh-money', amount: dlh_default_total %}</b>
-        </div>
-
-        <div class="dlh-pv__ctas dlh-ps__ctas">
-          <button type="submit" class="dlh-pv__cta dlh-pv__cta--primary" data-action="checkout">
-            {{ dlh_book }}
-          </button>
-          {%- if settings.show_add_to_cart -%}
-            <button type="submit" class="dlh-pv__cta dlh-pv__cta--ghost" data-action="cart">
-              <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-cart"/></svg>
-              {{ 'products.product.add_to_cart' | t }}
-            </button>
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if dlh_upsell_rows != blank -%}
+      <div class="dlh-pv__field dlh-ps__upsells-field" data-upsell-field>
+        <div class="dlh-pv__label" role="heading" aria-level="3" tabindex="-1" data-extras-title>
+          <span>{{ dlh_extras | escape }}</span>
+          {%- if dlh_optional != blank -%}
+            <span class="dlh-pv__hint">{{ dlh_optional | escape }}</span>
           {%- endif -%}
         </div>
-        <p class="dlh-ps__error" data-form-error role="alert" hidden></p>
+        <div class="dlh-ps__upsells">{{ dlh_upsell_rows }}</div>
+        <p class="dlh-ps__note dlh-ps__requests-note">{{ 'sections.dlh-pdp-safari.request_note' | t }}</p>
       </div>
-    </form>
-
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture dlh_reassurance -%}
     {%- assign dlh_reass_blocks = section.blocks | where: 'type', 'reassurance' -%}
     {%- if dlh_reass_blocks.size > 0 -%}
       <div class="dlh-pv__reass" data-reassurance hidden>
@@ -572,38 +481,22 @@
         {%- endfor -%}
       </div>
     {%- endif -%}
-    </div>
-    <dialog id="safari-booking-{{ section.id }}" class="dlh-ps__dialog" data-booking-dialog aria-labelledby="safari-title-{{ section.id }}">
-      <div class="dlh-ps__dialog-head">
-        <h2 id="safari-title-{{ section.id }}">{{ dlh_title | escape }}</h2>
-        <button type="button" data-close-booking aria-label="{{ 'actions.close' | t | escape }}">
-          <svg width="22" height="22" aria-hidden="true"><use href="#dlh-ico-x"/></svg>
-        </button>
-      </div>
-      {%- comment -%} The existing form moves here while the booking bar is open. {%- endcomment -%}
-    </dialog>
-  </dlh-safari-booking>
+  {%- endcapture -%}
+  {%- liquid
+    assign dlh_try_again = 'sections.dlh-pdp-safari.try_again' | t
+    assign dlh_included = 'sections.dlh-pdp-safari.extras_included' | t
+  -%}
+  {% render 'dlh-safari-booking', title: dlh_title, product_id: product.id, price: dlh_lead_variant.price,
+    total: dlh_default_total, prefix: dlh_prefix, unit: dlh_unit, price_note: section.settings.price_note,
+    stages: dlh_stages, extras: dlh_addons, book: dlh_book, try_again: dlh_try_again, attributes: dlh_attributes,
+    included: dlh_included, reassurance: dlh_reassurance %}
   {%- endif -%}
   </div>
 </div>
 
 {%- unless dlh_private_only and dlh_private == false -%}
-<div class="dlh-ps__bar" data-booking-bar hidden>
-  <div class="dlh-ps__bar-inner">
-    <p class="dlh-ps__bar-title">{{ dlh_title | escape }}</p>
-    <div class="dlh-ps__bar-price">
-      <b data-bar-total>{% render 'dlh-money', amount: dlh_default_total %}</b>
-      <small data-bar-detail></small>
-    </div>
-    <button type="button" class="dlh-pv__cta dlh-pv__cta--primary" data-bar-cta
-      aria-haspopup="dialog" aria-controls="safari-booking-{{ section.id }}"
-      data-start="{{ dlh_book | escape }}" data-continue="{{ dlh_next | escape }}"
-      data-review="{{ 'sections.dlh-pdp-safari.review' | t | escape }}">
-      <span data-bar-label>{{ dlh_book }}</span>
-      <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
-    </button>
-  </div>
-</div>
+  {%- assign dlh_review = 'sections.dlh-pdp-safari.review' | t -%}
+  {% render 'dlh-safari-bar', title: dlh_title, total: dlh_default_total, book: dlh_book, next: dlh_next, review: dlh_review %}
 {%- endunless -%}
 
 {%- if dlh_media_count > 1 and dlh_mosaic == false -%}

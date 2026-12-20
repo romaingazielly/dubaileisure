@@ -11,7 +11,6 @@ class DlhMoment extends HTMLElement {
     this.actions = this.form.querySelector('.dlh-moment__actions');
     this.bar = this.querySelector('.dlh-moment__bar');
     this.barLabel = this.bar?.querySelector('[data-bar-label]');
-    this.barQuantity = this.bar?.querySelector('[data-bar-quantity]');
     this.bookLabel = this.barLabel?.textContent;
     this.date = this.form.elements.namedItem('properties[Date]');
     this.dateTrigger = this.form.querySelector('[data-cal-trigger]');
@@ -27,16 +26,6 @@ class DlhMoment extends HTMLElement {
     this.listen(this.form, 'change', (event) => {
       if (event.target.name === 'id') {
         const url = new URL(location.href);
-        const group = event.target.selectedOptions?.[0]?.parentElement;
-        if (group?.dataset.url) {
-          url.pathname = new URL(group.dataset.url, location.href).pathname;
-          url.searchParams.delete('option_values');
-          this.actions.dataset.productId = group.dataset.product;
-          const product = this.form.elements.namedItem('product-id');
-          if (product) product.value = group.dataset.product;
-          const barName = this.bar?.querySelector('[data-bar-name]');
-          if (barName) barName.textContent = group.label;
-        }
         url.searchParams.set('variant', event.target.value);
         history.replaceState(history.state, '', url);
       }
@@ -80,7 +69,7 @@ class DlhMoment extends HTMLElement {
   }
 
   get selectedVariant() {
-    return this.form.querySelector('input[name="id"]:checked, input[name="id"][type="hidden"], select[name="id"] option:checked');
+    return this.form.querySelector('input[name="id"]:checked, input[name="id"][type="hidden"]');
   }
 
   get quote() {
@@ -106,7 +95,6 @@ class DlhMoment extends HTMLElement {
     const amount = Number(option.dataset.price) * Number(quantity.value);
     const total = quantity.validity.valid ? formatMoney(amount, format, currency).replace(/[.,]00(?=\D*$)/, '') : '';
     this.querySelectorAll('[data-total]').forEach((el) => (el.textContent = total));
-    if (this.barQuantity) this.barQuantity.textContent = quantity.value > 1 ? `${quantity.value} × ` : '';
 
     // Never imply a bookable group price when only one session variant exists.
     const quote = this.quote;
@@ -144,8 +132,7 @@ class DlhMoment extends HTMLElement {
     this.resize.observe(this.bar);
     this.listen(this.bar.querySelector('a'), 'click', (event) => {
       event.preventDefault();
-      const select = this.form.querySelector('select[name="id"]');
-      const field = select?.offsetWidth ? select : this.form.querySelector('input:checked') || this.dateTrigger;
+      const field = this.form.querySelector('input:checked') || this.dateTrigger;
       field.focus({ preventScroll: true });
       this.form.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     });

@@ -26,6 +26,18 @@ class DlhSafariGallery extends DialogComponent {
     this.refs.frame.removeEventListener('touchend', this.#endSwipe);
   }
 
+  /** A combined album can promote a product's photo without changing its viewer index. */
+  showCover(mediaId) {
+    const preview = this.querySelector(`.dlh-ps__preview[data-media-id="${mediaId}"]`);
+    const current = this.querySelector('.dlh-ps__preview');
+    if (!preview || preview === current) return;
+    const cover = preview.querySelector('img');
+    const previous = current.querySelector('img');
+    [cover.sizes, previous.sizes] = [previous.sizes, cover.sizes];
+    cover.loading = 'eager';
+    this.prepend(preview);
+  }
+
   /** @param {number | Event} index Album position from a preview, or the click on View all. */
   openGallery(index) {
     this.addEventListener(DialogOpenEvent.eventName, () => {

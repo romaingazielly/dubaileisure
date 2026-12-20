@@ -12,58 +12,17 @@
     "main": {
       "type": "dlh-pdp-vehicle",
       "blocks": {
-        "slot_1": {
-          "type": "time_slot",
-          "settings": {
-            "time": "08:00",
-            "sold_out": false
-          }
-        },
-        "slot_2": {
-          "type": "time_slot",
-          "settings": {
-            "time": "11:00",
-            "sold_out": false
-          }
-        },
-        "slot_3": {
-          "type": "time_slot",
-          "settings": {
-            "time": "15:00",
-            "sold_out": false
-          }
-        },
-        "slot_4": {
-          "type": "time_slot",
-          "settings": {
-            "time": "17:00",
-            "sold_out": true
-          }
-        },
-        "addon_2": {
+        "addon_1": {
           "type": "addon",
           "settings": {
-            "name": "Pro action photos (24 shots)",
-            "price_label": "AED 150",
-            "kind": "photos_extra"
-          }
-        },
-        "addon_3": {
-          "type": "addon",
-          "settings": {
-            "name": "BBQ dinner & live shows",
-            "price_label": "AED 180",
-            "kind": "dinner_extra"
+            "name": "Pickup and drop-off",
+            "price_label": "AED 350",
+            "kind": "pickup_extra"
           }
         }
       },
       "block_order": [
-        "slot_1",
-        "slot_2",
-        "slot_3",
-        "slot_4",
-        "addon_2",
-        "addon_3"
+        "addon_1"
       ],
       "settings": {
         "lead_days": 0,

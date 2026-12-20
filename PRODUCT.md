@@ -21,7 +21,7 @@ Keep the Dubai Leisure Holidays identity and use the operator’s photography. T
 ## Capabilities and Constraints
 
 - Shopify variants supply live prices and availability. The requested date is a cart line property. The date field has no live scheduling integration.
-- **Dune Buggy and Quad Bike (ATV)** share one booking form. A unit in the cart is one vehicle, regardless of seating capacity. Seat count and duration select the Shopify variant. Preferred starts use Dubai time. Optional requests are confirmed and priced separately from checkout.
+- **Dune Buggy and Quad Bike (ATV)** share a progressive booking form. Guests choose a vehicle, seats per vehicle, ride duration and date in order. Each answer folds into an editable summary. Seats and duration determine the Shopify variant. One cart unit is one vehicle. After choosing a date, guests can request a start every 15 minutes from 05:00 through 17:00 Dubai time. The only extra is optional pickup and drop-off for AED 350, confirmed and paid separately with or without a preferred start.
 - **Hot Air Balloon Dubai** sells adult Standard and Deluxe flights. The catalog does not specify the Deluxe extras or a child fare. The section’s Deluxe description appears under the flight choice once the operator confirms those details.
 - **Flying Dress Photoshoot** has one purchasable variant. The page offers it for a solo session. Duo and group pricing remains unconfirmed, so those choices request a quote.
 

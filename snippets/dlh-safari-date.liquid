@@ -1,0 +1,29 @@
+{%- doc -%}
+  Inline date step of the Safari booking card.
+  @param {string} label
+  @param {string} recap
+  @param {string} edit
+  @param {string} previous
+  @param {string} next
+  @param {string} [first_day] - Earliest day for the native rental form, YYYY-MM-DD
+  @param {string} [expired] - Message when the last departure for this day passes
+{%- enddoc -%}
+<div class="dlh-ps__stage" data-stage="date"{% unless first_day %} hidden{% endunless %}>
+  {% render 'dlh-safari-recap', label: recap, edit: edit %}
+  <dlh-calendar class="dlh-pv__field dlh-pv__date-field dlh-ps__panel" data-stage-panel data-inline
+    {% if first_day %}data-min="{{ first_day }}"{% else %}hidden{% endif %}
+    data-locale="{{ request.locale.iso_code }}" role="group" aria-label="{{ label | escape }}">
+    <div class="dlh-pv__label">
+      <span>{{ label | escape }}</span>
+    </div>
+    {%- if expired != blank -%}
+      <p class="dlh-ps__note" data-no-time role="status" hidden>{{ expired | escape }}</p>
+    {%- endif -%}
+    {%- if first_day -%}
+      <input type="date" name="properties[Date]" min="{{ first_day }}" aria-label="{{ label | escape }}" required>
+    {%- else -%}
+      <input type="hidden" name="properties[Date]" value="">
+    {%- endif -%}
+    {% render 'dlh-calendar', previous: previous, next: next %}
+  </dlh-calendar>
+</div>

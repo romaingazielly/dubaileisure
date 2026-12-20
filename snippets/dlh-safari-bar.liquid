@@ -1,0 +1,24 @@
+{%- doc -%}
+  Open the same booking card from the fixed bar.
+  @param {string} title
+  @param {number} total
+  @param {string} book
+  @param {string} next
+  @param {string} review
+{%- enddoc -%}
+<div class="dlh-ps__bar" data-booking-bar hidden>
+  <div class="dlh-ps__bar-inner">
+    <p class="dlh-ps__bar-title">{{ title | escape }}</p>
+    <div class="dlh-ps__bar-price">
+      <b data-bar-total>{% render 'dlh-money', amount: total %}</b>
+      <small data-bar-detail></small>
+    </div>
+    <button type="button" class="dlh-pv__cta dlh-pv__cta--primary" data-bar-cta
+      aria-haspopup="dialog" aria-controls="safari-booking-{{ section.id }}"
+      data-start="{{ book | escape }}" data-continue="{{ next | escape }}"
+      data-review="{{ review | escape }}">
+      <span data-bar-label>{{ book }}</span>
+      <svg width="18" height="18" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
+    </button>
+  </div>
+</div>

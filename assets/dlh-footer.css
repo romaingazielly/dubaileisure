@@ -27,6 +27,13 @@
   padding-block: clamp(44px, 4.5vw, 72px) clamp(32px, 3.5vw, 56px);
 }
 
+/* Desktop: the last links sit half as far from the rule as before; about 20px of that space comes from the link boxes and the taller brand column. */
+@media (min-width: 1040px) {
+  .dlh-footer__main {
+    padding-block-end: clamp(6px, 1.75vw - 10px, 18px);
+  }
+}
+
 .dlh-footer__main > * {
   min-width: 0;
 }

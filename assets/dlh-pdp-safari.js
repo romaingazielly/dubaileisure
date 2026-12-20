@@ -1,6 +1,6 @@
 import { CartAddEvent } from '@theme/events';
 
-/* One safari booking form, shared by the page and the bottom bar. */
+/* One booking card, shared by safaris and rentals, on the page and in the bottom bar. */
 class DlhSafariBooking extends HTMLElement {
   connectedCallback() {
     this.controller = new AbortController();
@@ -9,10 +9,13 @@ class DlhSafariBooking extends HTMLElement {
     this.content = this.querySelector('.dlh-ps__card-scroll');
     this.dialog = this.querySelector('[data-booking-dialog]');
     this.calendar = this.querySelector('dlh-calendar');
+    this.picker = this.querySelector('dlh-vehicle-picker');
+    // Leave the native product form usable if a rental dependency failed to load.
+    if (this.picker && (!this.picker.setup || !this.calendar?.setMinimum)) return;
     this.guests = [...this.querySelectorAll('[data-guest]')];
     this.upsells = [...this.querySelectorAll('[data-upsell]')];
     this.maxGuests = Number(this.dataset.maxGuests) || 20;
-    this.rides = [...this.querySelectorAll('[data-ride]')];
+    this.rides = [...this.querySelectorAll('button[data-ride]')];
     this.slots = [...this.querySelectorAll('[data-slot]')];
     this.hours = [...this.querySelectorAll('[data-pickup-hour]')];
     this.hourPrompt = this.querySelector('[data-hour-prompt]');
@@ -49,18 +52,20 @@ class DlhSafariBooking extends HTMLElement {
         if (event.target === dialog) dialog.close();
       }, { signal });
     });
-    this.querySelector('[data-stage-next]').addEventListener('click', () => {
+    this.querySelector('[data-stage-next]')?.addEventListener('click', () => {
       if (this.totalGuests === 0) return this.toggleError('[data-guests-error]', true);
       this.answer('guests', true);
     }, { signal });
     this.rides.forEach((button) => {
       button.addEventListener('click', () => {
+        if (this.picker) return this.picker.choose('ride', button.dataset.ride);
         this.ride = button.dataset.ride;
         this.answer('ride', true);
       }, { signal });
     });
     this.form.addEventListener('submit', (event) => this.submit(event), { signal });
     if (this.bar) this.setupBar();
+    this.picker?.setup(this);
     if (this.slots.length) {
       this.dubaiClock = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Asia/Dubai', year: 'numeric', month: 'numeric', day: 'numeric',
@@ -158,6 +163,10 @@ class DlhSafariBooking extends HTMLElement {
   /* The calendar represents days at the visitor's local midnight. Compare those day labels
      against Dubai's clock, regardless of where the visitor is booking from. */
   refreshPickups() {
+    if (this.picker) {
+      this.picker.syncTimes();
+      return !this.selectedDate || this.selectedDate >= this.calendar.min;
+    }
     if (!this.slots.length) return true;
     const now = Object.fromEntries(this.dubaiClock.formatToParts().map(({ type, value }) => [type, value]));
     const today = new Date(now.year, now.month - 1, now.day);
@@ -316,6 +325,7 @@ class DlhSafariBooking extends HTMLElement {
   }
 
   update() {
+    if (this.picker) return this.picker.update();
     const lineTotal = (rows) => rows.reduce((sum, row) => sum + this.qty(row) * Number(row.dataset.price), 0);
     const count = this.totalGuests;
     const upsells = this.selectedUpsells;
@@ -347,38 +357,38 @@ class DlhSafariBooking extends HTMLElement {
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     });
-    const unmarked = this.editing === 'date';
-    if (this.calendar && this.calendar.hasAttribute('data-unmarked') !== unmarked) {
-      this.calendar.toggleAttribute('data-unmarked', unmarked);
-      this.calendar.render();
-    }
-    this.updateStages(baseTotal);
-    this.querySelector('[data-next-total]').textContent = count ? this.money(total) : '';
-    this.querySelector('[data-total]').textContent = this.money(total);
-    const detail = this.querySelector('[data-total-detail]');
-    detail.textContent = extrasTotal ? `${detail.dataset.included} ${this.money(extrasTotal)}` : '';
-    if (this.bar) {
-      this.bar.querySelector('[data-bar-total]').textContent = count ? this.money(total) : '';
-      const shortDate = this.answered.has('date') &&
-        this.selectedDate.toLocaleDateString(this.calendar.locale, { day: 'numeric', month: 'short' });
-      this.bar.querySelector('[data-bar-detail]').textContent = [
-        this.guestCountLabel, shortDate, this.pickup,
-      ].filter(Boolean).join(' · ');
-      const labels = this.barButton.dataset;
-      this.barButton.querySelector('[data-bar-label]').textContent = this.ready
-        ? labels.review : this.answered.size ? labels.continue : labels.start;
-    }
-  }
-
-  /* One step open at a time; answered ones fold into their recap line, later ones stay out of sight. */
-  updateStages(baseTotal) {
-    const recaps = {
+    this.updateStages({
       guests: () => (this.guests.length > 1 ? this.party(true) : this.guestCountLabel),
       ride: () =>
         `${this.isPrivate ? this.privateLabel : this.querySelector('[data-ride="shared"] b').textContent.trim()} · ${this.money(baseTotal)}`,
       date: () => this.dateLabel,
       time: () => `${this.pickup} · ${this.querySelector('[data-time-zone]').textContent}`,
-    };
+    });
+    this.querySelector('[data-next-total]').textContent = count ? this.money(total) : '';
+    this.querySelector('[data-total]').textContent = this.money(total);
+    const detail = this.querySelector('[data-total-detail]');
+    detail.textContent = extrasTotal ? `${detail.dataset.included} ${this.money(extrasTotal)}` : '';
+    const shortDate = this.answered.has('date') &&
+      this.selectedDate.toLocaleDateString(this.calendar.locale, { day: 'numeric', month: 'short' });
+    this.updateBar(count ? this.money(total) : '', [this.guestCountLabel, shortDate, this.pickup]);
+  }
+
+  updateBar(price, details) {
+    if (!this.bar) return;
+    this.bar.querySelector('[data-bar-total]').textContent = price;
+    this.bar.querySelector('[data-bar-detail]').textContent = details.filter(Boolean).join(' · ');
+    const labels = this.barButton.dataset;
+    this.barButton.querySelector('[data-bar-label]').textContent = this.ready
+      ? labels.review : this.answered.size ? labels.continue : labels.start;
+  }
+
+  /* One step open at a time; answered ones fold into their recap line, later ones stay out of sight. */
+  updateStages(recaps) {
+    const unmarked = this.editing === 'date';
+    if (this.calendar && this.calendar.hasAttribute('data-unmarked') !== unmarked) {
+      this.calendar.toggleAttribute('data-unmarked', unmarked);
+      this.calendar.render();
+    }
     this.stages.forEach((stage) => {
       const name = stage.dataset.stage;
       const isOpen = name === this.current;
@@ -437,14 +447,15 @@ class DlhSafariBooking extends HTMLElement {
 
   /* The step still to answer, if any: an empty party first, then whatever is open. */
   get pending() {
-    if (!this.totalGuests) return 'guests';
+    if (!this.picker && !this.totalGuests) return 'guests';
     if (this.current) return this.current;
-    if (!this.date) return 'date';
+    if (!this.date || (this.picker && this.selectedDate < this.calendar.min)) return 'date';
     if (this.slots.length && !this.pickup) return 'time';
     return null;
   }
 
   cartItems() {
+    if (this.picker) return [this.picker.cartItem()];
     const properties = { Date: this.date };
     if (this.pickup) properties.Time = this.pickup;
     const items = this.isPrivate
@@ -481,7 +492,7 @@ class DlhSafariBooking extends HTMLElement {
   async submit(event) {
     event.preventDefault();
     if (this.submitting) return;
-    const action = event.submitter?.dataset.action || 'checkout';
+    const action = event.submitter?.dataset.action || this.form.querySelector('[data-action]').dataset.action;
     this.refreshPickups();
     this.toggleError('[data-form-error]', false);
     if (this.pending) {
@@ -489,6 +500,7 @@ class DlhSafariBooking extends HTMLElement {
       this.open(this.pending, true);
       return;
     }
+    if (this.picker && !this.picker.validate()) return;
 
     const drawer = action === 'cart' && document.querySelector('cart-drawer-component');
     const sectionId = drawer && drawer.querySelector('cart-items-component')?.dataset.sectionId;

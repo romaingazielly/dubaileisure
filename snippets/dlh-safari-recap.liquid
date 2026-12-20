@@ -1,0 +1,10 @@
+{%- doc -%}
+  An answered step of the Safari booking card.
+  @param {string} label
+  @param {string} edit
+{%- enddoc -%}
+<button type="button" class="dlh-ps__recap" data-stage-recap hidden>
+  <span class="dlh-ps__recap-label">{{ label | escape }}</span>
+  <span class="dlh-ps__recap-value" data-stage-value></span>
+  <span class="dlh-ps__recap-edit">{{ edit | escape }}</span>
+</button>

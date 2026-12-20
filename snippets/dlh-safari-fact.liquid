@@ -1,0 +1,18 @@
+{%- doc -%}
+  A key fact under the experience gallery.
+  @param {string} icon
+  @param {string} label
+  @param {string} [detail]
+  @param {string} [attributes]
+{%- enddoc -%}
+<li class="dlh-ps__fact" {{ attributes }}>
+  <span class="dlh-ps__fact-icon">
+    <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-{{ icon }}"/></svg>
+  </span>
+  <span>
+    <b>{{ label }}</b>
+    {%- if detail != blank -%}
+      <small>{{ detail }}</small>
+    {%- endif -%}
+  </span>
+</li>

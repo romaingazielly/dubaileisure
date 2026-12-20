@@ -6,7 +6,6 @@
   @param {string} common - Prefix for the calendar translations
   @param {object} variant
   @param {string} [quantity_label] - Omit for a fixed quantity
-  @param {boolean} [native_fallback] - Use a native date input until the calendar is ready
 {%- enddoc -%}
 {%- assign min_quantity = variant.quantity_rule.min | default: 1 -%}
 
@@ -23,11 +22,7 @@
       <span id="{{ form_id }}-date-value" data-date-label>{{ common | append: 'select_date' | t }}</span>
       <svg width="16" height="16" aria-hidden="true"><use href="#dlh-ico-chevd"/></svg>
     </button>
-    {%- if native_fallback -%}
-      <input type="date" name="properties[Date]" min="{{ first_day }}" aria-label="{{ date_label | escape }}" required>
-    {%- else -%}
-      <input type="hidden" name="properties[Date]" value="">
-    {%- endif -%}
+    <input type="hidden" name="properties[Date]" value="">
     {%- liquid
       assign previous_month = common | append: 'previous_month' | t
       assign next_month = common | append: 'next_month' | t

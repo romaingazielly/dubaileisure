@@ -1,0 +1,46 @@
+{%- doc -%}
+  Optional Dubai start, using the Safari hour strip and quarter-hour slots.
+  Without the hour filter the full list of times stays available.
+  @param {string[]} times
+  @param {string[]} closed_times
+  @param {string} copy
+{%- enddoc -%}
+{%- assign language = request.locale.iso_code | split: '-' | first -%}
+{%- assign any_time = copy | append: 'any_time' | t -%}
+<div class="dlh-pv__field dlh-ride__times" data-times>
+  <div class="dlh-pv__label" id="start-{{ section.id }}">
+    <span>{{ copy | append: 'time' | t | escape }}</span>
+    <span class="dlh-pv__hint">{{ copy | append: 'dubai_time' | t | escape }}</span>
+  </div>
+  <div class="dlh-ps__hours" data-hours role="group" aria-labelledby="start-{{ section.id }}" hidden>
+    {%- for hour in (5..17) -%}
+      <button type="button" class="dlh-pv__slot" data-hour="{{ hour | prepend: '0' | slice: -2, 2 }}"
+        aria-controls="ride-times-{{ section.id }}" aria-pressed="false">
+        {%- if language == 'en' -%}
+          {{ hour | minus: 1 | modulo: 12 | plus: 1 }}<span>{% if hour < 12 %}AM{% else %}PM{% endif %}</span>
+        {%- else -%}
+          {{ hour }}<span>h</span>
+        {%- endif -%}
+      </button>
+    {%- endfor -%}
+    <button type="button" class="dlh-pv__slot" data-hour="" aria-pressed="true">
+      {{ any_time | escape }}
+    </button>
+  </div>
+  <div class="dlh-pv__slots" id="ride-times-{{ section.id }}" role="group" aria-label="{{ copy | append: 'interval' | t | escape }}">
+    <label class="dlh-pv__slot" data-any-time><input type="radio" name="properties[Time]" value="">{{ any_time | escape }}</label>
+    {%- for time in times -%}
+      <label class="dlh-pv__slot">
+        <input type="radio" name="properties[Time]" value="{{ time }}"
+          {% if closed_times contains time %}disabled data-sold-out{% endif %}>
+        {%- if language == 'en' -%}
+          {%- assign hour = time | slice: 0, 2 | plus: 0 -%}
+          {{ hour | minus: 1 | modulo: 12 | plus: 1 }}{{ time | slice: 2, 3 }} {% if hour < 12 %}AM{% else %}PM{% endif %}
+        {%- else -%}
+          {{ time }}
+        {%- endif -%}
+      </label>
+    {%- endfor -%}
+  </div>
+  <p class="dlh-ps__error" data-expired role="status" hidden>{{ copy | append: 'expired' | t | escape }}</p>
+</div>

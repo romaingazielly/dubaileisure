@@ -1,77 +1,24 @@
 {%- doc -%}
-  The two product covers share a frame. The full-size photos open in the theme's swipeable viewer.
-  @param {string[]} handles
+  One Safari album for the two rentals. Keep both product covers in the mosaic
+  so the booking card can promote either one without reloading the album.
   @param {object} active
+  @param {object} [other]
+  @param {string} title
   @param {string} copy
 {%- enddoc -%}
-<header class="dlh-moment__cover">
-  {%- assign photo_index = 0 -%}
-  {%- for handle in handles -%}
-    {%- liquid
-      assign ride = all_products[handle]
-      if ride == blank
-        continue
-      endif
-      assign alt = copy | append: handle | append: '_alt' | t
-      assign loading = 'lazy'
-      assign fetch = 'low'
-      assign preload = false
-      if active.id == ride.id
-        assign loading = 'eager'
-        assign fetch = 'high'
-        assign preload = true
-        assign current_index = photo_index
-      endif
-      assign photo_index = photo_index | plus: ride.images.size
-    -%}
-    <div class="dlh-ride__photo" data-cover="{{ handle }}"{% if active.id != ride.id %} hidden{% endif %}>
-      {%- if ride.featured_image != blank -%}
-        {{
-          ride.featured_image | image_url: width: 1800 | image_tag:
-            widths: '400, 560, 720, 960, 1200, 1500, 1800',
-            sizes: '(max-width: 720px) 100vw, (max-width: 899px) 690px, (max-width: 1520px) 52vw, 740px',
-            loading: loading, fetchpriority: fetch, preload: preload, alt: alt
-        }}
-      {%- endif -%}
-    </div>
-  {%- endfor -%}
-  <h1>
-    {{ copy | append: 'title' | t | escape_once }}
-    <span>{{ copy | append: 'accent' | t | escape }}</span>
-  </h1>
-  {%- if photo_index > 0 -%}
-    <a class="dlh-moment__photos" href="{{ active.featured_image | image_url: width: 2000 }}"
-      data-view-photo="{{ current_index }}" {% if active.featured_image == blank %}hidden{% endif %}>
-      <svg width="19" height="19" aria-hidden="true"><use href="#dlh-ico-camera"/></svg>
-      {{ copy | append: 'photos' | t | escape }}
-    </a>
-  {%- endif -%}
-</header>
-{%- if photo_index > 0 -%}
-  <dialog class="dlh-moment__viewer" aria-label="{{ copy | append: 'photos' | t | escape }}">
-    <button type="button" data-close aria-label="{{ 'accessibility.close_dialog' | t | escape }}" autofocus>
-      <svg width="24" height="24" aria-hidden="true"><use href="#dlh-ico-x"/></svg>
-    </button>
-    <div class="dlh-moment__slides" tabindex="0" role="group" aria-label="{{ copy | append: 'photos' | t | escape }}">
-      {%- for handle in handles -%}
-        {%- assign ride = all_products[handle] -%}
-        {%- assign alt = copy | append: handle | append: '_alt' | t -%}
-        {%- for image in ride.images -%}
-          {%- assign description = image.alt | default: alt -%}
-          {{ image | image_url: width: 2000 | image_tag: loading: 'lazy', alt: description, data-ride-image: handle }}
-        {%- endfor -%}
-      {%- endfor -%}
-    </div>
-    {%- if photo_index > 1 -%}
-      <div class="dlh-moment__viewer-nav">
-        <button type="button" data-prev aria-label="{{ copy | append: 'previous' | t | escape }}">
-          <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-chevl"/></svg>
-        </button>
-        <span aria-live="polite"><span data-index>1</span> / {{ photo_index }}</span>
-        <button type="button" data-next aria-label="{{ copy | append: 'next' | t | escape }}">
-          <svg width="20" height="20" aria-hidden="true"><use href="#dlh-ico-chevr"/></svg>
-        </button>
-      </div>
-    {%- endif -%}
-  </dialog>
-{%- endif -%}
+{%- liquid
+  assign photos = active.media | where: 'media_type', 'image'
+  if other != blank
+    assign secondary = other.media | where: 'media_type', 'image'
+    assign cover = photos | slice: 0, 1
+    assign alternate = secondary | slice: 0, 1
+    assign primary_rest = photos | slice: 1, photos.size
+    assign secondary_rest = secondary | slice: 1, secondary.size
+    assign photos = cover | concat: alternate | concat: primary_rest | concat: secondary_rest
+  endif
+  assign label = copy | append: 'photos' | t
+  assign singular = copy | append: 'photo' | t
+  if photos.size > 0
+    render 'dlh-safari-gallery', photos: photos, title: title, section_id: section.id, label: label, singular: singular, mosaic: true
+  endif
+-%}

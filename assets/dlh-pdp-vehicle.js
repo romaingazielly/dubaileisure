@@ -1,201 +1,248 @@
-import { formatMoney } from '@theme/money-formatting';
-
 const dubaiClock = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
 
 /**
- * A single Shopify variant select is the source of truth for both rides.
- * The shared dlh-moment component handles quantity, totals, gallery and cart.
+ * Rental choices for the Safari booking card. The card owns progression, the
+ * calendar, totals display, dialog and cart. Moving its form must not reset a ride.
  */
 class DlhVehiclePicker extends HTMLElement {
-  connectedCallback() {
-    this.controller = new AbortController();
-    const { signal } = this.controller;
-    this.booking = this.closest('dlh-moment');
-    this.form = this.closest('form');
-    this.actions = this.form.querySelector('.dlh-moment__actions');
+  setup(booking) {
+    this.booking = booking;
+    this.form = booking.form;
+    this.calendar = booking.calendar;
+    const { signal } = booking.controller;
+    const section = booking.closest('.shopify-section');
+    this.gallery = section.querySelector('dlh-safari-gallery');
+    this.rates = section.querySelector('.dlh-ride__rates');
     this.select = this.querySelector('select[name="id"]');
     this.options = [...this.select.options].filter((option) => !option.disabled);
+    this.choices = [...this.form.querySelectorAll('[data-choice]')];
+    this.quantity = this.form.elements.namedItem('quantity');
+    this.down = this.form.querySelector('[data-step-down]');
+    this.up = this.form.querySelector('[data-step-up]');
+    this.price = booking.querySelector('.dlh-price-pill__amount');
+    this.pricePrefix = booking.querySelector('.dlh-price-pill__label');
+    this.selection = {};
+    this.rates.querySelector('[aria-current]')?.removeAttribute('aria-current');
     this.times = this.form.querySelector('[data-times]');
-    this.calendar = this.form.querySelector('dlh-calendar');
-    this.error = this.form.querySelector('[role="alert"]');
-    if (!this.calendar.setMinimum) return;
-    this.slots = [...(this.times?.querySelectorAll('input') || [])];
+    this.hours = [...this.times.querySelectorAll('[data-hour]')];
+    this.slots = [...this.times.querySelectorAll('input')].filter((slot) => slot.value);
+    this.times.querySelector('[data-any-time]').hidden = true;
+    this.times.querySelector('[data-hours]').hidden = false;
 
-    this.addEventListener('input', (event) => {
-      if (event.target.matches('input[type="radio"]')) this.choose(event.target);
+    booking.querySelector('[data-terms]').addEventListener('click', (event) => {
+      const question = document.getElementById(event.currentTarget.hash.slice(1));
+      question?.querySelector('[data-dlh-faq-trigger][aria-expanded="false"]')?.click();
+      if (booking.dialog.open) booking.dialog.close();
     }, { signal });
-    this.booking.querySelector('.dlh-ride__rates').addEventListener('click', (event) => {
+    this.form.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || button.disabled) return;
+      if (button.dataset.choice) this.choose(button.dataset.choice, button.value);
+      if (button === this.down || button === this.up) {
+        if (button === this.down) this.quantity.stepDown();
+        else this.quantity.stepUp();
+        this.quantity.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (button.hasAttribute('data-hour')) {
+        this.syncTimes(button.dataset.hour);
+        this.update();
+        if (event.detail === 0) this.slots.find((slot) => slot.checked && !slot.disabled)?.focus();
+      }
+    }, { signal });
+    this.form.addEventListener('input', () => {
+      booking.toggleError('[data-form-error]', false);
+      this.update();
+    }, { signal });
+    this.times.addEventListener('change', () => this.syncTimes(), { signal });
+    this.form.addEventListener('formdata', ({ formData }) => {
+      if (!formData.get('properties[Time]')) formData.delete('properties[Time]');
+    }, { signal });
+    this.rates.addEventListener('click', (event) => {
       const link = event.target.closest('[data-rate]');
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const option = this.options.find((item) => item.value === link.dataset.rate);
       if (!option) return;
       event.preventDefault();
-      this.preferred = { ...option.dataset };
-      this.apply(option, true);
-      const target = this.calendar.querySelector('[data-cal-trigger]');
-      target.focus({ preventScroll: true });
-      this.form.scrollIntoView({
-        block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      });
+      this.selectVariant(option, true);
     }, { signal });
 
-    document.addEventListener('dlh:date-select', (event) => {
-      if (event.detail.source === this.calendar) this.syncTimes();
-    }, { signal });
-    this.calendar.querySelector('[data-cal-trigger]').addEventListener('click', () => this.syncTimes(), {
-      signal, capture: true,
-    });
-    this.form.addEventListener('submit', (event) => this.validate(event), { signal, capture: true });
-    // The helper radios are not Shopify line properties.
-    this.form.addEventListener('formdata', ({ formData }) => {
-      this.querySelectorAll('input[type="radio"]').forEach(({ name }) => formData.delete(name));
-    }, { signal });
-
-    const restore = () => {
-      this.preferred = { ...this.select.selectedOptions[0].dataset };
-      this.apply(this.select.selectedOptions[0]);
+    // Keep the minimum day and remaining quarters current in Dubai, including after a tab switch.
+    let timer;
+    const refresh = () => {
+      clearTimeout(timer);
+      if (document.hidden) return;
       this.syncTimes();
+      if (booking.selectedDate) this.update();
+      const quarter = 15 * 60 * 1000;
+      timer = setTimeout(refresh, quarter - (Date.now() % quarter));
     };
-    restore();
-    window.addEventListener('pageshow', restore, { signal });
-    for (const slot of this.slots) slot.required = false; // Use the translated error in the enhanced form.
+    signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+    document.addEventListener('visibilitychange', refresh, { signal });
+    window.addEventListener('pageshow', refresh, { signal });
+    refresh();
+    const id = new URL(location.href).searchParams.get('variant');
+    const linked = this.options.find((option) => option.value === id);
+    if (linked) this.selectVariant(linked, false);
     this.setAttribute('data-ready', '');
     this.inert = false;
   }
 
-  disconnectedCallback() {
-    this.controller.abort();
-    this.removeAttribute('data-ready');
-  }
-
-  choose(field) {
-    const current = this.select.selectedOptions[0].dataset;
-    const ride = field.name === 'ride' ? field.value : current.ride;
-    // Remember the guest's choices if they compare a 4-seat buggy with a smaller quad and back.
-    if (field.hasAttribute('data-seats')) this.preferred.seats = field.value;
-    if (field.hasAttribute('data-duration')) this.preferred.duration = field.value;
-    const options = this.options.filter((option) => option.dataset.ride === ride);
-    // Compare capacity first, then length. Never synthesize a variant that Shopify does not sell.
-    const distance = (option, key) => {
-      if (option.dataset[key] === this.preferred[key]) return 0;
-      return Math.abs(parseInt(option.dataset[key], 10) - parseInt(this.preferred[key], 10)) || Infinity;
-    };
-    options.sort((a, b) => distance(a, 'seats') - distance(b, 'seats')
-      || distance(a, 'duration') - distance(b, 'duration')
-      || a.dataset.price - b.dataset.price);
-    this.apply(options[0], true);
-  }
-
-  apply(option, updateUrl = false) {
-    if (!option || option.disabled) return;
+  selectVariant(option, focus) {
     const { ride, seats, duration } = option.dataset;
-    const radio = this.querySelector(`input[name="ride"][value="${ride}"]`);
-    const changed = this.select.value !== option.value;
+    this.selection = { ride, seats, duration };
+    this.booking.answered.add('ride').add('seats');
+    this.apply(option, focus);
+    this.booking.answer('duration', focus);
+  }
+
+  choose(key, value) {
+    // A different vehicle needs a new capacity and price. Retain the guest's date and requests.
+    if (this.selection[key] !== value) {
+      if (key === 'ride') {
+        this.selection = {};
+        this.booking.answered.delete('seats');
+      }
+      if (key !== 'duration') {
+        delete this.selection.duration;
+        this.booking.answered.delete('duration');
+      }
+      this.selection[key] = value;
+      this.apply(this.matchingOptions()[0], true);
+    }
+    this.booking.answer(key, true);
+  }
+
+  matchingOptions() {
+    const choices = Object.entries(this.selection);
+    return this.options.filter((option) => choices.every(([key, value]) => option.dataset[key] === value));
+  }
+
+  apply(option, updateUrl) {
+    const group = option.parentElement.dataset;
+    const { ride, seats, duration } = this.selection;
     this.select.value = option.value;
-    radio.checked = true;
-    this.actions.dataset.productId = radio.dataset.product;
-    const productId = this.form.elements.namedItem('product-id');
-    if (productId) productId.value = radio.dataset.product;
-    const match = this.querySelector('[data-match]');
-    match.textContent = this.preferred.seats === seats && this.preferred.duration === duration
-      ? '' : [match.dataset.match, seats, duration].join(' · ');
+    this.booking.dataset.productId = group.product;
+    this.gallery?.showCover?.(group.cover);
+    this.booking.toggleError('[data-form-error]', false);
+    this.rates.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    if (duration) this.rates.querySelector(`[data-rate="${option.value}"]`)?.setAttribute('aria-current', 'true');
 
-    this.querySelectorAll('[data-options]').forEach((panel) => {
-      panel.hidden = panel.dataset.options !== ride;
-      panel.querySelectorAll('fieldset').forEach((group) => (group.disabled = panel.hidden));
-      if (panel.hidden) return;
-      panel.querySelectorAll('input[data-seats]').forEach((input) => (input.checked = input.value === seats));
-      const variants = this.options.filter((opt) => opt.dataset.ride === ride && opt.dataset.seats === seats);
-      const { currency, format, soldOut } = this.actions.dataset;
-      panel.querySelectorAll('input[data-duration]').forEach((input) => {
-        const choice = variants.find((opt) => opt.dataset.duration === input.value);
-        input.disabled = !choice;
-        input.checked = choice === option;
-        input.parentElement.querySelector('[data-unit-price]').textContent = choice
-          ? formatMoney(Number(choice.dataset.price), format, currency).replace(/[.,]00(?=\D*$)/, '')
-          : soldOut;
-      });
-    });
-
-    const nextCover = this.booking.querySelector(`[data-cover="${ride}"]`);
-    if (nextCover.hidden) this.switchPhoto(nextCover);
-    const photos = this.booking.querySelector('[data-view-photo]');
-    if (photos) {
-      const image = this.booking.querySelector(`[data-ride-image="${ride}"]`);
-      photos.hidden = !image;
-      if (image) {
-        photos.dataset.viewPhoto = radio.dataset.photo;
-        photos.href = image.src;
+    const variants = this.options.filter((item) => item.dataset.ride === ride);
+    for (const button of this.choices) {
+      button.hidden = button.dataset.handle !== ride;
+      if (button.hidden) continue;
+      const isSeat = button.dataset.choice === 'seats';
+      const match = variants.find(({ dataset }) => isSeat ? dataset.seats === button.value
+        : dataset.seats === seats && dataset.duration === button.value);
+      button.disabled = !match;
+      if (!isSeat) {
+        button.querySelector('[data-unit-price]').textContent = match
+          ? this.booking.money(Number(match.dataset.price)) : this.dataset.soldOut;
       }
     }
-    const barTitle = this.booking.querySelector('[data-bar-name]');
-    if (barTitle) {
-      barTitle.textContent = radio.dataset.name;
-      this.booking.querySelector('[data-bar-details]').textContent = ` · ${seats} · ${option.dataset.duration}`;
-    }
-    this.booking.querySelector('[data-rate][aria-current]')?.removeAttribute('aria-current');
-    this.booking.querySelector(`[data-rate="${option.value}"]`)?.setAttribute('aria-current', 'true');
 
     if (updateUrl && !window.Shopify?.designMode) {
-      // Use each product's own localized variant URL so even a shared link works without JavaScript.
       const url = new URL(location.href);
-      url.pathname = new URL(radio.dataset.url, location.href).pathname;
-      url.searchParams.set('variant', option.value);
+      url.pathname = new URL(group.url, location.href).pathname;
+      if (duration) url.searchParams.set('variant', option.value);
+      else url.searchParams.delete('variant');
       url.searchParams.delete('option_values');
       if (url.hash.startsWith('#rates-')) url.hash = '';
       history.replaceState(history.state, '', url);
     }
-    if (changed) this.select.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
-  async switchPhoto(cover) {
-    // Keep the previous photograph visible while the on-demand one decodes.
-    const image = cover.querySelector('img');
-    if (image) {
-      image.loading = 'eager';
-      image.fetchPriority = 'high';
-      await image.decode().catch(() => {});
+  update() {
+    const { booking, quantity } = this;
+    // Reopen an expired date unless the guest is editing an earlier answer.
+    if (!booking.current) booking.current = booking.pending;
+    const { ride, seats, duration } = this.selection;
+    const option = this.select.selectedOptions[0];
+    const { min, max, step } = option.dataset;
+    if (quantity.min !== min || quantity.max !== max || quantity.step !== step) {
+      quantity.min = min;
+      quantity.max = max;
+      quantity.step = step;
+      if (!quantity.validity.valid) quantity.value = min;
     }
-    if (!this.isConnected || this.select.selectedOptions[0].dataset.ride !== cover.dataset.cover) return;
-    this.booking.setAttribute('data-switched', '');
-    this.booking.querySelectorAll('[data-cover]').forEach((item) => (item.hidden = item !== cover));
+    this.down.disabled = quantity.valueAsNumber <= Number(min);
+    this.up.disabled = !!max && quantity.valueAsNumber + Number(step) > Number(max);
+    const name = ride && option.parentElement.label;
+    const price = Math.min(...this.matchingOptions().map((item) => Number(item.dataset.price)));
+    const unit = booking.money(price);
+    this.price.textContent = unit;
+    this.pricePrefix.hidden = !!duration;
+    const total = quantity.validity.valid ? booking.money(price * quantity.valueAsNumber) : '';
+    booking.querySelector('[data-total]').textContent = total;
+    booking.updateStages({
+      ride: () => name,
+      seats: () => seats,
+      duration: () => `${duration} · ${unit}`,
+      date: () => this.calendar.format(booking.selectedDate, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
+    });
+    const time = this.slots.find((slot) => slot.checked && !slot.disabled)?.value;
+    booking.updateBar(duration ? total : `${this.pricePrefix.textContent.trim()} ${unit}`, [name, seats, duration, time]);
   }
 
-  syncTimes() {
+  // An hour picks its first open quarter. No preference clears the line property.
+  syncTimes(chosenHour) {
     const parts = Object.fromEntries(dubaiClock.formatToParts().map(({ type, value }) => [type, value]));
     const today = new Date(parts.year, parts.month - 1, parts.day);
     const time = `${parts.hour}:${parts.minute}`;
-    const upcoming = (slot) => !slot.hasAttribute('data-sold-out') && slot.value > time;
+    const isOpen = (slot) => !slot.hasAttribute('data-sold-out');
     const firstDay = new Date(today);
-    const noTimesLeft = this.times && !this.slots.some(upcoming);
+    const noTimesLeft = !this.slots.some((slot) => isOpen(slot) && slot.value > time);
     firstDay.setDate(today.getDate() + Math.max(Number(this.dataset.leadDays), noTimesLeft ? 1 : 0));
     this.calendar.setMinimum(firstDay, today);
 
-    if (!this.times) return;
     const date = this.calendar.selectedDate;
-    this.times.hidden = this.times.disabled = !date;
     if (!date) return;
-
+    const tooLate = date < firstDay;
+    this.calendar.querySelector('[data-no-time]').hidden = !tooLate;
+    if (tooLate) this.booking.answered.delete('date');
+    const selected = this.slots.find((slot) => slot.checked);
+    const hour = chosenHour ?? selected?.value.slice(0, 2) ?? '';
+    const available = new Set();
     for (const slot of this.slots) {
-      slot.disabled = slot.hasAttribute('data-sold-out') || date < firstDay || (date <= today && !upcoming(slot));
-      if (slot.disabled) slot.checked = false;
+      const start = slot.value.slice(0, 2);
+      const open = !tooLate && isOpen(slot) && (date > today || slot.value > time);
+      if (open) available.add(start);
+      slot.parentElement.hidden = start !== hour;
+      slot.disabled = !open || start !== hour;
     }
-    this.times.querySelector('[data-no-time]').hidden = !!this.times.querySelector('input:enabled');
+    for (const button of this.hours) {
+      const value = button.dataset.hour;
+      button.disabled = !!value && !available.has(value);
+      button.classList.toggle('is-active', value === hour);
+      button.setAttribute('aria-pressed', String(value === hour));
+    }
+    this.times.querySelector('.dlh-pv__slots').hidden = !hour;
+    if (chosenHour !== undefined) {
+      if (selected) selected.checked = false;
+      const first = this.slots.find((slot) => !slot.disabled);
+      if (first) first.checked = true;
+    }
+    const expired = selected?.checked && selected.disabled;
+    this.times.querySelector('[data-expired]').hidden = tooLate || !expired;
   }
 
-  validate(event) {
-    this.syncTimes();
-    if (!this.times || !this.form.elements.namedItem('properties[Date]').value) return;
-    if (this.times.querySelector('input:enabled:checked')) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    const slot = this.times.querySelector('input:enabled');
-    this.error.textContent = slot ? this.times.dataset.missing : this.times.querySelector('[data-no-time]').textContent;
-    this.error.hidden = false;
-    (slot || this.calendar.querySelector('[data-cal-trigger]')).focus();
+  validate() {
+    if (!this.slots.some((slot) => slot.checked && slot.disabled)) return true;
+    this.hours.find((button) => !button.disabled)?.focus();
+    return false;
+  }
+
+  cartItem() {
+    const data = new FormData(this.form);
+    const properties = {};
+    for (const [key, value] of data) {
+      const property = key.match(/^properties\[(.+)\]$/);
+      if (property && value) properties[property[1]] = value;
+    }
+    return { id: Number(data.get('id')), quantity: Number(data.get('quantity')), properties };
   }
 }
 
