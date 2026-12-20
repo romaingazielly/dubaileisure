@@ -5,7 +5,7 @@
   Signature safari spotlight. One evening told in up to four scenes (golden hour → stars):
   picking a scene swaps the photo and shifts the sky behind the whole section, while a sun
   travels along an arc above the scene tabs. Without JavaScript the first scene stays visible.
-  Each scene photo comes from the image picker or, failing that, from a theme asset.
+  Each scene photo comes from the image picker (Shopify files); its alt text and focal point are set on the image.
 {%- endcomment -%}
 
 {%- liquid
@@ -79,9 +79,16 @@
             {%- for block in section.blocks -%}
               {%- liquid
                 assign photo = block.settings.image
-                assign photo_asset = block.settings.image_asset
-                assign alt_text = block.settings.image_alt | default: block.settings.title
+                assign alt_text = photo.alt | default: block.settings.title
                 assign loading = 'lazy'
+                comment
+                  A focal point set on the image in the admin wins over the tablet crop in the CSS;
+                  an unset one (centre) leaves that crop alone.
+                endcomment
+                assign focus = ''
+                if photo.presentation.focal_point != '50.0% 50.0%'
+                  assign focus = 'object-position: ' | append: photo.presentation.focal_point
+                endif
               -%}
               <figure
                 class="dlh-ss__scene{% if forloop.first %} is-active{% endif %}"
@@ -101,10 +108,9 @@
                       decoding: 'async',
                       widths: '420, 640, 860, 1100, 1400',
                       sizes: '(min-width: 990px) 46vw, 100vw',
+                      style: focus,
                       alt: alt_text
                   }}
-                {%- elsif photo_asset != blank -%}
-                  {% render 'dlh-asset-image', file: photo_asset, alt: alt_text, class: 'dlh-ss__img', sizes: '(min-width: 990px) max(46vw, 840px), max(100vw, 680px)' %}
                 {%- endif -%}
                 <figcaption class="dlh-ss__caption">
                   <span class="dlh-ss__count">
@@ -227,9 +233,7 @@
           ],
           "default": "gold"
         },
-        { "type": "image_picker", "id": "image", "label": "Photo" },
-        { "type": "text", "id": "image_asset", "label": "Photo (theme asset file name)", "info": "Used when no photo is picked, e.g. dlh-safari-sunset.webp" },
-        { "type": "text", "id": "image_alt", "label": "Photo description", "info": "Read by screen readers. Defaults to the title." }
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Alt text and focal point are set on the image (Content > Files, or Edit from this picker). The alt text defaults to the title." }
       ]
     }
   ],
@@ -273,10 +277,10 @@
       "name": "Signature safari",
       "category": "t:categories.storytelling",
       "blocks": [
-        { "type": "scene", "settings": { "label": "Golden hour", "title": "The dunes", "detail": "30 minutes of 4x4 dune bashing across the Red Dunes, then sandboarding.", "tone": "gold", "image_asset": "dlh-safari-dunes.webp" } },
-        { "type": "scene", "settings": { "label": "Sunset", "title": "The camp", "detail": "Arabic coffee, fresh luqaimat and a short camel ride as the sky turns pink.", "tone": "dusk", "image_asset": "dlh-camp-evening.webp" } },
-        { "type": "scene", "settings": { "label": "Nightfall", "title": "The feast", "detail": "BBQ buffet dinner with halal, vegetarian and vegan options.", "tone": "twilight", "image_asset": "dlh-camp-bbq.webp" } },
-        { "type": "scene", "settings": { "label": "Under the stars", "title": "The show", "detail": "Tanoura, belly dance and a fire show in the open-air arena.", "tone": "night", "image_asset": "dlh-safari-fire.webp" } }
+        { "type": "scene", "settings": { "label": "Golden hour", "title": "The dunes", "detail": "30 minutes of 4x4 dune bashing across the Red Dunes, then sandboarding.", "tone": "gold" } },
+        { "type": "scene", "settings": { "label": "Sunset", "title": "The camp", "detail": "Arabic coffee, fresh luqaimat and a short camel ride as the sky turns pink.", "tone": "dusk" } },
+        { "type": "scene", "settings": { "label": "Nightfall", "title": "The feast", "detail": "BBQ buffet dinner with halal, vegetarian and vegan options.", "tone": "twilight" } },
+        { "type": "scene", "settings": { "label": "Under the stars", "title": "The show", "detail": "Tanoura, belly dance and a fire show in the open-air arena.", "tone": "night" } }
       ]
     }
   ]

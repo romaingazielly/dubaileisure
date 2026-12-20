@@ -189,8 +189,7 @@
             "title": "The dunes",
             "detail": "30 minutes of 4x4 dune bashing across the Red Dunes, then sandboarding.",
             "tone": "gold",
-            "image_asset": "dlh-safari-dunes.webp",
-            "image_alt": "A Land Cruiser kicking up sand as it turns across a dune"
+            "image": "shopify://shop_images/dlh-safari-dunes.webp",
           }
         },
         "camp": {
@@ -200,8 +199,7 @@
             "title": "The camp",
             "detail": "Arabic coffee, fresh luqaimat and a short camel ride as the sky turns pink.",
             "tone": "dusk",
-            "image_asset": "dlh-camp-evening.webp",
-            "image_alt": "Desert camp tents lit up at dusk"
+            "image": "shopify://shop_images/dlh-camp-evening.webp",
           }
         },
         "feast": {
@@ -211,8 +209,7 @@
             "title": "The feast",
             "detail": "BBQ buffet dinner with halal, vegetarian and vegan options.",
             "tone": "twilight",
-            "image_asset": "dlh-camp-chef.webp",
-            "image_alt": "Smiling chef holding grilled skewers over the live BBQ grill at the desert camp"
+            "image": "shopify://shop_images/dlh-camp-chef.webp",
           }
         },
         "show": {
@@ -222,8 +219,7 @@
             "title": "The show",
             "detail": "Tanoura, belly dance and a fire show in the open-air arena.",
             "tone": "night",
-            "image_asset": "dlh-safari-fire.webp",
-            "image_alt": "A fire performer breathing a plume of flame into the night sky at the camp"
+            "image": "shopify://shop_images/dlh-safari-fire.webp",
           }
         }
       },
@@ -382,7 +378,7 @@
         "photo_stage": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-stage.webp",
+            "image": "shopify://shop_images/dlh-camp-stage.webp",
             "title": "The main stage",
             "caption": "Open-air seating around the show floor",
             "layout": "feature"
@@ -391,7 +387,7 @@
         "photo_entrance": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-entrance.webp",
+            "image": "shopify://shop_images/dlh-camp-entrance.webp",
             "title": "Camp entrance",
             "caption": "",
             "layout": "standard"
@@ -400,7 +396,7 @@
         "photo_tents": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-tents.webp",
+            "image": "shopify://shop_images/dlh-camp-tents.webp",
             "title": "Tented courtyards",
             "caption": "",
             "layout": "tall"
@@ -409,7 +405,7 @@
         "photo_bbq": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-bbq.webp",
+            "image": "shopify://shop_images/dlh-camp-bbq.webp",
             "title": "Live BBQ grill",
             "caption": "",
             "layout": "standard"
@@ -418,7 +414,7 @@
         "photo_henna": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-henna.webp",
+            "image": "shopify://shop_images/dlh-camp-henna.webp",
             "title": "Henna corner",
             "caption": "",
             "layout": "tall"
@@ -427,7 +423,7 @@
         "photo_luqaimat": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-luqaimat.webp",
+            "image": "shopify://shop_images/dlh-camp-luqaimat.webp",
             "title": "Fresh luqaimat",
             "caption": "",
             "layout": "standard"
@@ -436,7 +432,7 @@
         "photo_lounge": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-lounge.webp",
+            "image": "shopify://shop_images/dlh-camp-lounge.webp",
             "title": "Air-conditioned majlis",
             "caption": "Cushioned seating, out of the heat",
             "layout": "feature"
@@ -445,7 +441,7 @@
         "photo_souvenirs": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-souvenirs.webp",
+            "image": "shopify://shop_images/dlh-camp-souvenirs.webp",
             "title": "Souvenir souk",
             "caption": "",
             "layout": "standard"
@@ -454,7 +450,7 @@
         "photo_buffet": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-buffet.webp",
+            "image": "shopify://shop_images/dlh-camp-buffet.webp",
             "title": "Buffet hall",
             "caption": "",
             "layout": "standard"
@@ -463,7 +459,7 @@
         "photo_shisha": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-shisha.webp",
+            "image": "shopify://shop_images/dlh-camp-shisha.webp",
             "title": "Shisha terrace",
             "caption": "",
             "layout": "standard"
@@ -472,7 +468,7 @@
         "photo_garden": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-garden.webp",
+            "image": "shopify://shop_images/dlh-camp-garden.webp",
             "title": "Lantern-lit gardens",
             "caption": "",
             "layout": "standard"
@@ -481,7 +477,7 @@
         "photo_lanterns": {
           "type": "photo",
           "settings": {
-            "image_asset": "dlh-camp-lanterns.webp",
+            "image": "shopify://shop_images/dlh-camp-lanterns.webp",
             "title": "Arabian lanterns",
             "caption": "",
             "layout": "standard"
