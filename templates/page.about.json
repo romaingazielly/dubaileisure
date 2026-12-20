@@ -12,8 +12,18 @@
     "hero": {
       "type": "dlh-about-hero",
       "settings": {
+        "eyebrow": "About us",
+        "heading": "At home in Dubai",
+        "heading_accent": "since 2005.",
+        "lede": "<p>We’re Dubai Leisure Holidays, a local tour operator led by Managing Director Steve D’Mello. We plan trips for solo travellers, families and groups of all sizes.</p><p>Join us for a morning in the dunes or an evening at our desert camp. We also organise city tours, book hotels and arrange airport transfers across the UAE.</p>",
+        "image": "shopify://shop_images/dlh-about-team.webp",
+        "promise_heading": "Our promise",
+        "promise_body": "<p>We’ll listen to what you have in mind, explain what’s included before you book and stay in touch throughout your trip.</p>",
+        "primary_label": "Talk to our team",
+        "primary_url": "shopify://pages/contact",
         "color_scheme": "scheme-1",
-        "primary_url": "shopify://pages/contact"
+        "padding-block-start": 40,
+        "padding-block-end": 80
       }
     }
   },

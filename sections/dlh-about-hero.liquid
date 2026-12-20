@@ -1,12 +1,12 @@
 {{ 'dlh-about-hero.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
-  assign contact_url = section.settings.primary_url | default: pages.contact.url
-  assign label = 'sections.dlh-about-hero.label' | t
-  assign heading = 'sections.dlh-about-hero.heading' | t
-  assign accent = 'sections.dlh-about-hero.accent' | t
-  assign promise = 'sections.dlh-about-hero.promise' | t
-  assign contact = 'sections.dlh-about-hero.contact' | t
+  assign heading = section.settings.heading
+  assign heading_accent = section.settings.heading_accent
+  assign has_title = false
+  if section.settings.eyebrow != blank or heading != blank or heading_accent != blank
+    assign has_title = true
+  endif
 -%}
 
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
@@ -16,16 +16,22 @@
 >
   <div class="dlh-about__inner">
     <div class="dlh-about__story">
-      <header class="dlh-about__title">
-        <p class="dlh-about__label">{{ section.settings.eyebrow | default: label | escape }}</p>
-        <h1 class="dlh-about__heading">
-          {{ section.settings.heading | default: heading | escape }}
-          <span>{{ section.settings.heading_accent | default: accent | escape }}</span>
-        </h1>
-      </header>
+      {% if has_title %}
+        <header class="dlh-about__title">
+          {% if section.settings.eyebrow != blank %}
+            <p class="dlh-about__label">{{ section.settings.eyebrow | escape }}</p>
+          {% endif %}
+          {% if heading != blank or heading_accent != blank %}
+            <h1 class="dlh-about__heading">
+              {{ heading | escape }}
+              {% if heading_accent != blank %}<span>{{ heading_accent | escape }}</span>{% endif %}
+            </h1>
+          {% endif %}
+        </header>
+      {% endif %}
 
-      <div class="dlh-about__photo">
-        {% if section.settings.image != blank %}
+      {% if section.settings.image != blank %}
+        <div class="dlh-about__photo">
           {{
             section.settings.image
             | image_url: width: 1800
@@ -35,39 +41,28 @@
               sizes: '(max-width: 899px) 100vw, (max-width: 1520px) 50vw, 740px',
               widths: '400, 600, 800, 1080, 1440, 1800'
           }}
-        {% else %}
-          <img
-            src="{{ 'dlh-about-team.webp' | asset_url }}"
-            width="1080"
-            height="720"
-            alt="{{ 'sections.dlh-about-hero.image_alt' | t | escape }}"
-            fetchpriority="high"
-          >
-        {% endif %}
-      </div>
+        </div>
+      {% endif %}
 
-      <div class="dlh-about__copy">
-        {% if section.settings.lede != blank %}
+      {% if section.settings.lede != blank %}
+        <div class="dlh-about__copy">
           {{ section.settings.lede }}
-        {% else %}
-          <p>{{ 'sections.dlh-about-hero.intro' | t | escape }}</p>
-          <p>{{ 'sections.dlh-about-hero.services' | t | escape }}</p>
-        {% endif %}
-      </div>
+        </div>
+      {% endif %}
     </div>
 
     <div class="dlh-about__promise">
-      <h2>{{ section.settings.promise_heading | default: promise | escape }}</h2>
-      <div class="dlh-about__copy">
-        {% if section.settings.promise_body != blank %}
+      {% if section.settings.promise_heading != blank %}
+        <h2>{{ section.settings.promise_heading | escape }}</h2>
+      {% endif %}
+      {% if section.settings.promise_body != blank %}
+        <div class="dlh-about__copy">
           {{ section.settings.promise_body }}
-        {% else %}
-          <p>{{ 'sections.dlh-about-hero.commitment' | t | escape }}</p>
-        {% endif %}
-      </div>
-      {% if contact_url != blank %}
-        <a href="{{ contact_url | escape }}" class="button dlh-about__contact">
-          {{ section.settings.primary_label | default: contact | escape }}
+        </div>
+      {% endif %}
+      {% if section.settings.primary_label != blank and section.settings.primary_url != blank %}
+        <a href="{{ section.settings.primary_url | escape }}" class="button dlh-about__contact">
+          {{ section.settings.primary_label | escape }}
           <span class="svg-wrapper">{{ 'icon-arrow.svg' | inline_asset_content }}</span>
         </a>
       {% endif %}
@@ -85,34 +80,35 @@
   },
   "settings": [
     {
-      "type": "paragraph",
-      "content": "Leave text fields blank to use the theme’s translations."
-    },
-    {
       "type": "text",
       "id": "eyebrow",
-      "label": "Page label"
+      "label": "Page label",
+      "default": "About us"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading"
+      "label": "Heading",
+      "default": "At home in Dubai"
     },
     {
       "type": "text",
       "id": "heading_accent",
-      "label": "Heading accent"
+      "label": "Heading highlight",
+      "info": "Shown after the heading in the accent colour.",
+      "default": "since 2005."
     },
     {
       "type": "richtext",
       "id": "lede",
-      "label": "Introduction"
+      "label": "Introduction",
+      "default": "<p>We’re Dubai Leisure Holidays, a local tour operator led by Managing Director Steve D’Mello. We plan trips for solo travellers, families and groups of all sizes.</p><p>Join us for a morning in the dunes or an evening at our desert camp. We also organise city tours, book hotels and arrange airport transfers across the UAE.</p>"
     },
     {
       "type": "image_picker",
       "id": "image",
       "label": "Team photo",
-      "info": "Defaults to the Dubai Leisure Holidays team photo."
+      "info": "Alt text and focal point are set on the image (Content > Files, or Edit from this picker)."
     },
     {
       "type": "header",
@@ -121,23 +117,26 @@
     {
       "type": "text",
       "id": "promise_heading",
-      "label": "Heading"
+      "label": "Heading",
+      "default": "Our promise"
     },
     {
       "type": "richtext",
       "id": "promise_body",
-      "label": "Text"
+      "label": "Text",
+      "default": "<p>We’ll listen to what you have in mind, explain what’s included before you book and stay in touch throughout your trip.</p>"
     },
     {
       "type": "text",
       "id": "primary_label",
-      "label": "Button label"
+      "label": "Button label",
+      "info": "Leave the label or the link empty to hide the button.",
+      "default": "Talk to our team"
     },
     {
       "type": "url",
       "id": "primary_url",
-      "label": "Button link",
-      "info": "Defaults to the contact page."
+      "label": "Button link"
     },
     {
       "type": "header",
@@ -170,41 +169,6 @@
       "default": 80
     }
   ],
-  "locales": {
-    "en": {
-      "label": "About us",
-      "heading": "At home in Dubai",
-      "accent": "since 2005.",
-      "intro": "We’re Dubai Leisure Holidays, a local tour operator led by Managing Director Steve D’Mello. We plan trips for solo travellers, families and groups of all sizes.",
-      "services": "Join us for a morning in the dunes or an evening at our desert camp. We also organise city tours, book hotels and arrange airport transfers across the UAE.",
-      "image_alt": "Two members of the Dubai Leisure Holidays team preparing a 4×4 for a desert safari",
-      "promise": "Our promise",
-      "commitment": "We’ll listen to what you have in mind, explain what’s included before you book and stay in touch throughout your trip.",
-      "contact": "Talk to our team"
-    },
-    "es": {
-      "label": "Sobre nosotros",
-      "heading": "En Dubái",
-      "accent": "desde 2005.",
-      "intro": "En Dubai Leisure Holidays, la agencia local que dirige Steve D’Mello, organizamos viajes para personas que viajan solas, familias y grupos de todos los tamaños.",
-      "services": "Pasa una mañana en las dunas o una tarde en nuestro campamento del desierto. También organizamos visitas urbanas, estancias en hoteles y traslados al aeropuerto en los Emiratos Árabes Unidos.",
-      "image_alt": "Dos miembros del equipo de Dubai Leisure Holidays preparan un 4×4 para un safari por el desierto",
-      "promise": "Nuestro compromiso",
-      "commitment": "Escuchamos tus ideas, te explicamos qué incluye el viaje antes de que reserves y seguimos en contacto contigo durante toda tu estancia.",
-      "contact": "Habla con el equipo"
-    },
-    "fr": {
-      "label": "À propos de nous",
-      "heading": "À Dubaï",
-      "accent": "depuis 2005.",
-      "intro": "Dubai Leisure Holidays est une agence locale dirigée par Steve D’Mello. Nous organisons des séjours pour les voyageurs en solo, les familles et les groupes de toutes tailles.",
-      "services": "Nous vous emmenons dans les dunes le matin et vous accueillons le soir dans notre campement. Nous organisons aussi vos visites en ville, vos séjours à l’hôtel et vos transferts aux Émirats arabes unis.",
-      "image_alt": "Deux membres de l’équipe de Dubai Leisure Holidays préparent un 4×4 pour une excursion dans le désert",
-      "promise": "Notre engagement",
-      "commitment": "Nous prenons le temps de comprendre vos envies, vous expliquons ce qui est inclus avant la réservation et restons à vos côtés tout au long du séjour.",
-      "contact": "Contacter l’équipe"
-    }
-  },
   "presets": [
     {
       "name": "DLH About",

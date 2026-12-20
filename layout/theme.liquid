@@ -131,9 +131,7 @@
     >
       {% comment %}Serve these pages on their existing URLs until the store assigns their dedicated templates.{% endcomment %}
       {% assign moment_handles = 'hot-air-balloon-dubai,flying-dress-photoshoot' | split: ',' %}
-      {% if template.name == 'page' and template.suffix == blank and page.handle == 'about' and page.content == blank %}
-        {% section 'dlh-about-hero' %}
-      {% elsif template.name == 'product' and template.suffix == blank and moment_handles contains product.handle %}
+      {% if template.name == 'product' and template.suffix == blank and moment_handles contains product.handle %}
         {% section 'dlh-pdp-moment' %}
       {% else %}
         {{ content_for_layout }}
