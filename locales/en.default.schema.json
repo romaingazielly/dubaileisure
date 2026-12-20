@@ -119,7 +119,7 @@
     "resource_reference_product_inventory": "Displays inventory from parent product",
     "resource_reference_product_media": "Displays media from parent product",
     "resource_reference_product_price": "Displays price from parent product",
-    "resource_reference_product_recommendations": "Displays recommendations based on parent product",
+    "resource_reference_product_recommendations": "Show products in collection order. Leave blank to use Shopify recommendations for the product.",
     "resource_reference_product_sku": "Displays SKU from parent product",
     "resource_reference_product_review": "Displays reviews from parent product",
     "resource_reference_product_swatches": "Displays swatches from parent product",

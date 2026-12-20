@@ -20,29 +20,7 @@ class ProductRecommendations extends Component {
    * Observing changes to the elements attributes
    * @type {MutationObserver}
    */
-  #mutationObserver = new MutationObserver((mutations) => {
-    for (const mutation of mutations) {
-      // Only attribute changes are interesting
-      if (mutation.target !== this || mutation.type !== 'attributes') continue;
-
-      // Ignore error attribute changes
-      if (mutation.attributeName === 'data-error') continue;
-
-      // Ignore addition of hidden class because it means there's an error with the display
-      if (mutation.attributeName === 'class' && this.classList.contains('hidden')) continue;
-
-      // Ignore when the data-recommendations-performed attribute has been set to 'true'
-      if (
-        mutation.attributeName === 'data-recommendations-performed' &&
-        this.dataset.recommendationsPerformed === 'true'
-      )
-        continue;
-
-      // All other attribute changes trigger a reload
-      this.#loadRecommendations();
-      break;
-    }
-  });
+  #mutationObserver = new MutationObserver(() => this.#loadRecommendations());
 
   /**
    * The cached recommendations
@@ -58,14 +36,18 @@ class ProductRecommendations extends Component {
 
   connectedCallback() {
     super.connectedCallback();
-    this.#intersectionObserver.observe(this);
-    this.#mutationObserver.observe(this, { attributes: true });
+    // Only automatic rows need a request. The editor can change the source in place.
+    if (this.dataset.url) this.#intersectionObserver.observe(this);
+    this.#mutationObserver.observe(this, {
+      attributeFilter: ['data-url', 'data-section-id', 'data-product-id', 'data-intent', 'data-recommendations-performed'],
+    });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.#intersectionObserver.disconnect();
     this.#mutationObserver.disconnect();
+    this.#activeFetch?.abort();
   }
 
   /**
@@ -74,18 +56,20 @@ class ProductRecommendations extends Component {
   #loadRecommendations() {
     const { productId, recommendationsPerformed, sectionId, intent } = this.dataset;
 
+    if (!this.dataset.url || recommendationsPerformed === 'true') {
+      this.#activeFetch?.abort();
+      return;
+    }
+
     if (!productId || !sectionId) {
       throw new Error('Product ID and a section ID are required');
     }
 
-    // If the recommendations have already been loaded, accounts for the case where the Theme Editor
-    // is loaded the section from the editor's visual preview context.
-    if (recommendationsPerformed === 'true') {
-      return;
-    }
-
     this.#fetchCachedRecommendations(productId, sectionId, intent)
       .then((result) => {
+        // The theme editor may have replaced the row while the request was pending.
+        if (!this.isConnected || !this.dataset.url || this.dataset.productId !== productId) return;
+
         if (!result.success) {
           // The Theme Editor will place a section element element in the DOM whose section_id is not available
           // to the Section Renderer API. In this case, we can safely ignore the error.
@@ -103,6 +87,7 @@ class ProductRecommendations extends Component {
         }
       })
       .catch((e) => {
+        if (e.name === 'AbortError') return;
         this.#handleError(e);
       });
   }
@@ -117,16 +102,17 @@ class ProductRecommendations extends Component {
   async #fetchCachedRecommendations(productId, sectionId, intent) {
     const url = `${this.dataset.url}&product_id=${productId}&section_id=${sectionId}&intent=${intent}`;
 
+    this.#activeFetch?.abort();
     const cachedResponse = this.#cachedRecommendations[url];
     if (cachedResponse) {
       return { success: true, data: cachedResponse };
     }
 
-    this.#activeFetch?.abort();
-    this.#activeFetch = new AbortController();
+    const controller = new AbortController();
+    this.#activeFetch = controller;
 
     try {
-      const response = await fetch(url, { signal: this.#activeFetch.signal });
+      const response = await fetch(url, { signal: controller.signal });
       if (!response.ok) {
         return { success: false, status: response.status };
       }
@@ -135,7 +121,7 @@ class ProductRecommendations extends Component {
       this.#cachedRecommendations[url] = text;
       return { success: true, data: text };
     } finally {
-      this.#activeFetch = null;
+      if (this.#activeFetch === controller) this.#activeFetch = null;
     }
   }
 

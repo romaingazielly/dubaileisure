@@ -1,86 +1,72 @@
-
-
-{{ 'dlh-experience-card.css' | asset_url | stylesheet_tag }}
-
 {% liquid
   assign max_items = section.settings.max_products
+  assign products = section.settings.collection.products
+  if products != blank
+    capture excluded
+      render 'dlh-recommendation-exclusions'
+    endcapture
+    assign excluded = excluded | split: ','
+    for handle in excluded
+      assign products = products | reject: 'handle', handle
+    endfor
+  endif
 %}
 
-<div class="section-background color-{{ section.settings.color_scheme }}"></div>
-<div
-  data-testid="product-list"
-  class="
-    section
-    section--{{ section.settings.section_width }}
-    color-{{ section.settings.color_scheme }}
-    section-resource-list
-    spacing-style
-    gap-style
-  "
-  style="
-    {% render 'spacing-style', settings: section.settings %}
-    {% render 'gap-style', value: section.settings.gap %}
-  "
->
-  <div class="section-resource-list__header">
-    {%- content_for 'block', type: '_product-list-content', id: 'static-header' -%}
-  </div>
+{% if products != blank or request.design_mode or request.visual_preview_mode %}
+  {{ 'dlh-experience-card.css' | asset_url | stylesheet_tag }}
+  <div class="section-background color-{{ section.settings.color_scheme }}"></div>
+  <div
+    data-testid="product-list"
+    class="
+      section
+      section--{{ section.settings.section_width }}
+      color-{{ section.settings.color_scheme }}
+      section-resource-list
+      spacing-style
+      gap-style
+    "
+    style="
+      {% render 'spacing-style', settings: section.settings %}
+      {% render 'gap-style', value: section.settings.gap %}
+    "
+  >
+    <div class="section-resource-list__header">
+      {%- content_for 'block', type: '_product-list-content', id: 'static-header' -%}
+    </div>
 
-  {% capture list_items %}
-    {% if section.settings.collection != blank and shop.products_count != 0 %}
-      {% paginate section.settings.collection.products by max_items %}
-        {% for product in section.settings.collection.products limit: max_items %}
-          <div
-            class="resource-list__item"
-          >
-            {% # theme-check-disable UniqueStaticBlockId %}
-              {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
-            {% # theme-check-enable UniqueStaticBlockId %}
+    {% if products != blank %}
+      {% capture list_items %}
+        {% for product in products limit: max_items %}
+          <div class="resource-list__item">
+            {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
           </div>
-
           {% unless forloop.last %}
             <!--@list/split-->
           {% endunless %}
         {% endfor %}
-      {% endpaginate %}
+      {% endcapture %}
+
+      {% assign list_items_array = list_items | strip | split: '<!--@list/split-->' %}
+      {% render 'resource-list',
+        list_items: list_items,
+        list_items_array: list_items_array,
+        settings: section.settings,
+        slide_count: list_items_array.size,
+        content_type: 'products',
+        test_id: 'resource-list-grid'
+      %}
     {% else %}
-      {% for i in (1..max_items) %}
-        <div
-          class="resource-list__item"
-        >
-          {% # theme-check-disable UniqueStaticBlockId %}
-            {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: null %}
-          {% # theme-check-enable UniqueStaticBlockId %}
-        </div>
-
-        {% unless forloop.last %}
-          <!--@list/split-->
-        {% endunless %}
-      {% endfor %}
+      <p>{{ 'content.no_products_found' | t }}</p>
     {% endif %}
-  {% endcapture %}
 
-  {% liquid
-    # Create an array from the list items to be used for different layout types
-    assign list_items_array = list_items | strip | split: '<!--@list/split-->'
-  %}
-
-  {% render 'resource-list',
-    list_items: list_items,
-    list_items_array: list_items_array,
-    settings: section.settings,
-    slide_count: max_items,
-    content_type: 'products',
-    test_id: 'resource-list-grid'
-  %}
-
-  <div
-    class="section-resource-list__content"
-    style="--horizontal-alignment: {{ section.settings.horizontal_alignment }};"
-  >
-    {%- content_for 'blocks' -%}
+    <div
+      class="section-resource-list__content"
+      style="--horizontal-alignment: {{ section.settings.horizontal_alignment }};"
+    >
+      {%- content_for 'blocks' -%}
+    </div>
   </div>
-</div>
+{% endif %}
 
 {% schema %}
 {
@@ -349,7 +335,7 @@
       "name": "t:names.products_grid",
       "category": "t:categories.products",
       "settings": {
-        "collection": "",
+        "collection": "all",
         "max_products": 8,
         "layout_type": "grid",
         "carousel_on_mobile": false,
@@ -526,7 +512,7 @@
       "name": "t:names.products_carousel",
       "category": "t:categories.products",
       "settings": {
-        "collection": "",
+        "collection": "all",
         "max_products": 6,
         "layout_type": "carousel",
         "carousel_on_mobile": false,
@@ -703,7 +689,7 @@
       "name": "t:names.products_editorial",
       "category": "t:categories.products",
       "settings": {
-        "collection": "",
+        "collection": "all",
         "layout_type": "editorial",
         "carousel_on_mobile": false,
         "max_products": 4,

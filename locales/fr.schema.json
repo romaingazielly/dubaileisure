@@ -958,7 +958,7 @@
     "resource_reference_product_card": "Affiche le produit de la section parente",
     "resource_reference_product_inventory": "Affiche le stock du produit parent",
     "resource_reference_product_price": "Affiche le prix du produit parent",
-    "resource_reference_product_recommendations": "Affiche les recommandations basées sur le produit parent",
+    "resource_reference_product_recommendations": "Les produits s’affichent dans l’ordre de la collection. Laissez ce champ vide pour utiliser les recommandations Shopify du produit.",
     "resource_reference_product_review": "Affiche les avis sur le produit parent",
     "resource_reference_product_swatches": "Affiche les nuanciers du produit parent",
     "resource_reference_product_title": "Affiche le titre du produit parent",

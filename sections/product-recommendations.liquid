@@ -1,42 +1,46 @@
 {{ 'dlh-experience-card.css' | asset_url | stylesheet_tag }}
 {{ 'dlh-product-recommendations.css' | asset_url | stylesheet_tag }}
 
-<script
-  src="{{ 'product-recommendations.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
-
 {% liquid
-  case section.settings.layout_type
-    when 'grid'
-      assign classes = 'resource-list--grid'
-    when 'carousel'
-      assign classes = 'resource-list__carousel'
-  endcase
+  assign source_collection = section.settings.collection
+  assign reference_product = section.settings.product | default: product
+  assign automatic = false
+  if source_collection == blank and reference_product != blank
+    assign automatic = true
+  endif
 
   capture styles
-    echo '--column-count-mobile: ' | append: section.settings.mobile_columns | append: ';'
     echo '--resource-list-column-gap-desktop: ' | append: section.settings.columns_gap | append: 'px;'
     echo '--resource-list-row-gap-desktop: ' | append: section.settings.rows_gap | append: 'px;'
     echo '--resource-list-columns: repeat(' | append: section.settings.columns | append: ', 1fr);'
     echo '--resource-list-columns-mobile: repeat(' | append: section.settings.mobile_columns | append: ', 1fr);'
-    echo '--resource-list-column-gap-desktop: ' | append: section.settings.columns_gap | append: 'px;'
     echo '--column-count: ' | append: section.settings.columns | append: ';'
     echo '--column-count-mobile: ' | append: section.settings.mobile_columns | append: ';'
   endcapture
 %}
 
+{% if automatic or request.design_mode %}
+  <script
+    src="{{ 'product-recommendations.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+{% endif %}
+
 <product-recommendations
   id="product-recommendations-{{ section.id }}"
   class="product-recommendations"
-  data-url="{{ routes.product_recommendations_url }}?limit={{ section.settings.max_products | at_most: 10 }}"
-  data-section-id="{{ section.id }}"
-  data-product-id="{{ section.settings.product.id | default: product.id }}"
-  data-intent="{{ section.settings.recommendation_type }}"
   data-testid="product-recommendations-section"
-  data-recommendations-performed="{{ recommendations.performed }}"
-  data-hydration-key="product-recommendations-{{ section.id }}"
+  {% if automatic %}
+    data-url="{{ routes.product_recommendations_url }}?limit={{ section.settings.max_products | at_most: 10 }}"
+    data-section-id="{{ section.id }}"
+    data-product-id="{{ reference_product.id }}"
+    data-intent="{{ section.settings.recommendation_type }}"
+    data-recommendations-performed="{{ recommendations.performed }}"
+    data-hydration-key="product-recommendations-{{ section.id }}"
+  {% else %}
+    data-recommendations-performed="true"
+  {% endif %}
   {{ section.shopify_attributes }}
 >
   <div class="section-background color-{{ section.settings.color_scheme }}"></div>
@@ -59,123 +63,42 @@
       {% content_for 'blocks' %}
     </div>
 
-    {%- if recommendations.performed or section.settings.product == blank -%}
+    {%- if automatic == false or recommendations.performed -%}
       {% liquid
-        if section.settings.product == blank
-          assign products = null
-          # Onboarding mode: Show placeholder products
-          for i in (1..section.settings.max_products)
-            assign products = products | append: ', '
-            assign products = products | split: ','
-          endfor
-        elsif recommendations.performed and section.settings.recommendation_type == 'related'
-          # The catalog tops the list up when Shopify returns fewer products than wanted,
-          # or when some of them are retired experiences skipped below.
-          assign catalog_products = collections.all.products | reject: 'id', section.settings.product.id
-          assign products = recommendations.products | concat: catalog_products
-        else
+        assign products = source_collection.products
+        if automatic
           assign products = recommendations.products
+          # Only automatic related recommendations can be topped up from the catalog.
+          if section.settings.recommendation_type == 'related'
+            assign catalog_products = collections.all.products
+            for recommendation in recommendations.products
+              assign catalog_products = catalog_products | reject: 'id', recommendation.id
+            endfor
+            assign products = products | concat: catalog_products
+          endif
+        endif
+        if products != blank
+          capture excluded
+            render 'dlh-recommendation-exclusions', reference_product: reference_product
+          endcapture
+          assign excluded = excluded | split: ','
+          for handle in excluded
+            assign products = products | reject: 'handle', handle
+          endfor
         endif
       %}
       {% capture list_items %}
-        {% liquid
-          assign recommended_count = recommendations.products_count | default: 0
-          assign recommended_ids = recommendations.products | map: 'id' | join: '|' | prepend: '|' | append: '|'
-          assign rendered_count = 0
-          capture retired
-            render 'dlh-retired-experiences'
-          endcapture
-          assign retired = retired | split: ','
-        %}
-        {% for product in products %}
-          {% liquid
-            if retired contains product.handle
-              continue
-            endif
-            if rendered_count >= section.settings.max_products
-              break
-            endif
-            if recommended_count > 0 and forloop.index > recommended_count
-              assign product_key = product.id | prepend: '|' | append: '|'
-              if recommended_ids contains product_key
-                continue
-              endif
-            endif
-            assign rendered_count = rendered_count | plus: 1
-          %}
-          {% if rendered_count > 1 %}
+        {% for product in products limit: section.settings.max_products %}
+          {% unless forloop.first %}
             <!--@list/split-->
-          {% endif %}
+          {% endunless %}
           <div class="resource-list__item">
             {% render 'dlh-experience-card', product: product, section_settings: section.settings, cta_style: 'button' %}
           </div>
         {% endfor %}
       {% endcapture %}
 
-      {% liquid
-        # Create an array from the list items to be used in the carousel
-        assign slide_content = list_items | strip
-        assign slides = slide_content | split: '<!--@list/split-->'
-
-        if products != blank and products.size > 0
-          assign has_recommendations = 'true'
-        else
-          assign has_recommendations = 'false'
-        endif
-      %}
-
-      <div
-        class="
-          resource-list
-          {% if section.settings.layout_type == 'carousel' %}
-            force-full-width
-          {% endif %}
-          {% if section.settings.carousel_on_mobile and section.settings.layout_type != 'carousel' %}
-            hidden--mobile
-          {% endif %}
-          {{ classes }}
-        "
-        {% if section.settings.layout_type == 'grid' %}
-          data-testid="resource-list-grid"
-        {% endif %}
-        data-has-recommendations="{{ has_recommendations }}"
-      >
-        {% case section.settings.layout_type %}
-          {% when 'grid' %}
-            {{ list_items }}
-          {% when 'carousel' %}
-            {% render 'resource-list-carousel',
-              ref: 'resourceListCarousel',
-              slides: slides,
-              slide_count: slides.size,
-              settings: section.settings
-            %}
-        {% endcase %}
-      </div>
-
-      {% if section.settings.carousel_on_mobile and section.settings.layout_type != 'carousel' %}
-        {% liquid
-          assign mobile_carousel_gap = section.settings.columns_gap
-        %}
-        <div
-          class="
-            resource-list
-            hidden--desktop
-            force-full-width
-          "
-          style="
-            --resource-list-gap: {{ mobile_carousel_gap }}px;
-            --column-count: {{ section.settings.columns }};
-          "
-        >
-          {% render 'resource-list-carousel',
-            ref: 'resourceListCarouselMobile',
-            slides: slides,
-            slide_count: slides.size,
-            settings: section.settings
-          %}
-        </div>
-      {% endif %}
+      {% render 'dlh-recommendation-list', list_items: list_items, list_settings: section.settings %}
     {%- else -%}
       <div
         class="resource-list resource-list--grid"
@@ -231,6 +154,12 @@
   ],
   "settings": [
     {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:settings.collection",
+      "info": "t:content.resource_reference_product_recommendations"
+    },
+    {
       "type": "product",
       "id": "product",
       "label": "t:settings.product"
@@ -249,11 +178,13 @@
           "label": "t:options.complementary"
         }
       ],
-      "default": "related"
+      "default": "related",
+      "visible_if": "{{ section.settings.collection == blank }}"
     },
     {
       "type": "paragraph",
-      "content": "t:content.complementary_products"
+      "content": "t:content.complementary_products",
+      "visible_if": "{{ section.settings.collection == blank and section.settings.recommendation_type == 'complementary' }}"
     },
     {
       "type": "header",
@@ -286,7 +217,7 @@
       "type": "range",
       "id": "max_products",
       "label": "t:settings.product_count",
-      "min": 3,
+      "min": 1,
       "max": 20,
       "step": 1,
       "default": 4
@@ -474,6 +405,7 @@
       "name": "t:names.product_recommendations",
       "category": "t:categories.products",
       "settings": {
+        "collection": "all",
         "product": "{{ closest.product }}",
         "recommendation_type": "related",
         "layout_type": "grid",

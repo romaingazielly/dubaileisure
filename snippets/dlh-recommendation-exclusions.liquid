@@ -1,0 +1,18 @@
+{%- doc -%}
+  Comma-separated handles to skip before limiting a recommendation list.
+  The two vehicle products share one booking page.
+
+  @param {object} [reference_product] - The product used for recommendations
+{%- enddoc -%}
+{%- liquid
+  assign current = reference_product | default: product
+  if current.handle == 'dune-buggy' or current.handle == 'quad-bike'
+    echo 'dune-buggy,quad-bike,'
+  elsif current.handle != blank
+    echo current.handle | append: ','
+  endif
+  if product.handle != blank and product.handle != current.handle
+    echo product.handle | append: ','
+  endif
+  render 'dlh-retired-experiences'
+-%}

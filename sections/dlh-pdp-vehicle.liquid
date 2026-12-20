@@ -242,12 +242,20 @@
     button_label: button, button_url: contact, items: questions %}
 </section>
 
-{%- comment -%}Both products share this page, so neither should be recommended back to the guest.{%- endcomment -%}
 {%- liquid
-  assign related = section.settings.related | reject: 'handle', 'dune-buggy' | reject: 'handle', 'quad-bike'
+  assign related = section.settings.related_collection.products
+  if related != blank
+    capture excluded
+      render 'dlh-recommendation-exclusions', reference_product: product
+    endcapture
+    assign excluded = excluded | split: ','
+    for handle in excluded
+      assign related = related | reject: 'handle', handle
+    endfor
+  endif
   assign explore = copy | append: 'explore' | t
 -%}
-{%- if related.size > 0 -%}
+{%- if related != blank or request.design_mode and section.settings.related_collection != blank -%}
   {{ 'dlh-experience-grid.css' | asset_url | stylesheet_tag }}
   {{ 'dlh-experience-card.css' | asset_url | stylesheet_tag }}
   <section class="dlh-exp dlh-ride__related color-scheme-1">
@@ -256,9 +264,11 @@
     </div>
     <div class="dlh-exp__scroll-wrap">
       <div class="dlh-exp__grid">
-        {%- for experience in related -%}
+        {%- for experience in related limit: section.settings.max_products -%}
           {% render 'dlh-experience-card', product: experience, section_settings: section.settings,
             price_prefix: from_label, cta_label: explore, cta_style: 'button', compact: true %}
+        {%- else -%}
+          <p>{{ 'content.no_products_found' | t }}</p>
         {%- endfor -%}
       </div>
     </div>
@@ -305,10 +315,24 @@
       "info": "Leave blank for the store WhatsApp number or contact page."
     },
     {
-      "type": "product_list",
-      "id": "related",
-      "label": "Other experiences",
-      "limit": 4
+      "type": "header",
+      "content": "t:names.product_recommendations"
+    },
+    {
+      "type": "collection",
+      "id": "related_collection",
+      "label": "t:settings.collection",
+      "info": "Leave blank to hide this row. The buggy and quad are always excluded."
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "t:settings.product_count",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 4,
+      "visible_if": "{{ section.settings.related_collection != blank }}"
     },
     {
       "type": "checkbox",

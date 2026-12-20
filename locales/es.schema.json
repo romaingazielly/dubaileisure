@@ -956,7 +956,7 @@
     "resource_reference_product_card": "Muestra el producto de la sección principal",
     "resource_reference_product_inventory": "Muestra el inventario del producto principal",
     "resource_reference_product_price": "Muestra el precio del producto principal",
-    "resource_reference_product_recommendations": "Muestra recomendaciones basadas en el producto principal",
+    "resource_reference_product_recommendations": "Los productos se muestran en el orden de la colección. Deja este campo vacío para usar las recomendaciones de Shopify para el producto.",
     "resource_reference_product_review": "Muestra las reseñas del producto principal",
     "resource_reference_product_swatches": "Muestra el muestrario del producto principal",
     "resource_reference_product_title": "Muestra el título del producto principal",

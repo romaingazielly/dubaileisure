@@ -1,0 +1,62 @@
+{%- doc -%}
+  Shared grid and carousel for the recommendation section and theme block.
+
+  @param {string} list_items - Rendered product cards separated by <!--@list/split-->
+  @param {object} list_settings - Section or block settings
+  @param {boolean} [in_block] - Keep the carousel inside the parent block
+{%- enddoc -%}
+{%- liquid
+  assign list_items = list_items | strip
+  assign slides = list_items | split: '<!--@list/split-->'
+-%}
+
+{%- if list_items == blank -%}
+  {%- if request.design_mode or request.visual_preview_mode -%}
+    <p>{{ 'content.no_products_found' | t }}</p>
+  {%- else -%}
+    <div data-has-recommendations="false" hidden></div>
+  {%- endif -%}
+{%- else -%}
+  <div
+    class="
+      resource-list
+      {% if list_settings.layout_type == 'carousel' %}
+        {% if in_block %}resource-list--carousel{% else %}resource-list__carousel force-full-width{% endif %}
+      {% else %}
+        resource-list--grid
+        {% if list_settings.carousel_on_mobile %}hidden--mobile{% endif %}
+      {% endif %}
+    "
+    {% if list_settings.layout_type == 'grid' %}
+      data-testid="resource-list-grid"
+    {% endif %}
+    data-has-recommendations="true"
+  >
+    {% if list_settings.layout_type == 'carousel' %}
+      {% render 'resource-list-carousel',
+        ref: 'resourceListCarousel',
+        slides: slides,
+        slide_count: slides.size,
+        settings: list_settings
+      %}
+    {% else %}
+      {{ list_items }}
+    {% endif %}
+  </div>
+  {% if list_settings.carousel_on_mobile and list_settings.layout_type != 'carousel' %}
+    <div
+      class="resource-list hidden--desktop force-full-width"
+      style="
+        --resource-list-gap: {{ list_settings.columns_gap }}px;
+        {% unless in_block %}--column-count: {{ list_settings.columns }};{% endunless %}
+      "
+    >
+      {% render 'resource-list-carousel',
+        ref: 'resourceListCarouselMobile',
+        slides: slides,
+        slide_count: slides.size,
+        settings: list_settings
+      %}
+    </div>
+  {% endif %}
+{%- endif -%}

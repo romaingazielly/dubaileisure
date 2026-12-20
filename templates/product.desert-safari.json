@@ -662,6 +662,7 @@
       ],
       "name": "t:names.product_recommendations",
       "settings": {
+        "collection": "all",
         "product": "{{ closest.product }}",
         "recommendation_type": "related",
         "layout_type": "carousel",

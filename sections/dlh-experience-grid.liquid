@@ -1,18 +1,16 @@
-{{ 'dlh-experience-grid.css' | asset_url | stylesheet_tag }}
-{{ 'dlh-experience-card.css' | asset_url | stylesheet_tag }}
-
 {%- liquid
-  assign collection = section.settings.collection
   assign max_products = section.settings.max_products
-  capture retired
-    render 'dlh-retired-experiences'
-  endcapture
-  assign retired = retired | split: ','
-  assign experiences = collection.products
-  for handle in retired
-    assign experiences = experiences | reject: 'handle', handle
-  endfor
-  if section.settings.first_products != blank
+  assign experiences = section.settings.collection.products
+  if experiences != blank
+    capture excluded
+      render 'dlh-recommendation-exclusions'
+    endcapture
+    assign excluded = excluded | split: ','
+    for handle in excluded
+      assign experiences = experiences | reject: 'handle', handle
+    endfor
+  endif
+  if experiences != blank and section.settings.first_products != blank
     assign first_products = '' | split: ','
     for pick in section.settings.first_products
       assign match = experiences | where: 'id', pick.id
@@ -23,53 +21,53 @@
   endif
 -%}
 
-<div class="section-background color-{{ section.settings.color_scheme }}"></div>
-<div
-  class="section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }} dlh-exp dlh-exp--{{ section.settings.desktop_layout | default: 'grid' }} spacing-style"
-  style="
-    {% render 'spacing-style', settings: section.settings %}
-    --dlh-exp-max-w: {{ section.settings.max_width }}px;
-    --dlh-exp-cols: {{ section.settings.columns_desktop | default: 4 }};
-  "
->
-  <div class="dlh-exp__inner">
-    <div
-      class="dlh-exp__header{% if section.settings.subheading != blank %} dlh-exp__header--split{% endif %}"
-      {{ section.shopify_attributes }}
-    >
-      <div class="dlh-exp__header-title">
-        {% if section.settings.eyebrow != blank %}
-          <p class="dlh-exp__eyebrow">{{ section.settings.eyebrow | escape }}</p>
-        {% endif %}
-        {% if section.settings.heading != blank or section.settings.heading_accent != blank %}
-          <h2 class="dlh-exp__heading">
-            {% if section.settings.heading != blank %}{{ section.settings.heading | escape }}{% endif %}
-            {% if section.settings.heading_accent != blank %}
-              <span class="dlh-exp__heading-accent"> {{ section.settings.heading_accent | escape }}</span>
-            {% endif %}
-          </h2>
+{% if experiences != blank or request.design_mode or request.visual_preview_mode %}
+  {{ 'dlh-experience-grid.css' | asset_url | stylesheet_tag }}
+  {{ 'dlh-experience-card.css' | asset_url | stylesheet_tag }}
+  <div class="section-background color-{{ section.settings.color_scheme }}"></div>
+  <div
+    class="section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }} dlh-exp dlh-exp--{{ section.settings.desktop_layout | default: 'grid' }} spacing-style"
+    style="
+      {% render 'spacing-style', settings: section.settings %}
+      --dlh-exp-max-w: {{ section.settings.max_width }}px;
+      --dlh-exp-cols: {{ section.settings.columns_desktop | default: 4 }};
+    "
+  >
+    <div class="dlh-exp__inner">
+      <div
+        class="dlh-exp__header{% if section.settings.subheading != blank %} dlh-exp__header--split{% endif %}"
+        {{ section.shopify_attributes }}
+      >
+        <div class="dlh-exp__header-title">
+          {% if section.settings.eyebrow != blank %}
+            <p class="dlh-exp__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {% endif %}
+          {% if section.settings.heading != blank or section.settings.heading_accent != blank %}
+            <h2 class="dlh-exp__heading">
+              {% if section.settings.heading != blank %}{{ section.settings.heading | escape }}{% endif %}
+              {% if section.settings.heading_accent != blank %}
+                <span class="dlh-exp__heading-accent"> {{ section.settings.heading_accent | escape }}</span>
+              {% endif %}
+            </h2>
+          {% endif %}
+        </div>
+        {% if section.settings.subheading != blank %}
+          <p class="dlh-exp__sub">{{ section.settings.subheading | escape }}</p>
         {% endif %}
       </div>
-      {% if section.settings.subheading != blank %}
-        <p class="dlh-exp__sub">{{ section.settings.subheading | escape }}</p>
-      {% endif %}
     </div>
-  </div>
 
-  <div class="dlh-exp__scroll-wrap">
-    <div class="dlh-exp__grid">
-      {% if collection != blank and collection.products_count > 0 %}
+    <div class="dlh-exp__scroll-wrap">
+      <div class="dlh-exp__grid">
         {% for product in experiences limit: max_products %}
           {% render 'dlh-experience-card', product: product, section_settings: section.settings, cta_style: 'button' %}
+        {% else %}
+          <p>{{ 'content.no_products_found' | t }}</p>
         {% endfor %}
-      {% else %}
-        {% for i in (1..max_products) %}
-          {% render 'dlh-experience-card', product: null, section_settings: section.settings, cta_style: 'button' %}
-        {% endfor %}
-      {% endif %}
+      </div>
     </div>
   </div>
-</div>
+{% endif %}
 
 {% schema %}
 {
@@ -127,7 +125,7 @@
     {
       "type": "range",
       "id": "max_products",
-      "min": 2,
+      "min": 1,
       "max": 12,
       "step": 1,
       "label": "Max products",
@@ -232,7 +230,10 @@
   "presets": [
     {
       "name": "Experience grid",
-      "category": "t:categories.collection"
+      "category": "t:categories.collection",
+      "settings": {
+        "collection": "all"
+      }
     }
   ]
 }

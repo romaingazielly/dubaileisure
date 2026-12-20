@@ -29,12 +29,8 @@
         "show_buy_now": true,
         "enable_sticky_add_to_cart": true,
         "whatsapp_url": "",
-        "related": [
-          "desert-safari",
-          "optional-private-camel-ride",
-          "flying-dress-photoshoot",
-          "hot-air-balloon-dubai"
-        ],
+        "related_collection": "all",
+        "max_products": 4,
         "show_rating": false,
         "show_tags": false
       }
