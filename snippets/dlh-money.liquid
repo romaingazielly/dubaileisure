@@ -1,7 +1,9 @@
 {%- doc -%}
   Renders a price the Dubai Leisure way:
   - no trailing ".00" (cents still show when a price has some, for example after a percentage discount);
-  - the UAE dirham sign (U+20C3) instead of the store's "Dhs." prefix. Other currencies keep the store format.
+  - in dirhams, the UAE dirham sign (U+20C3) before the amount, whatever label the store money format carries
+    ("Dhs. {{amount}}", "{{amount}} AED" or none: the format in Settings > Store details was changed to a bare
+    "{{amount}}" once and every price lost its sign). Other currencies keep the store format.
 
   The sign is a plain text character, so the output is safe in attributes and in strings read by JavaScript.
   Its glyph ships in the 'DLH Dirham' font (assets/dlh-typography.css.liquid), which leads every font stack.
@@ -22,16 +24,22 @@
 {%- enddoc -%}
 
 {%- liquid
-  if format_only
+  # The character ⃃ below is U+20C3 (it may show as an empty box in an editor without the glyph).
+  if text != blank
+    # Typed in the theme editor: only an existing currency label is swapped, so a text without one stays as typed.
+    assign formatted = text | replace: 'AED ', '⃃' | replace: 'AED', '⃃' | replace: 'Dhs. ', '⃃' | replace: 'Dhs.', '⃃' | strip
+  elsif cart.currency.iso_code == 'AED'
+    if format_only
+      assign formatted = shop.money_format | strip_html
+    else
+      assign formatted = amount | money_without_trailing_zeros | strip_html
+    endif
+    assign formatted = formatted | remove: 'Dhs.' | remove: 'AED' | remove: '⃃' | strip | prepend: '⃃'
+  elsif format_only
     assign formatted = shop.money_format | strip_html
-  elsif text != blank
-    assign formatted = text | replace: 'AED ', 'Dhs.' | replace: 'AED', 'Dhs.'
   else
     assign formatted = amount | money_without_trailing_zeros | strip_html
   endif
-
-  # The character between the quotes is U+20C3 (it may show as an empty box in an editor without the glyph).
-  assign formatted = formatted | replace: 'Dhs. ', '⃃' | replace: 'Dhs.', '⃃' | strip
 
   if with_currency
     assign formatted = formatted | append: ' ' | append: cart.currency.iso_code
